@@ -4,6 +4,7 @@ Optical Toolbox Release Notes
 The release notes are provided on the STEP website at https://step.esa.int/main/public-roadmap-and-changelog/
 
 # New in SNAP 14.0.3
+    [SNAP-1642] MERIS 4th reprocessing products still use old GeoCoding implementation
     [SNAP-1582] NDVI operator does not consider valid pixel expressions
 
 # New in SNAP 14.0.1

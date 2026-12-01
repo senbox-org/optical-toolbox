@@ -2,16 +2,12 @@ package eu.esa.opt.dataio.s3.meris;
 
 import com.bc.ceres.core.VirtualDir;
 import eu.esa.opt.dataio.s3.AbstractProductFactory;
-import eu.esa.opt.dataio.s3.manifest.Manifest;
 import eu.esa.opt.dataio.s3.Sentinel3ProductReader;
+import eu.esa.opt.dataio.s3.manifest.Manifest;
 import eu.esa.opt.dataio.s3.util.S3NetcdfReader;
 import eu.esa.opt.dataio.s3.util.S3NetcdfReaderFactory;
 import org.esa.snap.core.dataio.geocoding.GeoCodingFactory;
-import org.esa.snap.core.datamodel.Band;
-import org.esa.snap.core.datamodel.MetadataElement;
-import org.esa.snap.core.datamodel.Product;
-import org.esa.snap.core.datamodel.RasterDataNode;
-import org.esa.snap.core.datamodel.TiePointGeoCoding;
+import org.esa.snap.core.datamodel.*;
 import org.esa.snap.runtime.Config;
 
 import java.io.File;
@@ -27,9 +23,9 @@ import static eu.esa.opt.dataio.s3.util.S3Util.getFileFromVirtualDir;
  */
 public class MerisProductFactory extends AbstractProductFactory {
 
-    private Map<String, Float> nameToWavelengthMap;
-    private Map<String, Float> nameToBandwidthMap;
-    private Map<String, Integer> nameToIndexMap;
+    private final Map<String, Float> nameToWavelengthMap;
+    private final Map<String, Float> nameToBandwidthMap;
+    private final Map<String, Integer> nameToIndexMap;
     private int subSamplingX;
     private int subSamplingY;
     private int rows;
@@ -143,28 +139,28 @@ public class MerisProductFactory extends AbstractProductFactory {
             final Band lonBand = targetProduct.getBand("longitude");
             if (latBand != null && lonBand != null) {
                 targetProduct.setSceneGeoCoding(GeoCodingFactory.createPixelGeoCoding(latBand, lonBand));
+                return;
             }
         }
-        if (targetProduct.getSceneGeoCoding() == null) {
-            if (targetProduct.getTiePointGrid("latitude") != null && targetProduct.getTiePointGrid(
-                    "longitude") != null) {
-                targetProduct.setSceneGeoCoding(new TiePointGeoCoding(targetProduct.getTiePointGrid("latitude"),
-                        targetProduct.getTiePointGrid("longitude")));
-            }
+
+        TiePointGrid latGrid = targetProduct.getTiePointGrid("latitude");
+        TiePointGrid lonGrid = targetProduct.getTiePointGrid("longitude");
+        if (latGrid != null && lonGrid != null) {
+            targetProduct.setSceneGeoCoding(GeoCodingFactory.createTiePointGeoCoding(latGrid, lonGrid));
+            return;
         }
-        if (targetProduct.getSceneGeoCoding() == null) {
-            if (targetProduct.getTiePointGrid("TP_latitude") != null && targetProduct.getTiePointGrid(
-                    "TP_longitude") != null) {
-                targetProduct.setSceneGeoCoding(new TiePointGeoCoding(targetProduct.getTiePointGrid("TP_latitude"),
-                        targetProduct.getTiePointGrid("TP_longitude")));
-            }
+
+        latGrid = targetProduct.getTiePointGrid("TP_latitude");
+        lonGrid = targetProduct.getTiePointGrid("TP_longitude");
+        if (latGrid != null && lonGrid != null) {
+            targetProduct.setSceneGeoCoding(GeoCodingFactory.createTiePointGeoCoding(latGrid, lonGrid));
         }
     }
 
     @Override
     protected Product readProduct(String fileName, Manifest manifest, VirtualDir virtualDir) throws IOException {
         final File file = getFileFromVirtualDir(fileName, virtualDir);
-        if (!file.exists()) {
+        if (file == null || !file.exists()) {
             return null;
         }
         final S3NetcdfReader reader = S3NetcdfReaderFactory.createS3NetcdfProduct(file);
