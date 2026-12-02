@@ -21,7 +21,7 @@ import eu.esa.opt.dataio.landsat.ceos.Landsat5CEOS;
 import eu.esa.opt.dataio.landsat.fast.Landsat5FAST;
 import org.esa.snap.core.dataio.IllegalFileFormatException;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 
 /**
@@ -42,7 +42,7 @@ final class LandsatTMFactory {
      * @param inputFile
      * @throws IOException
      */
-    LandsatTMFactory(final File inputFile) throws
+    LandsatTMFactory(final Path inputFile) throws
             IOException {
         this.inputFile = new LandsatTMFile(inputFile);
     }

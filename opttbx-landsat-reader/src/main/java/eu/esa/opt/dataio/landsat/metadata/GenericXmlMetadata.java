@@ -22,7 +22,6 @@ import org.esa.snap.core.datamodel.MetadataAttribute;
 import org.esa.snap.core.datamodel.MetadataElement;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -57,7 +56,7 @@ public abstract class GenericXmlMetadata {
      * <code>XmlMetadata</code> class.
      *
      * @param clazz     The actual class of the metadata. It should extend <code>XmlMetadata</code>.
-     * @param inputFile The <code>File</code> object that points to the file to be parsed.
+     * @param inputFile The <code>Path</code> object that points to the file to be parsed.
      * @param <T>       Generic type of the metadata class.
      * @return An instance of <code>T</code> type.
      */
@@ -85,11 +84,6 @@ public abstract class GenericXmlMetadata {
             }
         }
         return result;
-    }
-
-    public static <T extends GenericXmlMetadata> T create(Class<T> clazz, File inputFile) {
-        Assert.notNull(inputFile);
-        return create(clazz, inputFile.toPath());
     }
 
     public static <T extends GenericXmlMetadata> T create(Class<T> clazz, String input) {

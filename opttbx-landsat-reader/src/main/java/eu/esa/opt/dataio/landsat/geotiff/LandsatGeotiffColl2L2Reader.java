@@ -18,23 +18,11 @@
 
 package eu.esa.opt.dataio.landsat.geotiff;
 
-import java.awt.Color;
-import java.awt.Dimension;
-import java.io.File;
-import java.io.IOException;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.logging.Logger;
-
-import javax.media.jai.ImageLayout;
-
+import com.bc.ceres.core.ProgressMonitor;
+import com.bc.ceres.core.VirtualDir;
 import com.bc.ceres.multilevel.MultiLevelImage;
+import eu.esa.opt.dataio.landsat.geotiff.specs.FlagCodingArgs;
+import eu.esa.opt.dataio.landsat.geotiff.specs.ProductSensorSpecification;
 import org.esa.snap.core.dataio.AbstractProductReader;
 import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.dataio.ProductReaderPlugIn;
@@ -48,11 +36,21 @@ import org.esa.snap.core.image.ImageManager;
 import org.esa.snap.core.util.io.FileUtils;
 import org.esa.snap.dataio.geotiff.GeoTiffProductReaderPlugIn;
 
-import com.bc.ceres.core.ProgressMonitor;
-import com.bc.ceres.core.VirtualDir;
-
-import eu.esa.opt.dataio.landsat.geotiff.specs.FlagCodingArgs;
-import eu.esa.opt.dataio.landsat.geotiff.specs.ProductSensorSpecification;
+import javax.media.jai.ImageLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.logging.Logger;
 
 /**
  * This reader is capable of reading Landsat Collection 2 Level 2 data products
@@ -285,9 +283,9 @@ public class LandsatGeotiffColl2L2Reader extends AbstractProductReader {
 
     @Override
     protected Product readProductNodesImpl() throws IOException {
-        virtualDir = LandsatGeotiffReaderPlugin.getInput(getInput());
+        virtualDir = LandsatGeotiffReaderPlugin.getInputDir(getProductPath());
 
-        File mtlFile = getMtlFile();
+        final Path mtlFile = getMtlFile();
         productMetadata = OdlParser.parse(mtlFile).getElementAt(0);
         // todo - retrieving the product dimension needs a revision
         Dimension productDim = getReflectanceDim();
@@ -335,17 +333,18 @@ public class LandsatGeotiffColl2L2Reader extends AbstractProductReader {
         return null;
     }
 
-    protected File getMtlFile() throws IOException {
-        File mtlFile = null;
-        File fileInput = LandsatGeotiffReaderPlugin.getFileInput(getInput());
-        if (fileInput != null && fileInput.exists() && LandsatGeotiffReaderPlugin.isMetadataFilename(fileInput.getName())) {
+    protected Path getMtlFile() throws IOException {
+        Path mtlFile = null;
+        final Path fileInput = getProductPath();
+        if (fileInput != null && Files.exists(fileInput) && LandsatGeotiffReaderPlugin.isMetadataFilename(fileInput.getFileName().toString())) {
             basePath = "";
             mtlFile = fileInput;
         } else {
             String[] fileList = virtualDir.listAllFiles();
             for (String filePath : fileList) {
                 if (LandsatGeotiffReaderPlugin.isMetadataFilename(filePath)) {
-                    basePath = new File(filePath).getParent();
+                    final Path parentPath = Path.of(filePath).getParent();
+                    basePath = parentPath==null?null:parentPath.toAbsolutePath().toString();
                     basePath = basePath == null ? "" : basePath + "/";
 
                     mtlFile = virtualDir.getFile(filePath);
@@ -356,20 +355,20 @@ public class LandsatGeotiffColl2L2Reader extends AbstractProductReader {
         if (mtlFile == null) {
             throw new IOException("Can not find metadata file.");
         }
-        if (!mtlFile.canRead()) {
-            throw new IOException("Can not read metadata file: " + mtlFile.getAbsolutePath());
+        if (!Files.isReadable(mtlFile)) {
+            throw new IOException("Can not read metadata file: " + mtlFile.toAbsolutePath());
         }
         return mtlFile;
     }
 
-    private static String getProductName(File mtlfile) {
-        String filename = mtlfile.getName();
+    private static String getProductName(Path mtlfile) {
+        String filename = mtlfile.getFileName().toString();
         int extensionIndex = filename.toLowerCase().indexOf("_mtl.txt");
         return filename.substring(0, extensionIndex);
     }
 
-    private static String getSensorName(File mtlfile) {
-        String filename = mtlfile.getName();
+    private static String getSensorName(Path mtlfile) {
+        String filename = mtlfile.getFileName().toString();
         if (filename.length() < 4) {
         	return "08";
         }
@@ -388,9 +387,9 @@ public class LandsatGeotiffColl2L2Reader extends AbstractProductReader {
 //            if (bandnames.containsKey(key)) {
 //                bandname = bandnames.get(key);
 //            }
-            final File geoTiffFile = virtualDir.getFile(basePath + tiffFile);
-            if (!geoTiffFile.exists()) {
-                LOG.warning("The expected geotiff file " + geoTiffFile.getAbsolutePath() + " does not exist.");
+            final Path geoTiffFile = virtualDir.getFile(basePath + tiffFile);
+            if (!Files.exists(geoTiffFile)) {
+                LOG.warning("The expected geotiff file " + geoTiffFile.toAbsolutePath() + " does not exist.");
                 continue;
             }
             final ProductReader geoTiffReader = geoTiffPlugIn.createReaderInstance();

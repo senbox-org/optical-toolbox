@@ -19,9 +19,10 @@ package eu.esa.opt.dataio.landsat;
 import org.esa.snap.core.util.ImageUtils;
 
 import javax.imageio.stream.ImageInputStream;
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * The class <code>LandsatImageInputStream</code> is used to store the inputstream of the Landsat TM data
@@ -52,10 +53,10 @@ public final class LandsatImageInputStream {
      * @throws FileNotFoundException
      * @throws IOException
      */
-    public LandsatImageInputStream(File file) throws
+    public LandsatImageInputStream(Path file) throws
             IOException {
         imageInputStream = ImageUtils.getImageInputStream(file);
-        length = file.length();
+        length = Files.size(file);
     }
 
     /**

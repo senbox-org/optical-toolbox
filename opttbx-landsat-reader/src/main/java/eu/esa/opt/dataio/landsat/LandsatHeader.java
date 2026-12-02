@@ -22,7 +22,7 @@ import org.esa.snap.core.datamodel.ProductData.UTC;
 import org.esa.snap.core.util.Debug;
 import org.esa.snap.core.util.io.FileUtils;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -585,23 +585,23 @@ public final class LandsatHeader {
      * @param file
      * @throws IOException
      */
-    public final void addHeaderFile(final File file) throws IOException {
+    public final void addHeaderFile(final Path file) throws IOException {
         headerStreamCollection.add(new LandsatHeaderStream(file));
     }
 
     /**
      * @return the path of the header(s)
      */
-    public final File getPath() {
+    public final Path getPath() {
         return _inputFile.getFileLocation();
     }
 
     /**
      * @param headerFile
-     * @return the Landsat image inputstream with a given header File
+     * @return the Landsat image inputstream with a given header Path
      */
-    public final LandsatImageInputStream getHeaderInputStreamAt(final File headerFile) {
-        return getHeaderInputStreamAt(headerFile.getName());
+    public final LandsatImageInputStream getHeaderInputStreamAt(final Path headerFile) {
+        return getHeaderInputStreamAt(headerFile.getFileName());
     }
 
     public void close() {

@@ -23,7 +23,7 @@ import org.esa.snap.core.datamodel.RGBImageProfile;
 import org.esa.snap.core.datamodel.RGBImageProfileManager;
 import org.esa.snap.core.util.io.SnapFileFilter;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.util.Locale;
 
 /**
@@ -52,8 +52,8 @@ public final class LandsatTMReaderPlugIn implements ProductReaderPlugIn {
         try {
             if (input instanceof String) {
                 file = new LandsatTMFile((String) input);
-            } else if (input instanceof File) {
-                file = new LandsatTMFile((File) input);
+            } else if (input instanceof Path) {
+                file = new LandsatTMFile((Path) input);
             } else {
                 return DecodeQualification.UNABLE;
             }
@@ -68,22 +68,6 @@ public final class LandsatTMReaderPlugIn implements ProductReaderPlugIn {
             }
         }
         return DecodeQualification.UNABLE;
-    }
-
-    /**
-     * @param input
-     * @return inputFile
-     */
-    public static File getInputFile(final Object input) {
-        File file = null;
-
-        if (input instanceof String) {
-            file = new File((String) input);
-        } else if (input instanceof File) {
-            file = (File) input;
-        }
-
-        return file;
     }
 
     /**

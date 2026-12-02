@@ -18,7 +18,7 @@ package eu.esa.opt.dataio.landsat;
 
 import org.esa.snap.core.util.io.FileUtils;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 
 /**
@@ -35,7 +35,7 @@ public final class LandsatHeaderStream {
      * @param header
      * @throws IOException
      */
-    public LandsatHeaderStream(final File header) throws
+    public LandsatHeaderStream(final Path header) throws
             IOException {
         final LandsatImageInputStream inputStream = new LandsatImageInputStream(header);
         initLandsatHeaderStream(inputStream, FileUtils.getFilenameWithoutExtension(header));

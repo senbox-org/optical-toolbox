@@ -1,18 +1,23 @@
 package eu.esa.opt.dataio.landsat.tgz;
 
-import static org.hamcrest.CoreMatchers.*;
-import static org.junit.Assert.*;
-
 import eu.esa.opt.dataio.VirtualDirTgz;
 import eu.esa.opt.dataio.landsat.TestUtil;
-import org.junit.*;
+import org.junit.After;
+import org.junit.Test;
 
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+
+import static org.hamcrest.CoreMatchers.hasItem;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThat;
+import static org.junit.Assert.assertTrue;
 
 public class VirtualDirTgzTest {
 
@@ -20,7 +25,7 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testListAllTbz() throws IOException {
-        File testTgz = TestUtil.getTestFile("tbz/test-archive.tbz");
+        final Path testTgz = TestUtil.getTestFile("tbz/test-archive.tbz");
         virtualDir = new VirtualDirTgz(testTgz);
         String[] allFileArray = virtualDir.listAllFiles();
         assertNotNull(allFileArray);
@@ -33,9 +38,9 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testOpenTbz() throws IOException {
-        File testTgz = TestUtil.getTestFile("tbz/test-archive.tbz");
+        final Path testTgz = TestUtil.getTestFile("tbz/test-archive.tbz");
         virtualDir = new VirtualDirTgz(testTgz);
-        assertEquals(testTgz.getPath(), virtualDir.getBasePath());
+        assertEquals(testTgz.toString(), virtualDir.getBasePath());
 
         assertTrue(virtualDir.isCompressed());
         assertTrue(virtualDir.isArchive());
@@ -43,9 +48,9 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testOpenTarBz() throws IOException {
-        File testTgz = TestUtil.getTestFile("tbz/test-archive.tar.bz");
+        final Path testTgz = TestUtil.getTestFile("tbz/test-archive.tar.bz");
         virtualDir = new VirtualDirTgz(testTgz);
-        assertEquals(testTgz.getPath(), virtualDir.getBasePath());
+        assertEquals(testTgz.toString(), virtualDir.getBasePath());
 
         assertTrue(virtualDir.isCompressed());
         assertTrue(virtualDir.isArchive());
@@ -53,9 +58,9 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testOpenTarBz2() throws IOException {
-        File testTgz = TestUtil.getTestFile("tbz/test-archive.tar.bz2");
+        final Path testTgz = TestUtil.getTestFile("tbz/test-archive.tar.bz2");
         virtualDir = new VirtualDirTgz(testTgz);
-        assertEquals(testTgz.getPath(), virtualDir.getBasePath());
+        assertEquals(testTgz.toString(), virtualDir.getBasePath());
 
         assertTrue(virtualDir.isCompressed());
         assertTrue(virtualDir.isArchive());
@@ -63,10 +68,10 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testOpenTgz() throws IOException {
-        File testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
 
         virtualDir = new VirtualDirTgz(testTgz);
-        assertEquals(testTgz.getPath(), virtualDir.getBasePath());
+        assertEquals(testTgz.toString(), virtualDir.getBasePath());
 
         assertTrue(virtualDir.isCompressed());
         assertTrue(virtualDir.isArchive());
@@ -74,10 +79,10 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testOpenTar() throws IOException {
-        File testTar = TestUtil.getTestFile("tgz/test-archive.tar");
+        final Path testTar = TestUtil.getTestFile("tgz/test-archive.tar");
 
         virtualDir = new VirtualDirTgz(testTar);
-        assertEquals(testTar.getPath(), virtualDir.getBasePath());
+        assertEquals(testTar.toString(), virtualDir.getBasePath());
 
         assertFalse(virtualDir.isCompressed());
         assertTrue(virtualDir.isArchive());
@@ -85,12 +90,12 @@ public class VirtualDirTgzTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void testOpenNull() throws Exception {
-        new VirtualDirTgz((File) null);
+        new VirtualDirTgz(null);
     }
 
     @Test
     public void testTar_getInputStream() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tar");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tar");
 
         virtualDir = new VirtualDirTgz(testTgz);
         assertExpectedInputStream();
@@ -98,7 +103,7 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testTgz_getInputStream() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
 
         virtualDir = new VirtualDirTgz(testTgz);
         assertExpectedInputStream();
@@ -106,7 +111,7 @@ public class VirtualDirTgzTest {
 
     @Test(expected = IOException.class)
     public void testTar_getInputStream_invalidPath() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tar");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tar");
 
         virtualDir = new VirtualDirTgz(testTgz);
         virtualDir.getInputStream("test-archive/invalid_dir/no.file");
@@ -114,7 +119,7 @@ public class VirtualDirTgzTest {
 
     @Test(expected = IOException.class)
     public void testTgz_getInputStream_invalidPath() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
 
         virtualDir = new VirtualDirTgz(testTgz);
         virtualDir.getInputStream("test-archive/invalid_dir/no.file");
@@ -122,7 +127,7 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testTar_getFile() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tar");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tar");
 
         virtualDir = new VirtualDirTgz(testTgz);
         assertExpectedFile("test-archive/dir1/file3.txt");
@@ -130,14 +135,14 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testTbz_getFile() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tbz/test-archive.tar.bz2");
+        final Path testTgz = TestUtil.getTestFile("tbz/test-archive.tar.bz2");
         virtualDir = new VirtualDirTgz(testTgz);
         assertExpectedFile("dir1/file3.txt");
     }
 
     @Test
     public void testTgz_getFile() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
 
         virtualDir = new VirtualDirTgz(testTgz);
         assertExpectedFile("test-archive/dir1/file3.txt");
@@ -145,16 +150,16 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testTar_noDirInTar_getFile() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive_wo_dir.tar");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive_wo_dir.tar");
 
         virtualDir = new VirtualDirTgz(testTgz);
-        final File file_1 = virtualDir.getFile("file1.txt");
+        final Path file_1 = virtualDir.getFile("file1.txt");
         assertNotNull(file_1);
     }
 
     @Test(expected = IOException.class)
     public void testTar_getFile_invalidPath() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tar");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tar");
 
         virtualDir = new VirtualDirTgz(testTgz);
         virtualDir.getFile("test-archive/invalid_dir/missing.file");
@@ -162,7 +167,7 @@ public class VirtualDirTgzTest {
 
     @Test(expected = IOException.class)
     public void testTgz_getFile_invalidPath() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
 
         virtualDir = new VirtualDirTgz(testTgz);
         virtualDir.getFile("test-archive/invalid_dir/missing.file");
@@ -170,7 +175,7 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testTar_list() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tar");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tar");
 
         virtualDir = new VirtualDirTgz(testTgz);
         assertCorrectList();
@@ -178,7 +183,7 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testTgz_list() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
 
         virtualDir = new VirtualDirTgz(testTgz);
         assertCorrectList();
@@ -186,7 +191,7 @@ public class VirtualDirTgzTest {
 
     @Test(expected = IOException.class)
     public void testTar_list_invalidPath() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tar");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tar");
 
         virtualDir = new VirtualDirTgz(testTgz);
         virtualDir.list("in/valid/path");
@@ -194,7 +199,7 @@ public class VirtualDirTgzTest {
 
     @Test(expected = IOException.class)
     public void testTgz_list_invalidPath() throws IOException {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
 
         virtualDir = new VirtualDirTgz(testTgz);
         virtualDir.list("in/valid/path");
@@ -202,18 +207,18 @@ public class VirtualDirTgzTest {
 
     @Test
     public void testFinalize() throws Throwable {
-        final File testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
+        final Path testTgz = TestUtil.getTestFile("tgz/test-archive.tgz");
 
         virtualDir = new VirtualDirTgz(testTgz);
         assertExpectedFile("test-archive/dir1/file3.txt");
 
-        final File tempDir = virtualDir.getTempDir();
+        final Path tempDir = virtualDir.getTempDir();
         assertNotNull(tempDir);
 
-        assertTrue(tempDir.isDirectory());
+        assertTrue(Files.isDirectory(tempDir));
 
         virtualDir.close();
-        assertFalse(tempDir.isDirectory());
+        assertFalse(Files.isDirectory(tempDir));
     }
 
     @Test
@@ -274,11 +279,11 @@ public class VirtualDirTgzTest {
     }
 
     private void assertExpectedFile(String filePath) throws IOException {
-        final File file = virtualDir.getFile(filePath);
+        final Path file = virtualDir.getFile(filePath);
         assertNotNull(file);
-        assertTrue((file.isFile()));
+        assertTrue((Files.isRegularFile(file)));
 
-        try (FileInputStream inputStream = new FileInputStream(file)) {
+        try (InputStream inputStream = Files.newInputStream(file)) {
             final byte[] buffer = new byte[512];
             int bytesRead = inputStream.read(buffer);
             assertEquals(9, bytesRead);

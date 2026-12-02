@@ -20,7 +20,7 @@ import org.esa.snap.core.datamodel.Band;
 import org.esa.snap.core.util.Debug;
 import org.esa.snap.core.util.Guardian;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
@@ -36,7 +36,7 @@ public class LandsatConstants {
 
     public static final Class[] INPUT_TYPES = new Class[]{
             String.class,
-            File.class
+            Path.class
     };
 
     public static final int FAST_L5 = 0;

@@ -24,7 +24,7 @@ import org.esa.snap.core.datamodel.MetadataElement;
 import org.esa.snap.core.datamodel.ProductData;
 
 import java.io.BufferedReader;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
@@ -36,8 +36,8 @@ import java.nio.file.Files;
  */
 public class OdlParser {
 
-    public static MetadataElement parse(File mtlFile) throws IOException {
-        try (final Reader reader = Files.newBufferedReader(mtlFile.toPath())) {
+    public static MetadataElement parse(Path mtlFile) throws IOException {
+        try (final Reader reader = Files.newBufferedReader(mtlFile)) {
             return parse(reader);
         }
     }

@@ -20,7 +20,7 @@ import org.esa.snap.core.dataio.ProductReader;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.InputStream;
 
 import static org.junit.Assert.*;
@@ -39,7 +39,7 @@ public class LandsatGeotiffReaderPluginTest {
 
     @Test
     public void testGetInputTypes() throws Exception {
-        assertArrayEquals(new Class[]{String.class, File.class}, plugin.getInputTypes());
+        assertArrayEquals(new Class[]{String.class, Path.class}, plugin.getInputTypes());
     }
 
     @Test

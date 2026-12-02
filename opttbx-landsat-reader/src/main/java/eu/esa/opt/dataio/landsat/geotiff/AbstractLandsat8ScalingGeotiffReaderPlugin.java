@@ -5,26 +5,27 @@ import org.esa.snap.core.dataio.DecodeQualification;
 import org.esa.snap.core.dataio.ProductReaderPlugIn;
 import org.esa.snap.core.util.io.SnapFileFilter;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Locale;
 
 public abstract class AbstractLandsat8ScalingGeotiffReaderPlugin implements ProductReaderPlugIn {
 
-    private static final Class[] READER_INPUT_TYPES = new Class[]{String.class, File.class};
+    private static final Class[] READER_INPUT_TYPES = new Class[]{String.class, Path.class};
     private static final String[] DEFAULT_FILE_EXTENSIONS = new String[]{".txt", ".TXT", ".gz"};
     public static final String PRE_COLLECTION_FILENAME_PATTERN = "LT8\\d{13}.{3}\\d{2}_MTL.(txt|TXT)";
 
     @Override
     public DecodeQualification getDecodeQualification(Object input) {
-        String filename = new File(input.toString()).getName();
+        String filename = Path.of(input.toString()).getFileName().toString();
         if (!isLandsat8Filename(filename)) {
             return DecodeQualification.UNABLE;
         }
 
         VirtualDir virtualDir;
         try {
-            virtualDir = LandsatGeotiffReaderPlugin.getInput(input);
+            final Path inputPath = getProductPath(input);
+            virtualDir = LandsatGeotiffReaderPlugin.getInputDir(inputPath);
         } catch (IOException e) {
             return DecodeQualification.UNABLE;
         }

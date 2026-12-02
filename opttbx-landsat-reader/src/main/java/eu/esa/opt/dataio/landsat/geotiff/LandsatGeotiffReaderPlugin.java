@@ -17,7 +17,6 @@
 package eu.esa.opt.dataio.landsat.geotiff;
 
 import com.bc.ceres.core.VirtualDir;
-//import eu.esa.opt.dataio.landsart.tgz.VirtualDirTgz;
 import eu.esa.opt.dataio.VirtualDirTgz;
 import org.esa.snap.core.dataio.DecodeQualification;
 import org.esa.snap.core.dataio.ProductReader;
@@ -30,6 +29,8 @@ import org.esa.snap.core.util.io.FileUtils;
 import org.esa.snap.core.util.io.SnapFileFilter;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
 
 /**
@@ -37,7 +38,7 @@ import java.util.Locale;
  */
 public class LandsatGeotiffReaderPlugin implements ProductReaderPlugIn {
 
-    private static final Class[] READER_INPUT_TYPES = new Class[]{String.class, File.class};
+    private static final Class[] READER_INPUT_TYPES = new Class[]{String.class, Path.class};
     private static final String[] FORMAT_NAMES = new String[]{"LandsatGeoTIFF"};
     private static final String[] DEFAULT_FILE_EXTENSIONS = new String[]{".txt", ".TXT", ".gz", ".tgz", ".tar"};
     private static final String READER_DESCRIPTION = "Landsat Data Products (GeoTIFF)";
@@ -49,14 +50,15 @@ public class LandsatGeotiffReaderPlugin implements ProductReaderPlugIn {
 
     @Override
     public DecodeQualification getDecodeQualification(Object input) {
-        String filename = new File(input.toString()).getName();
+        String filename = Path.of(input.toString()).getFileName().toString();
         if (!LandsatTypeInfo.isLandsat(filename)) {
             return DecodeQualification.UNABLE;
         }
 
         VirtualDir virtualDir;
         try {
-            virtualDir = getInput(input);
+            final Path inputPath = getProductPath(input);
+            virtualDir = getInputDir(inputPath);
         } catch (IOException e) {
             return DecodeQualification.UNABLE;
         }
@@ -82,7 +84,7 @@ public class LandsatGeotiffReaderPlugin implements ProductReaderPlugIn {
 
         for (String filePath : allFiles) {
             try {
-                final String filename = new File(filePath).getName();
+                final String filename = Path.of(filePath).getFileName().toString();
                 if (isMetadataFilename(filename)) {
                     if (CollectionTools.isLandsatCollection(filename)
                         && CollectionTools.getCollectionFromFilename(filename) == 2
@@ -148,37 +150,26 @@ public class LandsatGeotiffReaderPlugin implements ProductReaderPlugIn {
         return new SnapFileFilter(FORMAT_NAMES[0], DEFAULT_FILE_EXTENSIONS, READER_DESCRIPTION);
     }
 
-    static VirtualDir getInput(Object input) throws IOException {
-        File inputFile = getFileInput(input);
-
+    static VirtualDir getInputDir(Path inputFile) throws IOException {
         if (inputFile == null) {
             throw new IOException("Unknown input type.");
         }
-        if (inputFile.isFile() && !isCompressedFile(inputFile)) {
-            final File absoluteFile = inputFile.getAbsoluteFile();
-            inputFile = absoluteFile.getParentFile();
+        if (Files.isRegularFile(inputFile) && !isCompressedFile(inputFile)) {
+            final Path absoluteFile = inputFile.toAbsolutePath();
+            inputFile = absoluteFile.getParent();
             if (inputFile == null) {
-                throw new IOException("Unable to retrieve parent to file: " + absoluteFile.getAbsolutePath());
+                throw new IOException("Unable to retrieve parent to file: " + absoluteFile.toAbsolutePath());
             }
         }
 
         VirtualDir virtualDir = ProductUtils.getProductVirtualDir(inputFile);
         if (virtualDir == null) {
-            virtualDir = new VirtualDirTgz(inputFile.toPath());
+            virtualDir = new VirtualDirTgz(inputFile);
         }
         return virtualDir;
     }
 
-    static File getFileInput(Object input) {
-        if (input instanceof String) {
-            return new File((String) input);
-        } else if (input instanceof File) {
-            return (File) input;
-        }
-        return null;
-    }
-
-    static boolean isCompressedFile(File file) {
+    static boolean isCompressedFile(Path file) {
         String extension = FileUtils.getExtension(file);
         if (StringUtils.isNullOrEmpty(extension)) {
             return false;

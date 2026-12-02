@@ -28,7 +28,7 @@ import org.esa.snap.core.dataop.maptransf.MapInfo;
 import org.esa.snap.core.dataop.maptransf.MapProjection;
 import org.esa.snap.core.dataop.maptransf.UTM;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
@@ -45,7 +45,7 @@ final class LandsatTMReader extends AbstractProductReader {
     private static final String LANDSAT_TM_PRODUCT = "Landsat 5 TM Product";
     private LandsatTMData landsatTM;
     private Product product;
-    private File inputFile;
+    private Path inputFile;
 
     public LandsatTMReader(final LandsatTMReaderPlugIn ReaderPlugIn) {
         super(ReaderPlugIn);
@@ -53,7 +53,7 @@ final class LandsatTMReader extends AbstractProductReader {
 
     @Override
     protected final Product readProductNodesImpl() throws IOException {
-        inputFile = LandsatTMReaderPlugIn.getInputFile(getInput());
+        inputFile = getProductPath();
         LandsatTMFactory landsatFact = new LandsatTMFactory(inputFile);
         landsatTM = landsatFact.createLandsatTMObject();
         initReader();

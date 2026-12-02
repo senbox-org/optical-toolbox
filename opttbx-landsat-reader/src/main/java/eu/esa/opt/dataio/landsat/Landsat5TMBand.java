@@ -19,9 +19,8 @@ package eu.esa.opt.dataio.landsat;
 import org.esa.snap.core.util.Guardian;
 import org.esa.snap.core.util.ImageUtils;
 
-import javax.imageio.ImageIO;
 import javax.imageio.stream.ImageInputStream;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.zip.ZipEntry;
@@ -49,7 +48,7 @@ public final class Landsat5TMBand implements LandsatTMBand {
     /**
      * @param index      the index in the array
      * @param bandNumber the index number of the Band in the Product
-     * @param source     the IO Source where the data is comeing from (legal are File or ZipEntry objects)
+     * @param source     the IO Source where the data is comeing from (legal are Path or ZipEntry objects)
      * @param radData
      * @param file
      */
@@ -75,7 +74,7 @@ public final class Landsat5TMBand implements LandsatTMBand {
     }
 
     /**
-     * @return the source (File or Zipentry)
+     * @return the source (Path or Zipentry)
      */
     public Object getInputSource() {
         return imageSource;
@@ -208,15 +207,13 @@ public final class Landsat5TMBand implements LandsatTMBand {
         final Object bandSource = imageSource;
         ImageInputStream inputstream = null;
 
-        if (bandSource instanceof File) {
-            final File file = (File) bandSource;
+        if (bandSource instanceof Path file) {
             inputstream = ImageUtils.getImageInputStream(file);
         }
-        if (bandSource instanceof ZipEntry) {
-            final ZipEntry entry = (ZipEntry) bandSource;
-            ZipFile zipFile = new ZipFile(file.getInputFile());
+        if (bandSource instanceof ZipEntry entry) {
+            ZipFile zipFile = new ZipFile(file.getInputFile().toFile());
             final InputStream standardInputStream = zipFile.getInputStream(entry);
-            inputstream = ImageIO.createImageInputStream(standardInputStream);
+            inputstream = ImageUtils.getImageInputStream(standardInputStream);
         }
         return inputstream;
     }

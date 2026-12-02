@@ -8,7 +8,7 @@ import eu.esa.opt.dataio.landsat.geotiff.c2.Collection2OLILandsatQA;
 import eu.esa.opt.dataio.landsat.geotiff.c2.Collection2TMLandsatQA;
 
 import java.io.BufferedReader;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.nio.file.Files;
 
@@ -17,16 +17,16 @@ import java.nio.file.Files;
  */
 public class LandsatQAFactory {
 
-    static LandsatQA create(File mtlFile) throws IOException {
+    static LandsatQA create(Path mtlFile) throws IOException {
         boolean isOLI = false;
         boolean isMSS = false;
         boolean isTM = false;
 
         BufferedReader reader = null;
-        int collection = LandsatTypeInfo.getCollectionNumber(mtlFile.getName());
+        int collection = LandsatTypeInfo.getCollectionNumber(mtlFile.getFileName().toString());
         boolean isCollectionProduct = collection > 0;
         try {
-            reader = Files.newBufferedReader(mtlFile.toPath());
+            reader = Files.newBufferedReader(mtlFile);
             String line = reader.readLine();
             while (line != null) {
                 if (line.contains("SENSOR_ID")) {

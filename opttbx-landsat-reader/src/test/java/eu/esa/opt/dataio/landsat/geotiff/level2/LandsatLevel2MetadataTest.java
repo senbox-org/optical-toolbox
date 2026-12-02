@@ -7,11 +7,12 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.awt.geom.Point2D;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -27,12 +28,12 @@ public class LandsatLevel2MetadataTest {
     public void setUp() throws Exception {
         URL url = getClass().getResource("LC08_L1TP_024036_20181011_20181011_01_RT.xml");
         URI uri = new URI(url.toString());
-        String pathString = uri.getPath();
+        Path path = Path.of(uri);
         //create metadata
         XmlMetadataParserFactory.registerParser(LandsatLevel2Metadata.class, new XmlMetadataParser<>(LandsatLevel2Metadata.class));
 
 
-        InputStream metadataInputStream = new FileInputStream(pathString);
+        InputStream metadataInputStream = Files.newInputStream(path);
         if (metadataInputStream == null) {
             throw new IOException(String.format("Unable to read metadata file from product"));
         }

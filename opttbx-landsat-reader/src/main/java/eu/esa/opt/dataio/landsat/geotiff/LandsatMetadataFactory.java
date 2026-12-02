@@ -20,7 +20,6 @@ import eu.esa.opt.dataio.landsat.geotiff.c2.LandsatC2ReprocessedMetadata;
 import org.esa.snap.core.dataio.ProductIOException;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,8 +29,8 @@ import java.nio.file.Path;
  */
 class LandsatMetadataFactory {
 
-    static LandsatMetadata create(File mtlFile) throws IOException {
-        final Path mtlFilePath = mtlFile.toPath();
+    static LandsatMetadata create(Path mtlFile) throws IOException {
+        final Path mtlFilePath = mtlFile;
         LandsatLegacyMetadata landsatMetadata = new LandsatLegacyMetadata(Files.newBufferedReader(mtlFilePath));
         if (landsatMetadata.isLegacyFormat()) {
             // legacy format case

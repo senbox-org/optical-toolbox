@@ -21,12 +21,12 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.awt.Dimension;
-import java.io.File;
-import java.io.FileReader;
 import java.net.URI;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 
 /**
  * @author Thomas Storm
@@ -39,7 +39,7 @@ public class Landsat8MetadataTest {
     public void setUp() throws Exception {
         URL url = getClass().getResource("test_L8C1L1_MTL.txt");
         URI uri = new URI(url.toString());
-        metadata = new Landsat8Metadata(new FileReader(new File(uri.getPath())));
+        metadata = new Landsat8Metadata(Files.newBufferedReader(Path.of(uri)));
     }
 
     @Test

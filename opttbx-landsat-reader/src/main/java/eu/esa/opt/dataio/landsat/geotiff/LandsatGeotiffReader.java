@@ -40,8 +40,9 @@ import javax.media.jai.JAI;
 import javax.media.jai.PlanarImage;
 import java.awt.Dimension;
 import java.awt.RenderingHints;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
@@ -90,9 +91,9 @@ public class LandsatGeotiffReader extends AbstractProductReader {
 
     @Override
     protected Product readProductNodesImpl() throws IOException {
-        virtualDir = LandsatGeotiffReaderPlugin.getInput(getInput());
+        virtualDir = LandsatGeotiffReaderPlugin.getInputDir(getProductPath());
 
-        File mtlFile = getMtlFile();
+        final Path mtlFile = getMtlFile();
         landsatMetadata = LandsatMetadataFactory.create(mtlFile);
         landsatQA = LandsatQAFactory.create(mtlFile);
         // todo - retrieving the product dimension needs a revision
@@ -131,17 +132,17 @@ public class LandsatGeotiffReader extends AbstractProductReader {
         return product;
     }
 
-    protected File getMtlFile() throws IOException {
-        File mtlFile = null;
-        File fileInput = LandsatGeotiffReaderPlugin.getFileInput(getInput());
-        if (fileInput != null && fileInput.exists() && LandsatGeotiffReaderPlugin.isMetadataFilename(fileInput.getName())) {
+    protected Path getMtlFile() throws IOException {
+        Path mtlFile = null;
+        final Path fileInput = getProductPath();
+        if (fileInput != null && Files.exists(fileInput) && LandsatGeotiffReaderPlugin.isMetadataFilename(fileInput.getFileName().toString())) {
             basePath = "";
             mtlFile = fileInput;
         } else {
             String[] fileList = virtualDir.listAllFiles();
             for (String filePath : fileList) {
                 if (LandsatGeotiffReaderPlugin.isMetadataFilename(filePath)) {
-                    basePath = new File(filePath).getParent();
+                    basePath = Path.of(filePath).getParent().toString();
                     basePath = basePath == null ? "" : basePath + "/";
 
                     mtlFile = virtualDir.getFile(filePath);
@@ -152,14 +153,14 @@ public class LandsatGeotiffReader extends AbstractProductReader {
         if (mtlFile == null) {
             throw new IOException("Can not find metadata file.");
         }
-        if (!mtlFile.canRead()) {
-            throw new IOException("Can not read metadata file: " + mtlFile.getAbsolutePath());
+        if (!Files.isReadable(mtlFile)) {
+            throw new IOException("Can not read metadata file: " + mtlFile.toAbsolutePath());
         }
         return mtlFile;
     }
 
-    private static String getProductName(File mtlfile) {
-        String filename = mtlfile.getName();
+    private static String getProductName(Path mtlfile) {
+        String filename = mtlfile.getFileName().toString();
         int extensionIndex = filename.toLowerCase().indexOf("_mtl.txt");
         return filename.substring(0, extensionIndex);
     }
@@ -177,7 +178,7 @@ public class LandsatGeotiffReader extends AbstractProductReader {
                 String bandNumber = matcher.group(1);
                 String fileName = metadataAttribute.getData().getElemString();
 
-                File bandFile = virtualDir.getFile(basePath + fileName);
+                final Path bandFile = virtualDir.getFile(basePath + fileName);
                 ProductReader productReader = BAND_READER_PLUGIN.createReaderInstance();
                 Product bandProduct = productReader.readProductNodes(bandFile, null);
                 if (bandProduct != null) {
@@ -210,7 +211,7 @@ public class LandsatGeotiffReader extends AbstractProductReader {
                 }
             } else if (qualityBandNameKey != null && landsatQA != null && attributeName.startsWith(qualityBandNameKey)) {
                 String fileName = metadataAttribute.getData().getElemString();
-                File bandFile = virtualDir.getFile(basePath + fileName);
+                final Path bandFile = virtualDir.getFile(basePath + fileName);
                 ProductReader productReader = BAND_READER_PLUGIN.createReaderInstance();
                 Product bandProduct = productReader.readProductNodes(bandFile, null);
                 if (bandProduct != null) {
@@ -312,7 +313,7 @@ public class LandsatGeotiffReader extends AbstractProductReader {
     }
 
     private void addAngleBand(String bandFileName, String bandName, Product product) throws IOException {
-        File bandFile = virtualDir.getFile(basePath + bandFileName);
+        final Path bandFile = virtualDir.getFile(basePath + bandFileName);
         ProductReader productReader = BAND_READER_PLUGIN.createReaderInstance();
         Product bandProduct = productReader.readProductNodes(bandFile, null);
         if (bandProduct != null) {

@@ -16,13 +16,15 @@
 
 package eu.esa.opt.dataio.landsat.ceos;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.landsat.AbstractLandsatImageSources;
 import eu.esa.opt.dataio.landsat.LandsatTMFile;
 
-import java.io.File;
-import java.io.FileFilter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.regex.Pattern;
 import java.util.zip.ZipException;
 
@@ -44,19 +46,16 @@ public final class Landsat5CEOSImageSource extends AbstractLandsatImageSources {
 
     @Override
     protected final void setImageFiles() {
-        final File folder = file.getFileLocation();
-        File[] files = folder.listFiles(new FileFilter() {
+        final Path folder = file.getFileLocation();
+        final Collection<Path> files = IOHelper.listFiles(folder, file -> {
             Pattern bandFilenamePattern = Pattern.compile("dat_0[\\d].001");
-
-            public boolean accept(File file) {
-                if (file.isFile() && bandFilenamePattern.matcher(file.getName().toLowerCase()).matches()) {
-                    return true;
-                }
-                return false;
-            }
+            return Files.isRegularFile(file) && bandFilenamePattern.matcher(file.getFileName().toString().toLowerCase()).matches();
         });
-        Arrays.sort(files);
-        imageSources = files;
+        if (files == null) {
+            return;
+        }
+        Arrays.sort(files.toArray());
+        imageSources = files.toArray();
     }
 
     @Override

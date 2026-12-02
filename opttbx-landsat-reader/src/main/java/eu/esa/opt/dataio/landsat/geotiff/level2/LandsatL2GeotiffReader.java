@@ -17,10 +17,11 @@ import org.esa.snap.core.datamodel.ProductData;
 import org.esa.snap.core.util.SystemUtils;
 import org.esa.snap.dataio.geotiff.GeoTiffProductReaderPlugIn;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
@@ -99,8 +100,8 @@ public class LandsatL2GeotiffReader extends AbstractProductReader {
 
         product.getMetadataRoot().addElement(metadata.getRootElement());
 
-        //set File Location
-        File fileLocation = null;
+        //set Path Location
+        Path fileLocation = null;
         try {
             // in case of zip products, getTempDir returns the temporary location of the uncompressed product
             fileLocation = virtualDir.getTempDir();
@@ -108,7 +109,7 @@ public class LandsatL2GeotiffReader extends AbstractProductReader {
             logger.warning(e.getMessage());
         }
         if (fileLocation == null) {
-            fileLocation = new File(virtualDir.getBasePath());
+            fileLocation = Path.of(virtualDir.getBasePath());
         }
         product.setFileLocation(fileLocation);
 
@@ -164,7 +165,7 @@ public class LandsatL2GeotiffReader extends AbstractProductReader {
 
     private void addReflectanceImage (Product product, String fileName) throws IOException {
         final GeoTiffProductReaderPlugIn plugIn = new GeoTiffProductReaderPlugIn();
-        File bandFile = virtualDir.getFile(basePath + fileName);
+        final Path bandFile = virtualDir.getFile(basePath + fileName);
         ProductReader productReader = plugIn.createReaderInstance();
         Product bandProduct = productReader.readProductNodes(bandFile, null);
         if (bandProduct != null) {
@@ -192,7 +193,7 @@ public class LandsatL2GeotiffReader extends AbstractProductReader {
 
     private void addAtmosImage (Product product, String fileName) throws IOException {
         final GeoTiffProductReaderPlugIn plugIn = new GeoTiffProductReaderPlugIn();
-        File bandFile = virtualDir.getFile(basePath + fileName);
+        final Path bandFile = virtualDir.getFile(basePath + fileName);
         ProductReader productReader = plugIn.createReaderInstance();
         Product bandProduct = productReader.readProductNodes(bandFile, null);
         if (bandProduct != null) {
@@ -217,7 +218,7 @@ public class LandsatL2GeotiffReader extends AbstractProductReader {
 
     private void addSaturationBand (Product product, String fileName) throws IOException {
         final GeoTiffProductReaderPlugIn plugIn = new GeoTiffProductReaderPlugIn();
-        File bandFile = virtualDir.getFile(basePath + fileName);
+        final Path bandFile = virtualDir.getFile(basePath + fileName);
         ProductReader productReader = plugIn.createReaderInstance();
         Product bandProduct = productReader.readProductNodes(bandFile, null);
         if (bandProduct != null) {
@@ -247,7 +248,7 @@ public class LandsatL2GeotiffReader extends AbstractProductReader {
 
     private void addQualityBand(Product product, String imageName) throws IOException {
         final GeoTiffProductReaderPlugIn plugIn = new GeoTiffProductReaderPlugIn();
-        File bandFile = virtualDir.getFile(basePath + imageName);
+        final Path bandFile = virtualDir.getFile(basePath + imageName);
         ProductReader productReader = plugIn.createReaderInstance();
         Product bandProduct = productReader.readProductNodes(bandFile, null);
         if (bandProduct != null) {
@@ -277,7 +278,7 @@ public class LandsatL2GeotiffReader extends AbstractProductReader {
 
     private void addCloudBand(Product product, String imageName) throws IOException {
         final GeoTiffProductReaderPlugIn plugIn = new GeoTiffProductReaderPlugIn();
-        File bandFile = virtualDir.getFile(basePath + imageName);
+        final Path bandFile = virtualDir.getFile(basePath + imageName);
         ProductReader productReader = plugIn.createReaderInstance();
         Product bandProduct = productReader.readProductNodes(bandFile, null);
         if (bandProduct != null) {
@@ -307,7 +308,7 @@ public class LandsatL2GeotiffReader extends AbstractProductReader {
 
     private void addAerosolBand(Product product, String imageName) throws IOException {
         final GeoTiffProductReaderPlugIn plugIn = new GeoTiffProductReaderPlugIn();
-        File bandFile = virtualDir.getFile(basePath + imageName);
+        final Path bandFile = virtualDir.getFile(basePath + imageName);
         ProductReader productReader = plugIn.createReaderInstance();
         Product bandProduct = productReader.readProductNodes(bandFile, null);
         if (bandProduct != null) {
@@ -336,15 +337,16 @@ public class LandsatL2GeotiffReader extends AbstractProductReader {
     }
 
     protected void initializeBasePath() throws IOException {
-        File fileInput = LandsatL2GeotiffReaderPlugin.getFileInput(getInput());
-        if (fileInput != null && fileInput.exists() && LandsatL2GeotiffReaderPlugin.isMetadataFilename(fileInput.getName())) {
+        final Path fileInput = LandsatL2GeotiffReaderPlugin.getFileInput(getInput());
+        if (fileInput != null && Files.exists(fileInput) && LandsatL2GeotiffReaderPlugin.isMetadataFilename(fileInput.getFileName().toString())) {
             basePath = "";
             return;
         } else {
             String[] fileList = virtualDir.listAllFiles();
             for (String filePath : fileList) {
                 if (LandsatL2GeotiffReaderPlugin.isMetadataFilename(filePath)) {
-                    basePath = new File(filePath).getParent();
+                    final Path parentPath = Path.of(filePath).getParent();
+                    basePath = parentPath == null ? null : parentPath.toString();
                     basePath = basePath == null ? "" : basePath + "/";
                     return;
                 }

@@ -16,6 +16,7 @@
 
 package eu.esa.opt.dataio.landsat.ceos;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.landsat.GeometricData;
 import eu.esa.opt.dataio.landsat.Landsat5TMBand;
 import eu.esa.opt.dataio.landsat.LandsatBandReader;
@@ -33,10 +34,11 @@ import org.esa.snap.core.datamodel.Band;
 import org.esa.snap.core.util.Debug;
 import org.esa.snap.core.util.io.FileUtils;
 
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
@@ -85,8 +87,8 @@ public final class Landsat5CEOS extends Landsat5CEOSConstants implements Landsat
     private void init() throws
             IOException {
         landsatHeader = new LandsatHeader(inputFile);
-        final List<File> headerFiles = getHeaderFiles(landsatHeader.getPath());
-        final File aLeaderFile = getaLeaderFile(headerFiles);
+        final List<Path> headerFiles = getHeaderFiles(landsatHeader.getPath());
+        final Path aLeaderFile = getaLeaderFile(headerFiles);
         if (aLeaderFile == null) {
             Debug.trace("No leader files could be found");
         }
@@ -160,20 +162,17 @@ public final class Landsat5CEOS extends Landsat5CEOSConstants implements Landsat
         landsatHeader.setLoc(new LandsatLoc(path, row));
     }
 
-    private void setHeaderFiles(List<File> headerFiles) throws
-            FileNotFoundException,
+    private void setHeaderFiles(List<Path> headerFiles) throws
             IOException {
-        for (Iterator<File> iter = headerFiles.iterator(); iter.hasNext(); ) {
-            File element = iter.next();
+        for (Path element : headerFiles) {
             landsatHeader.addHeaderFile(element);
         }
     }
 
-    private static File getaLeaderFile(final List<File> headerFiles) {
+    private static Path getaLeaderFile(final List<Path> headerFiles) {
         String leaderFileString = Landsat5CEOSConstants.CEOS_LEADFILE_IDENTIFIER;
-        for (Iterator<File> iter = headerFiles.iterator(); iter.hasNext(); ) {
-            File element = iter.next();
-            String fileName = element.getName();
+        for (Path element : headerFiles) {
+            String fileName = element.getFileName().toString();
             if (fileName.contains(leaderFileString) || fileName.contains(leaderFileString.toUpperCase())) {
                 return element;
             }
@@ -181,18 +180,17 @@ public final class Landsat5CEOS extends Landsat5CEOSConstants implements Landsat
         return null;
     }
 
-    private static List<File> getHeaderFiles(final File folder) {
-        List<File> headerFiles = new Vector<File>();
-        if (!folder.exists() || !folder.isDirectory()) {
+    private static List<Path> getHeaderFiles(final Path folder) {
+        List<Path> headerFiles = new Vector<>();
+        if (!Files.exists(folder) || !Files.isDirectory(folder)) {
             return null;
         }
-        File filesInFolder[] = folder.listFiles();
-        String[] headerNames = Landsat5CEOSConstants.CEOS_HEADER_NAMES;
-        for (int i = 0; i < headerNames.length; i++) {
-            for (int j = 0; j < filesInFolder.length; j++) {
-                String fileName = FileUtils.getFilenameWithoutExtension(filesInFolder[j].getName());
-                if (fileName.equalsIgnoreCase(headerNames[i])) {
-                    headerFiles.add(filesInFolder[j]);
+        final Collection<Path> filesInFolder = IOHelper.listFiles(folder);
+        for (String headerName : Landsat5CEOSConstants.CEOS_HEADER_NAMES) {
+            for (Path file : filesInFolder) {
+                String fileName = FileUtils.getFilenameWithoutExtension(file.getFileName());
+                if (fileName.equalsIgnoreCase(headerName)) {
+                    headerFiles.add(file);
                 }
             }
         }

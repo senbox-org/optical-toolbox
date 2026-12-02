@@ -16,15 +16,17 @@
 
 package eu.esa.opt.dataio.landsat.fast;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.landsat.AbstractLandsatImageSources;
 import eu.esa.opt.dataio.landsat.LandsatTMFile;
 import eu.esa.opt.dataio.landsat.LandsatUtils;
 
-import java.io.File;
-import java.io.FileFilter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Enumeration;
@@ -61,17 +63,13 @@ public final class Landsat5FASTImageSources extends AbstractLandsatImageSources 
     protected final void setImageFiles() {
         final Pattern bandFilenamePattern = Pattern.compile("band[\\d].dat");
 
-        final File folder = file.getFileLocation();
-        final File filesInFolder[] = folder.listFiles(new FileFilter() {
-            public boolean accept(File file) {
-                if (file.isFile() && bandFilenamePattern.matcher(file.getName().toLowerCase()).matches()) {
-                    return true;
-                }
-                return false;
-            }
-        });
-        Arrays.sort(filesInFolder);
-        imageSources = Arrays.asList((Object[]) filesInFolder).toArray();
+        final Path folder = file.getFileLocation();
+        final Collection<Path> filesInFolder = IOHelper.listFiles(folder, file -> Files.isRegularFile(file) && bandFilenamePattern.matcher(file.getFileName().toString().toLowerCase()).matches());
+        if (filesInFolder == null) {
+            return;
+        }
+        Arrays.sort(filesInFolder.toArray());
+        imageSources = filesInFolder.toArray();
     }
 
     /**
@@ -79,8 +77,8 @@ public final class Landsat5FASTImageSources extends AbstractLandsatImageSources 
      */
     @Override
     protected final void setImageZipEntries() throws IOException {
-        final File folder = file.getInputFile();
-        ZipFile zipFolder = new ZipFile(folder);
+        final Path folder = file.getInputFile();
+        ZipFile zipFolder = new ZipFile(folder.toFile());
         final Enumeration enumeration = zipFolder.entries();
         ZipEntry zipEntry;
         List<ZipEntry> tempSource = new ArrayList<ZipEntry>();

@@ -16,16 +16,19 @@
 
 package eu.esa.opt.dataio.landsat;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.landsat.fast.Landsat5FASTConstants;
 import org.esa.snap.core.util.Guardian;
+import org.esa.snap.core.util.ImageUtils;
 import org.esa.snap.core.util.io.FileUtils;
 
-import javax.imageio.ImageIO;
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collection;
 import java.util.Enumeration;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -42,7 +45,7 @@ public final class LandsatTMFile {
 
     private int format = LandsatConstants.INVALID_FORMAT;
 
-    private final File inputFile;
+    private final Path inputFile;
     private boolean header = false;
     private String instrument;
     private String satellite;
@@ -55,14 +58,14 @@ public final class LandsatTMFile {
      */
     public LandsatTMFile(final String inputPath) throws
             IOException {
-        this(new File(inputPath));
+        this(Path.of(inputPath));
     }
 
     /**
-     * @param inputFile creates a new Landsat TM File Object form the passed File Object
+     * @param inputFile creates a new Landsat TM Path Object form the passed Path Object
      * @throws IOException
      */
-    public LandsatTMFile(final File inputFile) throws
+    public LandsatTMFile(final Path inputFile) throws
             IOException {
         this.inputFile = inputFile;
         init();
@@ -112,7 +115,7 @@ public final class LandsatTMFile {
      * @return landsat input file instance
      */
 
-    public final File getFile() {
+    public final Path getFile() {
         return inputFile;
     }
 
@@ -150,7 +153,7 @@ public final class LandsatTMFile {
     /**
      * @return the location of the Landsat data
      */
-    public final File getFileLocation() {
+    public final Path getFileLocation() {
         return getFolderOfFile(inputFile);
     }
 
@@ -171,7 +174,7 @@ public final class LandsatTMFile {
     /**
      * @return file object of the selected input file
      */
-    public final File getInputFile() {
+    public final Path getInputFile() {
         return inputFile;
     }
 
@@ -202,27 +205,27 @@ public final class LandsatTMFile {
     /**
      * Search for FAST.REV B header files
      *
-     * @return File
+     * @return Path
      * if a header file exists
      * <code>false</code> if no header file exists in the given folder
      */
-    private File findLandsat5HeaderInFolder() {
+    private Path findLandsat5HeaderInFolder() {
         Guardian.assertNotNull("inputFile", inputFile);
-        File folder = getFolderOfFile(inputFile);
+        final Path folder = getFolderOfFile(inputFile);
 
-        if (!folder.exists() || !folder.isDirectory()) {
+        if (!Files.exists(folder) || !Files.isDirectory(folder)) {
             return null;
         }
 
-        File filesInFolder[] = folder.listFiles();
+        final Collection<Path> filesInFolder = IOHelper.listFiles(folder);
 
-        for (int i = 0; i < filesInFolder.length; i++) {
-            if (filesInFolder[i].length() == Landsat5FASTConstants.FAST_FORMAT_HEADER_SIZE &&
+        for (Path file : filesInFolder) {
+            if (IOHelper.size(file) == Landsat5FASTConstants.FAST_FORMAT_HEADER_SIZE &&
                     format == Landsat5FASTConstants.FAST_L5) {
-                return filesInFolder[i];
+                return file;
             } else if (isFastCEOSHeader(FileUtils.getFilenameWithoutExtension(
-                    filesInFolder[i].getName())) && format == Landsat5FASTConstants.CEOS) {
-                return filesInFolder[i];
+                    file.getFileName())) && format == Landsat5FASTConstants.CEOS) {
+                return file;
             }
         }
         return null;
@@ -291,12 +294,7 @@ public final class LandsatTMFile {
      */
     private boolean isFastL5Header(final String fileNameWithoutExt) {
         Guardian.assertNotNullOrEmpty("fileNameWithoutExt", fileNameWithoutExt);
-        if (fileNameWithoutExt.equalsIgnoreCase(Landsat5FASTConstants.L5_HEADER_FILE_NAME)) {
-            if (inputFile.length() == Landsat5FASTConstants.FAST_FORMAT_HEADER_SIZE) {
-                return true;
-            }
-        }
-        return false;
+        return fileNameWithoutExt.equalsIgnoreCase(Landsat5FASTConstants.L5_HEADER_FILE_NAME) && IOHelper.size(inputFile) == Landsat5FASTConstants.FAST_FORMAT_HEADER_SIZE;
     }
 
     /**
@@ -345,13 +343,13 @@ public final class LandsatTMFile {
      */
     private void analyseFileFolder() throws
             IOException {
-        String fileName = inputFile.getName();
+        String fileName = inputFile.getFileName().toString();
         setIsHeader(FileUtils.getFilenameWithoutExtension(fileName));
 
         if (isHeader()) {
             initInputStream(inputFile);
         } else {
-            File tempFile = findLandsat5HeaderInFolder();
+            final Path tempFile = findLandsat5HeaderInFolder();
             if (tempFile != null) {
                 initInputStream(tempFile);
             }
@@ -364,7 +362,7 @@ public final class LandsatTMFile {
     private void analyseZipFile() throws
             IOException {
         try {
-            ZipFile zipFile = new ZipFile(inputFile, ZipFile.OPEN_READ);
+            ZipFile zipFile = new ZipFile(inputFile.toFile(), ZipFile.OPEN_READ);
             ZipEntry headerEntry = getZipEntryLandsatHeader(zipFile);
             if (headerEntry != null) {
                 initInputStream(zipFile, headerEntry);
@@ -398,7 +396,7 @@ public final class LandsatTMFile {
      * @param file
      * @throws IOException
      */
-    private void initInputStream(final File file) throws
+    private void initInputStream(final Path file) throws
             IOException {
         headerStream = new LandsatHeaderStream(file);
     }
@@ -412,7 +410,7 @@ public final class LandsatTMFile {
             IOException {
         this.setHeader(true);
         final InputStream inputStream = zipFile.getInputStream(headerEntry);
-        final LandsatImageInputStream input = new LandsatImageInputStream(ImageIO.createImageInputStream(inputStream),
+        final LandsatImageInputStream input = new LandsatImageInputStream(ImageUtils.getImageInputStream(inputStream),
                                                                           headerEntry.getSize());
         headerStream = new LandsatHeaderStream(input, LandsatUtils.getZipEntryFileName(headerEntry));
         zipped = true;
@@ -459,13 +457,13 @@ public final class LandsatTMFile {
     /**
      * extracts the folder value of the given file object
      *
-     * @param file input File
+     * @param file input Path
      * @return only the file's folder
      */
-    private static File getFolderOfFile(File file) {
-        File path = file.getParentFile();
+    private static Path getFolderOfFile(Path file) {
+        Path path = file.getParent();
         if (path == null) {
-            path = new File("\".\"");
+            path = Path.of("\".\"");
         }
 
         return path;

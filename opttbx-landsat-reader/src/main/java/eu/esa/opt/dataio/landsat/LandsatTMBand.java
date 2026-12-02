@@ -27,7 +27,7 @@ import java.io.IOException;
 public interface LandsatTMBand {
 
     /**
-     * @return the source (File or Zipentry)
+     * @return the source (Path or Zipentry)
      */
     public Object getInputSource();
 

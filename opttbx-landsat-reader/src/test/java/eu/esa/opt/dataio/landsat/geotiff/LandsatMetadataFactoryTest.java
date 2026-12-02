@@ -19,7 +19,7 @@ package eu.esa.opt.dataio.landsat.geotiff;
 import eu.esa.opt.dataio.landsat.geotiff.c2.Landsat8C2Metadata;
 import org.junit.Test;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -33,69 +33,69 @@ public class LandsatMetadataFactoryTest {
 
     @Test
     public void testCreate_L1_MSS_reproc() throws Exception {
-        File testFile = getTestFile("test_L1_MSS_MTL.txt");
+        final Path testFile = getTestFile("test_L1_MSS_MTL.txt");
         LandsatMetadata landsatMetadata = LandsatMetadataFactory.create(testFile);
         assertTrue(landsatMetadata instanceof LandsatReprocessedMetadata);
     }
 
     @Test
     public void testCreate_L3_MSS_reproc() throws Exception {
-        File testFile = getTestFile("test_L3_MSS_MTL.txt");
+        final Path testFile = getTestFile("test_L3_MSS_MTL.txt");
         LandsatMetadata landsatMetadata = LandsatMetadataFactory.create(testFile);
         assertTrue(landsatMetadata instanceof LandsatReprocessedMetadata);
     }
 
     @Test
     public void testCreate_5_reproc() throws Exception {
-        File testFile = getTestFile("test_5_reproc_MTL.txt");
+        final Path testFile = getTestFile("test_5_reproc_MTL.txt");
         LandsatMetadata landsatMetadata = LandsatMetadataFactory.create(testFile);
         assertTrue(landsatMetadata instanceof LandsatReprocessedMetadata);
     }
 
     @Test
     public void testCreate_7_reproc() throws Exception {
-        File testFile = getTestFile("test_7_reproc_MTL.txt");
+        final Path testFile = getTestFile("test_7_reproc_MTL.txt");
         LandsatMetadata landsatMetadata = LandsatMetadataFactory.create(testFile);
         assertTrue(landsatMetadata instanceof LandsatReprocessedMetadata);
     }
 
     @Test
     public void testCreate_8C1L1() throws Exception {
-        File testFile = getTestFile("test_L8C1L1_MTL.txt");
+        final Path testFile = getTestFile("test_L8C1L1_MTL.txt");
         LandsatMetadata landsatMetadata = LandsatMetadataFactory.create(testFile);
         assertTrue(landsatMetadata instanceof Landsat8Metadata);
     }
 
     @Test
     public void testCreate_8C2L1() throws Exception {
-        File testFile = getTestFile("test_L8C2L1_MTL.txt");
+        final Path testFile = getTestFile("test_L8C2L1_MTL.txt");
         LandsatMetadata landsatMetadata = LandsatMetadataFactory.create(testFile);
         assertTrue(landsatMetadata instanceof Landsat8C2Metadata);
     }
 
     @Test
     public void testCreate_9C2L1() throws Exception {
-        File testFile = getTestFile("test_L9C2L1_MTL.txt");
+        final Path testFile = getTestFile("test_L9C2L1_MTL.txt");
         LandsatMetadata landsatMetadata = LandsatMetadataFactory.create(testFile);
         assertTrue(landsatMetadata instanceof Landsat8C2Metadata);
     }
 
     @Test
     public void testCreate_Legacy() throws Exception {
-        File testFile = getTestFile("test_L7_MTL.txt");
+        final Path testFile = getTestFile("test_L7_MTL.txt");
         LandsatMetadata landsatMetadata = LandsatMetadataFactory.create(testFile);
         assertTrue(landsatMetadata instanceof LandsatLegacyMetadata);
     }
 
     @Test(expected = IllegalStateException.class)
     public void testFail() throws Exception {
-        File testFile = getTestFile("test_broken_MTL.txt");
+        final Path testFile = getTestFile("test_broken_MTL.txt");
         LandsatMetadataFactory.create(testFile);
     }
 
-    private File getTestFile(String name) throws URISyntaxException {
+    private Path getTestFile(String name) throws URISyntaxException {
         URL url = getClass().getResource(name);
         URI uri = new URI(url.toString());
-        return new File(uri.getPath());
+        return Path.of(uri);
     }
 }
