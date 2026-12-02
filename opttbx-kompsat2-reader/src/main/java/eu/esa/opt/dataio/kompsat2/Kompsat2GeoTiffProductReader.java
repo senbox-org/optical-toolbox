@@ -1,13 +1,12 @@
 package eu.esa.opt.dataio.kompsat2;
 
-import eu.esa.opt.dataio.kompsat2.metadata.BandMetadata;
 import eu.esa.opt.dataio.kompsat2.metadata.Kompsat2Metadata;
 import org.esa.snap.core.dataio.ProductReaderPlugIn;
 import org.esa.snap.core.dataio.ProductSubsetDef;
 import org.esa.snap.core.datamodel.GeoCoding;
 import org.esa.snap.dataio.geotiff.GeoTiffProductReader;
 
-import java.awt.*;
+import java.awt.Dimension;
 
 /**
  * Created by jcoravu on 16/12/2019.
@@ -20,7 +19,7 @@ public class Kompsat2GeoTiffProductReader extends GeoTiffProductReader {
     private final ProductSubsetDef subsetDef;
 
     public Kompsat2GeoTiffProductReader(ProductReaderPlugIn readerPlugIn, Kompsat2Metadata metadata, Dimension productSize, Dimension defaultBandSize, ProductSubsetDef subsetDef) {
-        super(readerPlugIn, null);
+        super(readerPlugIn);
 
         this.metadata = metadata;
         this.productSize = productSize;

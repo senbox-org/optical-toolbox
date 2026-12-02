@@ -1,8 +1,8 @@
 package eu.esa.opt.dataio.kompsat2;
 
 import com.bc.ceres.binding.ConversionException;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.kompsat2.internal.Kompsat2Constants;
-import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.core.dataio.ProductSubsetDef;
 import org.esa.snap.core.datamodel.Band;
 import org.esa.snap.core.datamodel.GeoPos;
@@ -12,18 +12,21 @@ import org.esa.snap.core.subset.PixelSubsetRegion;
 import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.TreeNode;
 import org.esa.snap.core.util.converters.JtsGeometryConverter;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.locationtech.jts.geom.Geometry;
 
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Calendar;
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 /**
@@ -32,7 +35,7 @@ import static org.junit.Assume.assumeTrue;
 public class Kompsat2ProductReaderTest {
 
     private Kompsat2ProductReader reader;
-    private String productsFolder = "_kompsat" + File.separator;
+    private String productsFolder = "_kompsat" + IOHelper.SEPARATOR;
 
     @Before
     public void setup() {
@@ -57,7 +60,7 @@ public class Kompsat2ProductReaderTest {
     @Test
     public void testReadProductNodes() {
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(productsFolder + "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.SIP" + File.separator +
+        Path file = TestUtil.getTestFile(productsFolder + "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.SIP" + IOHelper.SEPARATOR +
                                                  "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.MD.XML");
         System.setProperty("snap.dataio.reader.tileWidth", "100");
         System.setProperty("snap.dataio.reader.tileHeight", "100");
@@ -84,7 +87,7 @@ public class Kompsat2ProductReaderTest {
     @Test
     public void testReadProductPixelSubset() {
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(productsFolder + "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.SIP" + File.separator +
+        Path file = TestUtil.getTestFile(productsFolder + "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.SIP" + IOHelper.SEPARATOR +
                                                  "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.MD.XML");
         System.setProperty("snap.dataio.reader.tileWidth", "100");
         System.setProperty("snap.dataio.reader.tileHeight", "100");
@@ -172,7 +175,7 @@ public class Kompsat2ProductReaderTest {
     @Test
     public void testReadProductGeometrySubset() {
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(productsFolder + "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.SIP" + File.separator +
+        Path file = TestUtil.getTestFile(productsFolder + "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.SIP" + IOHelper.SEPARATOR +
                                                  "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.MD.XML");
         System.setProperty("snap.dataio.reader.tileWidth", "100");
         System.setProperty("snap.dataio.reader.tileHeight", "100");
@@ -282,11 +285,11 @@ public class Kompsat2ProductReaderTest {
 
     @Test
     public void testGetProductComponentsOnFileInput() {
-        File file = TestUtil.getTestFile(productsFolder + "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.SIP" + File.separator +
+        Path file = TestUtil.getTestFile(productsFolder + "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.SIP" + IOHelper.SEPARATOR +
                                                  "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.MD.XML");
         try {
             Product finalProduct = reader.readProductNodes(file, null);
-            TreeNode<File> components = reader.getProductComponents();
+            TreeNode<Path> components = reader.getProductComponents();
             assertEquals(1, components.getChildren().length);
             assertEquals("KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.MD.XML", components.getChildren()[0].getId());
         } catch (IOException e) {

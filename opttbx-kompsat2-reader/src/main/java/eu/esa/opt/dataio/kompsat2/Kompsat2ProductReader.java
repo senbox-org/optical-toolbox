@@ -1,31 +1,35 @@
 package eu.esa.opt.dataio.kompsat2;
 
 import com.bc.ceres.core.ProgressMonitor;
-import org.esa.snap.engine_utilities.commons.FilePathInputStream;
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
 import eu.esa.opt.dataio.kompsat2.internal.Kompsat2Constants;
 import eu.esa.opt.dataio.kompsat2.metadata.BandMetadata;
 import eu.esa.opt.dataio.kompsat2.metadata.BandMetadataUtil;
 import eu.esa.opt.dataio.kompsat2.metadata.Kompsat2Component;
 import eu.esa.opt.dataio.kompsat2.metadata.Kompsat2Metadata;
-import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import eu.esa.opt.dataio.readers.MultipleMetadataGeoTiffBasedReader;
 import org.esa.snap.core.dataio.AbstractProductReader;
 import org.esa.snap.core.dataio.ProductReaderPlugIn;
 import org.esa.snap.core.dataio.ProductSubsetDef;
-import org.esa.snap.core.datamodel.*;
+import org.esa.snap.core.datamodel.Band;
+import org.esa.snap.core.datamodel.GeoCoding;
+import org.esa.snap.core.datamodel.Product;
+import org.esa.snap.core.datamodel.ProductData;
+import org.esa.snap.core.datamodel.TiePointGeoCoding;
+import org.esa.snap.core.datamodel.TiePointGrid;
 import org.esa.snap.core.metadata.XmlMetadata;
 import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
 import org.esa.snap.core.util.jai.JAIUtils;
-import org.esa.snap.dataio.ImageRegistryUtils;
 import org.esa.snap.dataio.geotiff.GeoTiffImageReader;
 import org.esa.snap.dataio.geotiff.GeoTiffProductReader;
+import org.esa.snap.engine_utilities.commons.FilePathInputStream;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import org.xml.sax.SAXException;
 
-import javax.imageio.spi.ImageInputStreamSpi;
 import javax.xml.parsers.ParserConfigurationException;
-import java.awt.*;
+import java.awt.Dimension;
+import java.awt.Rectangle;
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -49,13 +53,10 @@ public class Kompsat2ProductReader extends AbstractProductReader {
     }
 
     private VirtualDirEx productDirectory;
-    private ImageInputStreamSpi imageInputStreamSpi;
     private List<GeoTiffImageReader> bandImageReaders;
 
     public Kompsat2ProductReader(ProductReaderPlugIn readerPlugIn) {
         super(readerPlugIn);
-
-        this.imageInputStreamSpi = ImageRegistryUtils.registerImageInputStreamSpi();
     }
 
     @Override
@@ -86,7 +87,7 @@ public class Kompsat2ProductReader extends AbstractProductReader {
             List<BandMetadata> bandMetadataList = readBandMetadata(imagesMetadataParentPath);
 
             Product product = readProduct(productMetadata, bandMetadataList, imagesMetadataParentPath);
-            product.setFileLocation(productPath.toFile());
+            product.setFileLocation(productPath);
 
             success = true;
 
@@ -241,16 +242,9 @@ public class Kompsat2ProductReader extends AbstractProductReader {
                 this.bandImageReaders = null;
             }
         } finally {
-            try {
-                if (this.imageInputStreamSpi != null) {
-                    ImageRegistryUtils.deregisterImageInputStreamSpi(this.imageInputStreamSpi);
-                    this.imageInputStreamSpi = null;
-                }
-            } finally {
-                if (this.productDirectory != null) {
-                    this.productDirectory.close();
-                    this.productDirectory = null;
-                }
+            if (this.productDirectory != null) {
+                this.productDirectory.close();
+                this.productDirectory = null;
             }
         }
         System.gc();
@@ -275,7 +269,7 @@ public class Kompsat2ProductReader extends AbstractProductReader {
     }
 
     public static String buildMetadataFileName(VirtualDirEx productDirectory) {
-        String baseItemName = productDirectory.getBaseFile().getName();
+        String baseItemName = productDirectory.getBaseFile().getFileName().toString();
         int index;
         if (productDirectory.isArchive()) {
             index = baseItemName.lastIndexOf(Kompsat2Constants.PRODUCT_FILE_SUFFIX);
@@ -297,7 +291,7 @@ public class Kompsat2ProductReader extends AbstractProductReader {
         } else {
             zipArchiveFileName = fileNameWithoutExtension + Kompsat2Constants.ARCHIVE_FILE_EXTENSION;
         }
-        return productDirectory.getFile(zipArchiveFileName).toPath();
+        return productDirectory.getFile(zipArchiveFileName);
     }
 
     public static List<BandMetadata> readBandMetadata(Path imagesMetadataParentPath)

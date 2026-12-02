@@ -1,17 +1,17 @@
 package eu.esa.opt.dataio.kompsat2.metadata;
 
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.kompsat2.Kompsat2ProductReader;
 import eu.esa.opt.dataio.kompsat2.internal.Kompsat2Constants;
-import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.core.metadata.GenericXmlMetadata;
 import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -29,7 +29,7 @@ import static org.junit.Assume.assumeTrue;
 public class Kompsat2MetadataTest {
 
     private Kompsat2Metadata metadata;
-    private String productsFolder = "_kompsat" + File.separator;
+    private String productsFolder = "_kompsat" + IOHelper.SEPARATOR;
 
     @Before
     public void setup() {
@@ -37,7 +37,7 @@ public class Kompsat2MetadataTest {
 
         XmlMetadataParserFactory.registerParser(Kompsat2Metadata.class, new XmlMetadataParser<>(Kompsat2Metadata.class));
         metadata = GenericXmlMetadata.create(Kompsat2Metadata.class, TestUtil.getTestFile(productsFolder +
-          "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.SIP" + File.separator +
+          "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.SIP" + IOHelper.SEPARATOR +
           "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.MD.XML"));
     }
 
@@ -108,7 +108,7 @@ public class Kompsat2MetadataTest {
     public void testKompsat2MetadataComponent() throws Exception {
         String metadataFileName = "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.MD.XML";
         Path metadataPath = TestUtil.getTestFile(productsFolder +
-                "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.SIP" + File.separator + metadataFileName).toPath();
+                "KO2_OPER_MSC_MUL_1G_20110920T013201_20110920T013203_027459_1008_0892_0001.SIP" + IOHelper.SEPARATOR + metadataFileName);
         try (VirtualDirEx productDirectory = VirtualDirEx.build(metadataPath, false, false)) {
             metadata = Kompsat2ProductReader.readProductMetadata(productDirectory, metadataFileName);
             assertNotNull(metadata.getMetadataComponent());

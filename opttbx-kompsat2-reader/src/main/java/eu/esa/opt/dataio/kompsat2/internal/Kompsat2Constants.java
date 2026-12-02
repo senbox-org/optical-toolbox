@@ -1,7 +1,7 @@
 package eu.esa.opt.dataio.kompsat2.internal;
 
 
-import java.io.File;
+import java.nio.file.Path;
 
 /**
  * Holder class for string constants.
@@ -14,7 +14,7 @@ import java.io.File;
 
 public class Kompsat2Constants {
 
-    public static final Class[] READER_INPUT_TYPES = new Class[]{String.class, File.class};
+    public static final Class[] READER_INPUT_TYPES = new Class[]{String.class, Path.class};
     public static final String[] FORMAT_NAMES = new String[]{"Kompsat2GeoTIFF"};
     public static final String[] DEFAULT_EXTENSIONS = new String[]{".xml", ".zip"};
     public static final String DESCRIPTION = "Kompsat 2 Data Products";
