@@ -18,8 +18,7 @@
 
 package eu.esa.opt.landcover.dataio;
 
-//import org.codehaus.plexus.archiver.tar.TarGZipUnArchiver;
-import org.esa.snap.engine_utilities.dataio.VirtualDirTgz;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataio.ProductIO;
 import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.datamodel.GeoPos;
@@ -27,12 +26,13 @@ import org.esa.snap.core.datamodel.PixelPos;
 import org.esa.snap.core.dataop.resamp.Resampling;
 import org.esa.snap.core.util.SystemUtils;
 import org.esa.snap.core.util.io.FileUtils;
+import org.esa.snap.engine_utilities.dataio.VirtualDirTgz;
 import org.esa.snap.landcover.dataio.FileLandCoverModel;
 import org.esa.snap.landcover.dataio.FileLandCoverTile;
 import org.esa.snap.landcover.dataio.LandCoverModelDescriptor;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -55,10 +55,10 @@ public class JaxaFileModel extends FileLandCoverModel {
     private static final String TILE_TOKEN = "_C_";
     private static final String SUPER_TILE_TOKEN = "_FNF_";
     static final int DEGREES_PER_SUPERTILE = 5;
-    private final Set<File> unpackedDirs;
+    private final Set<Path> unpackedDirs;
     private final Map<String, FileLandCoverTile> tiles;
 
-    public JaxaFileModel(LandCoverModelDescriptor descriptor, File[] files, Resampling resamplingMethod) {
+    public JaxaFileModel(LandCoverModelDescriptor descriptor, Path[] files, Resampling resamplingMethod) {
         super(descriptor, files, resamplingMethod, ARCHIVE_EXT);
         this.unpackedDirs = new HashSet<>();
         this.tiles = new HashMap<>();
@@ -116,20 +116,20 @@ public class JaxaFileModel extends FileLandCoverModel {
         JaxaForestMapModelDescriptor descriptor = (JaxaForestMapModelDescriptor) this.descriptor;
         descriptor.changeRemoteDir(superTileFolder);
         try {
-            File tileFolder = new File(this.descriptor.getInstallDir(), superTileFolder);
-            tileFolder.mkdirs();
+            final Path tileFolder = this.descriptor.getInstallDir().resolve(superTileFolder);
+            IOHelper.createDirectories(tileFolder);
             this.unpackedDirs.add(tileFolder);
             String subTileFilename = createSubTileFilename(geoPos);
             if (!this.tiles.containsKey(subTileFilename)) {
-                File subTileFile = new File(tileFolder, subTileFilename);
-                File fakeTileFile = new File(tileFolder, subTileFilename.replace(TILE_TOKEN, SUPER_TILE_TOKEN));
-                File subTileArchive = new File(tileFolder, fakeTileFile.getName().replace(FILE_EXT, ARCHIVE_EXT));
+                final Path subTileFile = tileFolder.resolve(subTileFilename);
+                final Path fakeTileFile = tileFolder.resolve(subTileFilename.replace(TILE_TOKEN, SUPER_TILE_TOKEN));
+                final Path subTileArchive = tileFolder.resolve(fakeTileFile.getFileName().toString().replace(FILE_EXT, ARCHIVE_EXT));
                 final ProductReader reader = ProductIO.getProductReader(JAXA_FORMAT);
-                if (!subTileArchive.exists()) {
+                if (!Files.exists(subTileArchive)) {
                     tile = new FileLandCoverTile(this, fakeTileFile, reader, ARCHIVE_EXT);
-                    uncompress(subTileArchive.getName(), tileFolder);
-                } else if (!subTileFile.exists()) {
-                    uncompress(subTileArchive.getName(), tileFolder);
+                    uncompress(subTileArchive.getFileName().toString(), tileFolder);
+                } else if (!Files.exists(subTileFile)) {
+                    uncompress(subTileArchive.getFileName().toString(), tileFolder);
                 }
                 tiles.put(subTileFilename, new FileLandCoverTile(this, subTileFile, reader, ARCHIVE_EXT));
             }
@@ -140,16 +140,16 @@ public class JaxaFileModel extends FileLandCoverModel {
         return tile;
     }
 
-    private void uncompress(String archiveName, File destDir) throws IOException {
-        final Path archive = destDir.toPath().resolve(archiveName);
+    private void uncompress(String archiveName, Path destDir) throws IOException {
+        final Path archive = destDir.resolve(archiveName);
         try (VirtualDirTgz tar = new VirtualDirTgz(archive)) {
             tar.ensureUnpacked(destDir);
         }
 //        final TarGZipUnArchiver archiver = new TarGZipUnArchiver();
-//        File archive = new File(destDir, archiveName);
+//        final Path archive = destDir.resolve(archiveName);
 //        archiver.setSourceFile(archive);
-//        if (!destDir.exists()) {
-//            destDir.mkdirs();
+//        if (!Files.exists(destDir)) {
+//            Files.createDirectories(destDir);
 //        }
 //        archiver.setDestDirectory(destDir);
 //        archiver.extract();

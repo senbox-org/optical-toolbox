@@ -26,7 +26,6 @@ import org.esa.snap.landcover.dataio.FileLandCoverModel;
 import org.esa.snap.landcover.dataio.LandCoverModel;
 import org.esa.snap.runtime.Config;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.prefs.Preferences;
@@ -39,10 +38,9 @@ import java.util.prefs.Preferences;
 public class CCILandCoverModelDescriptor extends AbstractLandCoverModelDescriptor {
     private static final String NAME = "CCILandCover-2015";
 
-    private static final File INSTALL_DIR = new File(Settings.instance().getAuxDataFolder().getAbsolutePath(),
-                                                     "LandCover" + File.separator + NAME);
-    private static final File[] fileList = new File[] {
-            new File(INSTALL_DIR, "ESACCI-LC-L4-LCCS-Map-300m-P1Y-2015-v2.0.7.zip")
+    private static final Path INSTALL_DIR = Settings.instance().getAuxDataFolder().resolve("LandCover").resolve(NAME);
+    private static final Path[] fileList = new Path[] {
+            INSTALL_DIR.resolve("ESACCI-LC-L4-LCCS-Map-300m-P1Y-2015-v2.0.7.zip")
     };
 
     public final static String CCI_LAND_COVER_REMOTE_PATH = "cci.land.cover.remotePath";

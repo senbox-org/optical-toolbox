@@ -18,6 +18,7 @@
 
 package eu.esa.opt.landcover.dataio;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataop.resamp.Resampling;
 import org.esa.snap.core.util.ResourceInstaller;
 import org.esa.snap.core.util.SystemUtils;
@@ -25,7 +26,6 @@ import org.esa.snap.engine_utilities.util.Settings;
 import org.esa.snap.landcover.dataio.AbstractLandCoverModelDescriptor;
 import org.esa.snap.landcover.dataio.LandCoverModel;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -38,15 +38,14 @@ import java.nio.file.Path;
 public class JaxaForestMapModelDescriptor extends AbstractLandCoverModelDescriptor {
     private static final String NAME = "JaxaForestMap-2016";
 
-    private static final File INSTALL_DIR = new File(Settings.instance().getAuxDataFolder().getAbsolutePath(),
-                                                     "LandCover" + File.separator + NAME);
-    private static File[] fileList;
+    private static final Path INSTALL_DIR = Settings.instance().getAuxDataFolder().toAbsolutePath().resolve("LandCover").resolve(NAME);
+    private static Path[] fileList;
 
     static {
         Path moduleBasePath = ResourceInstaller.findModuleCodeBasePath(CCILandCoverModelDescriptor.class);
         Path tilesFile = moduleBasePath.resolve("eu/esa/snap/landcover/auxdata/jaxa_tiles.txt");
         try {
-            fileList = Files.readAllLines(tilesFile).stream().map(s -> new File(INSTALL_DIR, s)).toArray(File[]::new);
+            fileList = Files.readAllLines(tilesFile).stream().map(INSTALL_DIR::resolve).toArray(Path[]::new);
         } catch (IOException e) {
             SystemUtils.LOG.severe(e.getMessage());
         }
