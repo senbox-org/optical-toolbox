@@ -1,7 +1,7 @@
 package eu.esa.opt.dataio.jp2;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.jp2.internal.JP2Constants;
-
 import org.esa.snap.core.dataio.ProductIO;
 import org.esa.snap.core.datamodel.Band;
 import org.esa.snap.core.datamodel.CrsGeoCoding;
@@ -21,14 +21,14 @@ import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import java.io.File;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.fail;
-import static org.junit.Assert.assertEquals;
 
 /**
  *  @author  Razvan Dumitrascu
@@ -38,12 +38,12 @@ public class JP2ProductWriteReadTest {
 
     private final String FILE_NAME = "test_product.jp2";
     private Product outProduct;
-    private File location;
+    private Path location;
     private static Path testsFolderPath;
 
     @BeforeClass
     public static void oneTimeSetUp() throws IOException {
-        Path temp = Files.createTempDirectory("_temp");
+        Path temp = IOHelper.createATempDir("_temp");
         testsFolderPath = temp;
         if (!Files.exists(testsFolderPath)) {
             fail("The test directory path '"+temp+"' is not valid.");
@@ -52,7 +52,7 @@ public class JP2ProductWriteReadTest {
 
     @AfterClass
     public static void oneTimeTearDown() {
-        if (!FileUtils.deleteTree(testsFolderPath.toFile())) {
+        if (!FileUtils.deleteTree(testsFolderPath)) {
             fail("Unable to delete test directory");
         }
     }
@@ -71,9 +71,12 @@ public class JP2ProductWriteReadTest {
 
     @After
     public void tearDown() {
-        if (!(new File(testsFolderPath.toFile(), FILE_NAME)).delete()) {
+        try {
+            Files.delete((testsFolderPath.resolve(FILE_NAME)));
+        } catch (IOException e) {
             fail("Unable to delete test file");
-        }}
+        }
+    }
 
     @Test
     public void testWriteReadBeamMetadata() throws IOException {
@@ -196,9 +199,9 @@ public class JP2ProductWriteReadTest {
     }
 
     private Product writeReadProduct() throws IOException {
-        location = new File(testsFolderPath.toFile(), FILE_NAME);
+        location = testsFolderPath.resolve(FILE_NAME);
         final String JP2FormatName = JP2Constants.FORMAT_NAMES[0];
-        ProductIO.writeProduct(outProduct, location.getAbsolutePath(), JP2FormatName);
+        ProductIO.writeProduct(outProduct, location.toAbsolutePath(), JP2FormatName);
         return ProductIO.readProduct(location, JP2FormatName);
     }
 

@@ -1,6 +1,7 @@
 package eu.esa.opt.dataio.jp2;
 
 import com.bc.ceres.core.ProgressMonitor;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.datamodel.Band;
 import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.datamodel.ProductData;
@@ -10,7 +11,7 @@ import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import java.io.File;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,7 +33,7 @@ public class JP2ProductWriterTest {
 
     @BeforeClass
     public static void oneTimeSetUp() throws IOException {
-        Path temp = Files.createTempDirectory("_temp");
+        Path temp = IOHelper.createATempDir("_temp");
         testsFolderPath = temp;
         if (!Files.exists(testsFolderPath)) {
             fail("The test directory path '"+temp+"' is not valid.");
@@ -41,14 +42,14 @@ public class JP2ProductWriterTest {
 
     @AfterClass
     public static void oneTimeTearDown() {
-        if (!FileUtils.deleteTree(testsFolderPath.toFile())) {
+        if (!FileUtils.deleteTree(testsFolderPath)) {
             fail("Unable to delete test directory");
         }
     }
 
     @Before
     public void setUp() throws Exception {
-        new File(testsFolderPath.toFile(), FILE_NAME).delete();
+        IOHelper.delete(testsFolderPath.resolve(FILE_NAME));
 
         _productWriter = new JP2ProductWriter(new JP2ProductWriterPlugIn());
 
@@ -60,7 +61,7 @@ public class JP2ProductWriterTest {
     @After
     public void tearDown() throws Exception {
         _productWriter.close();
-        new File(testsFolderPath.toFile(), FILE_NAME).delete();
+        IOHelper.delete(testsFolderPath.resolve(FILE_NAME));
     }
 
     @Test
@@ -71,22 +72,22 @@ public class JP2ProductWriterTest {
 
     @Test
     public void testThatStringIsAValidOutput() throws IOException {
-        _productWriter.writeProductNodes(_product, new File(testsFolderPath.toFile(), FILE_NAME));
+        _productWriter.writeProductNodes(_product, testsFolderPath.resolve(FILE_NAME));
     }
 
     @Test
     public void testThatFileIsAValidOutput() throws IOException {
-        _productWriter.writeProductNodes(_product, new File(testsFolderPath.toFile(), FILE_NAME));
+        _productWriter.writeProductNodes(_product, testsFolderPath.resolve(FILE_NAME));
     }
 
     @Test
     public void testWriteProductNodes_ChangeFileSize() throws IOException {
-        File writtenFile = new File(testsFolderPath.toFile(), FILE_NAME);
+        final Path writtenFile = testsFolderPath.resolve(FILE_NAME);
         _productWriter.writeProductNodes(_product, writtenFile);
-        assertTrue(writtenFile.length() == 0);
+        assertTrue(IOHelper.size(writtenFile) < 0);
         writeBand(_product);
         _productWriter.close();
-        assertTrue(writtenFile.length() > 0);
+        assertTrue(IOHelper.size(writtenFile) > 0);
     }
 
     private void fillBandWithData(final Band band, final int start)throws IOException {

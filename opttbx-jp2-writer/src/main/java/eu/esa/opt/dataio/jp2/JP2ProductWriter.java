@@ -1,6 +1,7 @@
 package eu.esa.opt.dataio.jp2;
 
 import com.bc.ceres.core.ProgressMonitor;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.jp2.internal.GmlEnvelope;
 import eu.esa.opt.dataio.jp2.internal.GmlFeatureCollection;
 import eu.esa.opt.dataio.jp2.internal.GmlRectifiedGrid;
@@ -17,6 +18,7 @@ import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.datamodel.ProductData;
 import org.esa.snap.core.datamodel.Stx;
 import org.esa.snap.core.image.ImageManager;
+import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.io.FileUtils;
 import org.esa.snap.core.util.jai.SingleBandedSampleModel;
 import org.geotools.referencing.CRS;
@@ -31,8 +33,9 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import java.awt.image.RenderedImage;
 import java.awt.image.renderable.ParameterBlock;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -45,7 +48,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class JP2ProductWriter extends AbstractProductWriter {
 
-    private File outputFile;
+    private Path outputFile;
     private GmlFeatureCollection metadata;
     private AtomicInteger processedCount = new AtomicInteger(0);
     private Map<Band, RenderedImage> processedBands = new HashMap<>();
@@ -74,12 +77,7 @@ public class JP2ProductWriter extends AbstractProductWriter {
             String message = "Source product " + sourceProduct.getName() + " has bands with different datatype size. The product cannot be exported due to OpenJpeg library limitations";
             throw new IOException(message);
         }
-        final File file;
-        if (getOutput() instanceof String) {
-            file = new File((String) getOutput());
-        } else {
-            file = (File) getOutput();
-        }
+        final Path file = ProductUtils.getProductPath(getOutput());
         this.outputFile = FileUtils.ensureExtension(file, JP2Constants.FILE_EXTENSIONS[0]);
         deleteOutput();
         ensureNamingConvention();
@@ -187,8 +185,8 @@ public class JP2ProductWriter extends AbstractProductWriter {
 
     @Override
     public void deleteOutput() throws IOException {
-        if (this.outputFile != null && this.outputFile.isFile()) {
-            this.outputFile.delete();
+        if (this.outputFile != null && Files.isRegularFile(outputFile)) {
+            IOHelper.delete(outputFile);
         }
     }
 

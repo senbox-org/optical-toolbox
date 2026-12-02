@@ -1,6 +1,8 @@
 package eu.esa.opt.dataio.jp2.internal;
 
+import com.bc.ceres.core.io.EnhancedNIORandomAccessFile;
 import eu.esa.opt.dataio.jp2.metadata.JP2Metadata;
+import org.esa.snap.core.util.ImageUtils;
 import org.esa.snap.lib.openjpeg.dataio.OpenJP2Encoder;
 import org.esa.snap.lib.openjpeg.jp2.Box;
 import org.esa.snap.lib.openjpeg.jp2.BoxReader;
@@ -10,14 +12,14 @@ import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
 import javax.imageio.metadata.IIOMetadata;
-import javax.imageio.stream.FileImageInputStream;
+import javax.imageio.stream.ImageInputStream;
 import java.awt.image.RenderedImage;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.RandomAccessFile;
+import java.io.OutputStream;
 import java.nio.file.FileSystems;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.logging.Logger;
 
 /**
@@ -33,7 +35,7 @@ public class JP2ImageWriter extends ImageWriter {
     private static final String CONTIGUOUS_CODESTREAM = "jp2c";
     private static final Logger logger = Logger.getLogger(JP2ImageWriter.class.getName());
 
-    private File fileOutput;
+    private Path fileOutput;
     private IIOImage sourceImage;
     private RenderedImage renderedImage;
     private int numbResolution = DEFAULT_NUMBER_OF_RESOLUTIONS;
@@ -52,11 +54,11 @@ public class JP2ImageWriter extends ImageWriter {
     public void setOutput(Object output) {
         super.setOutput(output);
         if (output != null) {
-            if (!(output instanceof File)) {
+            if (!(output instanceof Path)) {
                 throw new IllegalArgumentException
                         ("output not a File!");
             }
-            this.fileOutput = (File) output;
+            this.fileOutput = (Path) output;
         } else {
             this.fileOutput = null;
         }
@@ -108,9 +110,13 @@ public class JP2ImageWriter extends ImageWriter {
             logger.info("Output has not been set");
             throw new IllegalStateException("Output has not been set!");
         }
-        if (this.fileOutput.exists()) {
-            try (RandomAccessFile file = new RandomAccessFile(this.fileOutput, "rws")) {
-                file.setLength(0);
+        if (Files.exists(this.fileOutput)) {
+            try (EnhancedNIORandomAccessFile file = new EnhancedNIORandomAccessFile(
+                    this.fileOutput,
+                    StandardOpenOption.READ,
+                    StandardOpenOption.WRITE,
+                    StandardOpenOption.SYNC)) {
+                file.setMinLength(0);
             } catch (IOException e) {
                 logger.warning(e.getMessage());
             }
@@ -121,7 +127,7 @@ public class JP2ImageWriter extends ImageWriter {
         this.sourceImage = image;
         this.renderedImage = this.sourceImage.getRenderedImage();
         try (OpenJP2Encoder jp2Encoder = new OpenJP2Encoder(this.renderedImage)) {
-            Path outputStreamPath = FileSystems.getDefault().getPath(this.fileOutput.getPath());
+            Path outputStreamPath = FileSystems.getDefault().getPath(this.fileOutput.toString());
             jp2Encoder.write(outputStreamPath, getNumberResolutions());
         } catch (Exception e) {
             e.printStackTrace();
@@ -130,8 +136,12 @@ public class JP2ImageWriter extends ImageWriter {
         //if the streamMetadata is not null a gml geoCoding XML will be introduced before the continuous code stream
         if (this.createdStreamMetadata != null) {
             this.headerSize = computeHeaderSize();
-            if (this.fileOutput.exists()) {
-                try (RandomAccessFile file = new RandomAccessFile(this.fileOutput, "rws")) {
+            if (Files.exists(this.fileOutput)) {
+                try (EnhancedNIORandomAccessFile file = new EnhancedNIORandomAccessFile(
+                        this.fileOutput,
+                        StandardOpenOption.READ,
+                        StandardOpenOption.WRITE,
+                        StandardOpenOption.SYNC)) {
                     int fileLength = (int) file.length();
                     byte[] headerStream = new byte[this.headerSize];
                     file.read(headerStream, 0, this.headerSize);
@@ -140,7 +150,7 @@ public class JP2ImageWriter extends ImageWriter {
                     file.seek(this.headerSize);
                     file.read(ccStream, 0, fileLength - this.headerSize);
                     file.setLength(0);
-                    try (FileOutputStream fop = new FileOutputStream(this.fileOutput, true)) {
+                    try (OutputStream fop = Files.newOutputStream(this.fileOutput, StandardOpenOption.WRITE, StandardOpenOption.APPEND)) {
                         fop.write(this.createdStreamMetadata.toString().getBytes());
                         fop.write(0);
                     } catch (IOException e) {
@@ -193,7 +203,7 @@ public class JP2ImageWriter extends ImageWriter {
      */
     private int computeHeaderSize(){
         int headerSize = 0;
-        try (FileImageInputStream file = new FileImageInputStream(this.fileOutput)) {
+        try (ImageInputStream file = ImageUtils.getImageInputStream(this.fileOutput)) {
             this.boxReader = new BoxReader(file, file.length(), new BoxListener());
             this.boxReader.getFileLength();
             Box box;
