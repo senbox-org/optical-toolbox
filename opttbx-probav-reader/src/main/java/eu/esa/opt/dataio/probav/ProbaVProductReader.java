@@ -12,7 +12,7 @@ import org.esa.snap.core.dataio.AbstractProductReader;
 import org.esa.snap.core.dataio.ProductReaderPlugIn;
 import org.esa.snap.core.datamodel.*;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -48,8 +48,8 @@ public class ProbaVProductReader extends AbstractProductReader {
 
     @Override
     protected Product readProductNodesImpl() throws IOException {
-        final Object inputObject = getInput();
-        final ProbaVFile probavFile = ProbaVProductReaderPlugIn.getProbaVFile(inputObject);
+        final Path productFile = getProductPath();
+        final ProbaVFile probavFile = ProbaVProductReaderPlugIn.getProbaVFile(productFile);
 
         try {
             final FileFormat h5File = probavFile.getH5File();
@@ -61,9 +61,9 @@ public class ProbaVProductReader extends AbstractProductReader {
             isLevel3TocProduct = (probavProductType.equals("LEVEL3")) && ProbaVUtils.isLevel3Toc(probavTypeNode);
             isLevel3NdviProduct = (probavProductType.equals("LEVEL3")) && ProbaVUtils.isLevel3Ndvi(probavTypeNode);
 
-            return createTargetProduct(probavFile, probaVRootNode);
+            return createTargetProduct(probavFile.getFileLocation(), probaVRootNode);
         } catch (Exception e) {
-            throw new IOException("Failed to open file '" + probavFile.getPath() + "': " + e.getMessage(), e);
+            throw new IOException("Failed to open file '" + probavFile + "': " + e.getMessage(), e);
         }
     }
 
@@ -117,7 +117,7 @@ public class ProbaVProductReader extends AbstractProductReader {
 
     //////////// private methods //////////////////
 
-    private Product createTargetProduct(File inputFile, Group inputFileRootNode) throws Exception {
+    private Product createTargetProduct(Path inputFile, Group inputFileRootNode) throws Exception {
         Product product = null;
 
         if (inputFileRootNode != null) {
@@ -130,7 +130,7 @@ public class ProbaVProductReader extends AbstractProductReader {
             final Group productDataGroup = (Group) productTypeNode.getMember(productTypeNodeStartIndex);
             productWidth = (int) ProbaVUtils.getH5ScalarDS(productDataGroup.getMember(rasterNodeStartIndex)).getDims()[1];   // take from SAA
             productHeight = (int) ProbaVUtils.getH5ScalarDS(productDataGroup.getMember(rasterNodeStartIndex)).getDims()[0];
-            product = new Product(inputFile.getName(), "PROBA-V " + probavProductType, productWidth, productHeight);
+            product = new Product(inputFile.getFileName().toString(), "PROBA-V " + probavProductType, productWidth, productHeight);
             product.setPreferredTileSize(productWidth, 16);
             product.setAutoGrouping("TOA_REFL:TOC_REFL:VAA:VZA");
 

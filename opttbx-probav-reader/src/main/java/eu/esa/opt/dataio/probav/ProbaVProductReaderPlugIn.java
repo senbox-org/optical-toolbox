@@ -9,10 +9,9 @@ import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.dataio.ProductReaderPlugIn;
 import org.esa.snap.core.datamodel.RGBImageProfile;
 import org.esa.snap.core.datamodel.RGBImageProfileManager;
-import org.esa.snap.core.util.StringUtils;
 import org.esa.snap.core.util.io.SnapFileFilter;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.logging.Logger;
 
@@ -24,7 +23,7 @@ import java.util.logging.Logger;
 public class ProbaVProductReaderPlugIn implements ProductReaderPlugIn {
 
     public static final String FORMAT_NAME_PROBA_V = "PROBA-V-L2A/L3";
-    private static final Class<?>[] SUPPORTED_INPUT_TYPES = new Class[]{String.class, File.class};
+    private static final Class<?>[] SUPPORTED_INPUT_TYPES = new Class[]{String.class, Path.class};
     private static final String DESCRIPTION = "PROBA-V Format";
     private static final String FILE_EXTENSION = ".HDF5";
     private static final String[] DEFAULT_FILE_EXTENSIONS = new String[]{FILE_EXTENSION};
@@ -43,23 +42,17 @@ public class ProbaVProductReaderPlugIn implements ProductReaderPlugIn {
     /**
      * Returns the input object as file
      *
-     * @param input - the input
+     * @param productFile - the product file
      * @return file
      */
-    static ProbaVFile getProbaVFile(Object input) {
+    static ProbaVFile getProbaVFile(Path productFile) {
         HDFLoader.ensureHDF5Initialised();
-        if (input instanceof String) {
-            return new ProbaVFile((String) input);
-        } else if (input instanceof File) {
-            return new ProbaVFile((File) input);
-        }
-        String typeArray = StringUtils.arrayToString(SUPPORTED_INPUT_TYPES, ",");
-        throw new IllegalStateException(String.format("Unsupported input data type should be one of [%s] but is %s", typeArray, input.getClass()));
+        return new ProbaVFile(productFile);
     }
 
-    private static boolean isInputValid(Object input) {
-        final ProbaVFile probaVFile = getProbaVFile(input);
-        return isInputProbaVFileNameValid(probaVFile.getName()) && isInputContentValid(probaVFile);
+    private static boolean isInputValid(Path productFile) {
+        final ProbaVFile probaVFile = getProbaVFile(productFile);
+        return isInputProbaVFileNameValid(probaVFile.getFileName()) && isInputContentValid(probaVFile);
     }
 
     /**
@@ -95,7 +88,7 @@ public class ProbaVProductReaderPlugIn implements ProductReaderPlugIn {
 
     @Override
     public DecodeQualification getDecodeQualification(Object input) {
-        if (isInputValid(input)) {
+        if (isInputValid(getProductPath(input))) {
             return DecodeQualification.INTENDED;
         } else {
             return DecodeQualification.UNABLE;

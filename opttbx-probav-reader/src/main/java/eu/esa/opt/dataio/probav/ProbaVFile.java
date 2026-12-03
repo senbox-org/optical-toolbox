@@ -4,14 +4,14 @@ import hdf.hdf5lib.H5;
 import hdf.hdf5lib.HDF5Constants;
 import hdf.object.FileFormat;
 
-import java.io.File;
+import java.nio.file.Path;
 
 /**
  * ProbaV Product File class
  *
  * @author adraghici
  */
-public class ProbaVFile extends File implements AutoCloseable {
+public class ProbaVFile implements AutoCloseable {
 
     /**
      * the HDF5 object
@@ -20,24 +20,15 @@ public class ProbaVFile extends File implements AutoCloseable {
 
     /**
      * Creates a new instance of this class
-     * @param inputFilePath the ProbaV file path string
-     */
-    public ProbaVFile(String inputFilePath) {
-        super(inputFilePath);
-        try {
-            final FileFormat h5FileFormat = FileFormat.getFileFormat(FileFormat.FILE_TYPE_HDF5);
-            this.h5File = h5FileFormat.createInstance(this.getAbsolutePath(), FileFormat.READ);
-        } catch (Exception e) {
-            throw new IllegalStateException("Error initialising ProbaV product '" + this.getName() + "': " + e.getMessage());
-        }
-    }
-
-    /**
-     * Creates a new instance of this class
      * @param inputFile the ProbaV file path object
      */
-    public ProbaVFile(File inputFile) {
-        this(inputFile.getAbsolutePath());
+    public ProbaVFile(Path inputFile) {
+        try {
+            final FileFormat h5FileFormat = FileFormat.getFileFormat(FileFormat.FILE_TYPE_HDF5);
+            this.h5File = h5FileFormat.createInstance(inputFile.toAbsolutePath().toString(), FileFormat.READ);
+        } catch (Exception e) {
+            throw new IllegalStateException("Error initialising ProbaV product '" + this.getFileName() + "': " + e.getMessage());
+        }
     }
 
     /**
@@ -56,6 +47,22 @@ public class ProbaVFile extends File implements AutoCloseable {
     }
 
     /**
+     * Gets the file name of ProbaV file
+     * @return the file name of ProbaV file
+     */
+    public String getFileName() {
+        return this.h5File.getAbsoluteFile().toPath().getFileName().toString();
+    }
+
+    /**
+     * Gets the file path of ProbaV file
+     * @return the file path of ProbaV file
+     */
+    public Path getFileLocation() {
+        return this.h5File.getAbsoluteFile().toPath();
+    }
+
+    /**
      * Opens the HDF5 object of ProbaV file
      */
     private void open() {
@@ -64,7 +71,7 @@ public class ProbaVFile extends File implements AutoCloseable {
                 this.h5File.open();
             }
         } catch (Exception e) {
-            throw new IllegalStateException("Error opening ProbaV product '" + this.getName() + "': " + e.getMessage());
+            throw new IllegalStateException("Error opening ProbaV product '" + this.getFileName() + "': " + e.getMessage());
         }
     }
 
