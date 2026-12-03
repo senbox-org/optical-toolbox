@@ -128,7 +128,9 @@ public class Meris3rd4thReprocessingAdapter implements ReprocessingAdapter {
     }
 
     private static boolean isMerisRR(Product inputProduct) {
-        return inputProduct.getProductType().startsWith("ME_1_R");
+        final String inputProductType =
+                ProductUtils.getOriginalFromDerivedProductType(inputProduct.getProductType());
+        return inputProductType.startsWith("ME_1_R");
     }
 
     private static void copyGeneralBandProperties(Band sourceBand, Band targetBand) {

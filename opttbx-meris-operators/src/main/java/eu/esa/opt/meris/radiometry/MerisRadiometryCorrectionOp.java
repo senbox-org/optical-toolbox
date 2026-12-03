@@ -363,9 +363,11 @@ public class MerisRadiometryCorrectionOp extends SampleOperator {
     }
 
     private void validateSourceProduct() throws OperatorException {
-        if (!MERIS_L1_TYPE_PATTERN.matcher(getSourceProduct().getProductType()).matches()) {
+        final String sourceProductType =
+                ProductUtils.getOriginalFromDerivedProductType(getSourceProduct().getProductType());
+        if (!MERIS_L1_TYPE_PATTERN.matcher(sourceProductType).matches()) {
             String msg = String.format("Source product must be of type MERIS Level 1b. Product type is: '%s'",
-                                       getSourceProduct().getProductType());
+                    sourceProductType);
             getLogger().warning(msg);
         }
         if (reproVersion.getVersion() == -1) { // auto-detection is enabled

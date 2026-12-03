@@ -116,8 +116,10 @@ public class CloudOperator extends Operator {
      * Creates the output product skeleton.
      */
     private void initOutputProduct() throws IOException {
-        if (!EnvisatConstants.MERIS_L1_TYPE_PATTERN.matcher(l1bProduct.getProductType()).matches()) {
-            throw new OperatorException("Product type '" + l1bProduct.getProductType() + "' is not supported." +
+        final String sourceProductType =
+                ProductUtils.getOriginalFromDerivedProductType(l1bProduct.getProductType());
+        if (!EnvisatConstants.MERIS_L1_TYPE_PATTERN.matcher(sourceProductType).matches()) {
+            throw new OperatorException("Product type '" + sourceProductType + "' is not supported." +
                     "It must be a MERIS Level 1b product.");
         }
         tempCloudProduct = cloudNode.readProductNodes(l1bProduct, null);

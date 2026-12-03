@@ -31,6 +31,7 @@ import org.esa.snap.core.gpf.annotations.OperatorMetadata;
 import org.esa.snap.core.gpf.annotations.SourceProduct;
 import org.esa.snap.core.gpf.annotations.TargetProduct;
 import org.esa.snap.core.gpf.common.BandMathsOp;
+import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.dataio.envisat.EnvisatConstants;
 
 import java.awt.Rectangle;
@@ -155,7 +156,9 @@ public class BlueBandOp extends MerisBasisOp {
 
             Tile latitude;
             Tile altitude;
-            if (l1bProduct.getProductType().equals(
+            final String originalProductType =
+                    ProductUtils.getOriginalFromDerivedProductType(l1bProduct.getProductType());
+            if (originalProductType.equals(
                     EnvisatConstants.MERIS_FSG_L1B_PRODUCT_TYPE_NAME)) {
                 latitude = getSourceTile(l1bProduct.getBand("corr_latitude"), rect);
                 altitude = getSourceTile(l1bProduct.getBand("altitude"), rect);
