@@ -1,15 +1,18 @@
 package eu.esa.opt.dataio.muscate;
 
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.metadata.MetadataInspector;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.runtime.LogUtils4Tests;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 /**
@@ -17,7 +20,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class MuscateMetadataInspectorTest {
 
-    private static final String PRODUCTS_FOLDER = "S2"+ File.separator+ "MUSCATE" + File.separator;
+    private static final String PRODUCTS_FOLDER = "S2"+ IOHelper.SEPARATOR+ "MUSCATE" + IOHelper.SEPARATOR;
 
     public MuscateMetadataInspectorTest() {
     }
@@ -31,11 +34,11 @@ public class MuscateMetadataInspectorTest {
     public void testMuscateMetadataInspector() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "SENTINEL2A_20160205-103556-319_L2A_T31TFK_D_V1-0.zip");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "SENTINEL2A_20160205-103556-319_L2A_T31TFK_D_V1-0.zip");
         assertNotNull(file);
 
         MuscateMetadataInspector metadataInspector = new MuscateMetadataInspector();
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file);
         assertNotNull(metadata);
         assertEquals(10980, metadata.getProductWidth());
         assertEquals(10980, metadata.getProductHeight());

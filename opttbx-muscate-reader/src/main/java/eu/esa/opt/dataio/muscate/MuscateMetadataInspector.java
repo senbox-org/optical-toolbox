@@ -327,7 +327,7 @@ public class MuscateMetadataInspector implements MetadataInspector {
                                                                throws InvocationTargetException, InstantiationException, IllegalAccessException, IOException {
 
         String tiffImageFilePath = filePathsHelper.computeImageRelativeFilePath(tiffImageRelativeFilePath);
-        try (GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(productDirectory.getBaseFile().toPath(), tiffImageFilePath)) {
+        try (GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(productDirectory.getBaseFile(), tiffImageFilePath)) {
             int defaultBandWidth = geoTiffImageReader.getImageWidth();
             int defaultBandHeight = geoTiffImageReader.getImageHeight();
             return metadata.getGeoposition(defaultBandWidth, defaultBandHeight);

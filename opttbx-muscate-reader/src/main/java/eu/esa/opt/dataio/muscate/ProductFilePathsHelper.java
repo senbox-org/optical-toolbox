@@ -46,7 +46,7 @@ class ProductFilePathsHelper {
             // the product path is an archive
             if (findFile(tiffImageRelativeFilePath) == null) {
                 // the tiff image does not exist
-                String name = this.productDirectory.getBaseFile().getName();
+                String name = this.productDirectory.getBaseFile().getFileName().toString();
                 int extensionIndex = name.lastIndexOf(".");
                 if (extensionIndex > 0) {
                     name = name.substring(0, extensionIndex);
@@ -89,7 +89,7 @@ class ProductFilePathsHelper {
         int defaultWidth = 0;
         int defaultHeight = 0;
         MuscateMetadata metadata = getMetadata();
-        Path productPath = this.productDirectory.getBaseFile().toPath();
+        Path productPath = this.productDirectory.getBaseFile();
         for (MuscateImage muscateImage : metadata.getImages()) {
             if (muscateImage != null || muscateImage.nature != null) {
                 for (String tiffImageRelativeFilePath : muscateImage.getImageFiles()) {

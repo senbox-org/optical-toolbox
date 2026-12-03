@@ -7,10 +7,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assume.assumeTrue;
+import java.nio.file.Path;
 
 /**
  * Created by obarrile on 26/01/2017.
@@ -22,7 +19,7 @@ public class MuscateMetadataTest {
     public void setup() {
 
         XmlMetadataParserFactory.registerParser(MuscateMetadata.class, new XmlMetadataParser<>(MuscateMetadata.class));
-        metadata = GenericXmlMetadata.create(MuscateMetadata.class, new File("D:/Users/obarrile/Documents/borrar/SENTINEL2A_20160205-103556-319_L2A_T31TFK_D_V1-0_MTD_ALL.xml"));
+        metadata = GenericXmlMetadata.create(MuscateMetadata.class, Path.of("D:/Users/obarrile/Documents/borrar/SENTINEL2A_20160205-103556-319_L2A_T31TFK_D_V1-0_MTD_ALL.xml"));
     }
 
     @After

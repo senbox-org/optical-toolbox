@@ -1,7 +1,7 @@
 package eu.esa.opt.dataio.muscate;
 
 import java.awt.*;
-import java.io.File;
+import java.nio.file.Path;
 
 /**
  * Created by obarrile on 26/01/2017.
@@ -81,7 +81,7 @@ public class MuscateConstants {
     public static final String DEFAULT_AOT_QUANTIFICATION = "200.0";
 
     // constants for plugins
-    public static final Class[] MUSCATE_READER_INPUT_TYPES = new Class[]{String.class, File.class};
+    public static final Class[] MUSCATE_READER_INPUT_TYPES = new Class[]{String.class, Path.class};
     public static final String MUSCATE_DESCRIPTION = "MUSCATE Data Products";
     public static final String[] MUSCATE_DEFAULT_EXTENSIONS = new String[]{".xml", ".zip", ".tar"};
     public static final String[] MUSCATE_FORMAT_NAMES = new String[]{"MUSCATE"};

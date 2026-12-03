@@ -1,8 +1,6 @@
 package eu.esa.opt.dataio.muscate;
 
 import com.bc.ceres.core.ProgressMonitor;
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
-import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import eu.esa.opt.dataio.s2.S2BandAnglesGrid;
 import eu.esa.opt.dataio.s2.S2BandAnglesGridByDetector;
 import eu.esa.opt.dataio.s2.S2BandConstants;
@@ -10,19 +8,36 @@ import eu.esa.opt.dataio.s2.ortho.S2AnglesGeometry;
 import org.esa.snap.core.dataio.AbstractProductReader;
 import org.esa.snap.core.dataio.ProductReaderPlugIn;
 import org.esa.snap.core.dataio.ProductSubsetDef;
-import org.esa.snap.core.datamodel.*;
+import org.esa.snap.core.datamodel.Band;
+import org.esa.snap.core.datamodel.CrsGeoCoding;
+import org.esa.snap.core.datamodel.GeoCoding;
+import org.esa.snap.core.datamodel.Mask;
+import org.esa.snap.core.datamodel.Product;
+import org.esa.snap.core.datamodel.ProductData;
 import org.esa.snap.core.util.ProductUtils;
-import org.esa.snap.dataio.ImageRegistryUtils;
 import org.esa.snap.dataio.geotiff.GeoTiffImageReader;
 import org.esa.snap.dataio.geotiff.GeoTiffProductReader;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import org.geotools.referencing.CRS;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
-import javax.imageio.spi.ImageInputStreamSpi;
 import javax.media.jai.PlanarImage;
-import java.awt.*;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.Transparency;
 import java.awt.color.ColorSpace;
-import java.awt.image.*;
+import java.awt.image.BufferedImage;
+import java.awt.image.ColorModel;
+import java.awt.image.ComponentColorModel;
+import java.awt.image.DataBuffer;
+import java.awt.image.DataBufferFloat;
+import java.awt.image.PixelInterleavedSampleModel;
+import java.awt.image.Raster;
+import java.awt.image.SampleModel;
+import java.awt.image.WritableRaster;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -46,12 +61,9 @@ public class MuscateProductReader extends AbstractProductReader implements S2Ang
     private VirtualDirEx productDirectory;
     private MuscateMetadata metadata;
     private List<GeoTiffImageReader> bandImageReaders;
-    private ImageInputStreamSpi imageInputStreamSpi;
 
     public MuscateProductReader(ProductReaderPlugIn readerPlugIn) {
         super(readerPlugIn);
-
-        this.imageInputStreamSpi = ImageRegistryUtils.registerImageInputStreamSpi();
     }
 
     @Override
@@ -88,7 +100,7 @@ public class MuscateProductReader extends AbstractProductReader implements S2Ang
             if (subsetDef == null || !subsetDef.isIgnoreMetadata()) {
                 product.getMetadataRoot().addElement(metadata.getRootElement());
             }
-            product.setFileLocation(productPath.toFile());
+            product.setFileLocation(productPath);
             product.setSceneGeoCoding(metadata.buildCrsGeoCoding(productBounds));
             product.setNumResolutionsMax(metadata.getGeoPositions().size());
             product.setAutoGrouping(buildGroupPattern());
@@ -198,16 +210,9 @@ public class MuscateProductReader extends AbstractProductReader implements S2Ang
                 this.bandImageReaders = null;
             }
         } finally {
-            try {
-                if (this.imageInputStreamSpi != null) {
-                    ImageRegistryUtils.deregisterImageInputStreamSpi(this.imageInputStreamSpi);
-                    this.imageInputStreamSpi = null;
-                }
-            } finally {
-                if (this.productDirectory != null) {
-                    this.productDirectory.close();
-                    this.productDirectory = null;
-                }
+            if (this.productDirectory != null) {
+                this.productDirectory.close();
+                this.productDirectory = null;
             }
         }
         System.gc();
@@ -389,7 +394,7 @@ public class MuscateProductReader extends AbstractProductReader implements S2Ang
         String tiffImageFilePath = filePathsHelper.computeImageRelativeFilePath(tiffImageRelativeFilePath);
         GeoTiffBandResult geoTiffBandResult = null;
         boolean success = false;
-        GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(this.productDirectory.getBaseFile().toPath(), tiffImageFilePath);
+        GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(this.productDirectory.getBaseFile(), tiffImageFilePath);
         try {
             // the tiff image exists and read the data
             int defaultBandWidth = geoTiffImageReader.getImageWidth();
@@ -412,7 +417,7 @@ public class MuscateProductReader extends AbstractProductReader implements S2Ang
                     }
                     if (!bandBounds.isEmpty()) {
                         // there is an intersection
-                        GeoTiffProductReader geoTiffProductReader = new GeoTiffProductReader(getReaderPlugIn(), null);
+                        GeoTiffProductReader geoTiffProductReader = new GeoTiffProductReader(getReaderPlugIn());
                         Product geoTiffProduct = geoTiffProductReader.readProduct(geoTiffImageReader, null, bandBounds, noDataValue);
                         Band geoTiffBand = geoTiffProduct.getBandAt(bandIndex);
                         geoTiffBand.setName(bandName);

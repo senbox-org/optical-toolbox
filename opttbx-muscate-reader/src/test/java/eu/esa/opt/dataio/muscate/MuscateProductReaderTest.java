@@ -1,7 +1,7 @@
 package eu.esa.opt.dataio.muscate;
 
 import com.bc.ceres.binding.ConversionException;
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.dataio.ProductSubsetDef;
 import org.esa.snap.core.datamodel.Band;
@@ -12,18 +12,21 @@ import org.esa.snap.core.subset.GeometrySubsetRegion;
 import org.esa.snap.core.subset.PixelSubsetRegion;
 import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.converters.JtsGeometryConverter;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.runtime.LogUtils4Tests;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.locationtech.jts.geom.Geometry;
 
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Calendar;
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 /**
@@ -31,7 +34,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class MuscateProductReaderTest {
 
-    private static final String PRODUCTS_FOLDER = "S2"+ File.separator+ "MUSCATE" + File.separator;
+    private static final String PRODUCTS_FOLDER = "S2"+ IOHelper.SEPARATOR+ "MUSCATE" + IOHelper.SEPARATOR;
 
     @BeforeClass
     public static void setup() throws Exception {
@@ -49,7 +52,7 @@ public class MuscateProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "SENTINEL2A_20160205-103556-319_L2A_T31TFK_D_V1-0.zip");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "SENTINEL2A_20160205-103556-319_L2A_T31TFK_D_V1-0.zip");
 
         Rectangle subsetRegion = new Rectangle(1776, 1332, 6439, 5995);
         ProductSubsetDef subsetDef = new ProductSubsetDef();
@@ -126,7 +129,7 @@ public class MuscateProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "SENTINEL2A_20160205-103556-319_L2A_T31TFK_D_V1-0.zip");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "SENTINEL2A_20160205-103556-319_L2A_T31TFK_D_V1-0.zip");
 
         JtsGeometryConverter converter = new JtsGeometryConverter();
         Geometry geometry = converter.parse("POLYGON ((4.494754314422607 45.02415084838867, 4.5897908210754395 45.022865295410156, 4.684821128845215 45.02150344848633," +
