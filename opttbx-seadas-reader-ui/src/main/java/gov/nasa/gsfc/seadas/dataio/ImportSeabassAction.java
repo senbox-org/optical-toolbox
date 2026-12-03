@@ -41,10 +41,10 @@ import org.openide.util.WeakListeners;
 
 import javax.swing.Action;
 import java.awt.event.ActionEvent;
-import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 
 /**
@@ -101,7 +101,7 @@ public class ImportSeabassAction extends AbstractSnapAction implements ContextAw
     @Override
     public void actionPerformed(ActionEvent event) {
 
-        File file = Dialogs.requestFileForOpen(Bundle.CTL_ImportSeabassDialogTitle(), false, null, "importSeabass.lastDir");
+        final Path file = Dialogs.requestFileForOpen(Bundle.CTL_ImportSeabassDialogTitle(), false, null, "importSeabass.lastDir");
         if (file == null) {
             return;
         }
@@ -121,7 +121,7 @@ public class ImportSeabassAction extends AbstractSnapAction implements ContextAw
             return;
         }
 
-        String name = file.getName();
+        String name = file.getFileName().toString();
         final PlacemarkDescriptor placemarkDescriptor = PlacemarkDescriptorRegistry.getInstance().getPlacemarkDescriptor(featureCollection.getSchema());
         placemarkDescriptor.setUserDataOf(featureCollection.getSchema());
         VectorDataNode vectorDataNode = new VectorDataNode(name, featureCollection, placemarkDescriptor);
@@ -144,8 +144,8 @@ public class ImportSeabassAction extends AbstractSnapAction implements ContextAw
         setEnabled(state);
     }
 
-    private static FeatureCollection<SimpleFeatureType, SimpleFeature> readTrack(File file, GeoCoding geoCoding) throws IOException {
-        try (Reader reader = new FileReader(file)) {
+    private static FeatureCollection<SimpleFeatureType, SimpleFeature> readTrack(Path file, GeoCoding geoCoding) throws IOException {
+        try (Reader reader = Files.newBufferedReader(file)) {
             return readTrack(reader, geoCoding);
         }
     }
