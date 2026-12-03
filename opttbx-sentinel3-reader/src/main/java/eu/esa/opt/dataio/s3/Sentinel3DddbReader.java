@@ -366,8 +366,11 @@ public class Sentinel3DddbReader extends AbstractProductReader implements Metada
         final int width = lonDescriptor.getWidth();
         final int height = lonDescriptor.getHeight();
 
-        final double[] lonData = S3CachedGeoDataUtil.readCachedRawDataAsDouble(this, geoLocationNames.getTpLongitudeName(), width, height, lonGrid.getDataType());
-        final double[] latData = S3CachedGeoDataUtil.readCachedRawDataAsDouble(this, geoLocationNames.getTpLatitudeName(), width, height, latGrid.getDataType());
+        final Variable lonVariable = getNetCDFVariable(lonDescriptor, geoLocationNames.getTpLongitudeName());
+        final double[] lonData = S3CachedGeoDataUtil.readCachedScaledDataAsDouble(this, geoLocationNames.getTpLongitudeName(), width, height, S3Util.getRasterDataType(lonVariable), getScalingFactor(lonVariable), getAddOffset(lonVariable));
+
+        final Variable latVariable = getNetCDFVariable(latDescriptor, geoLocationNames.getTpLatitudeName());
+        final double[] latData = S3CachedGeoDataUtil.readCachedScaledDataAsDouble(this, geoLocationNames.getTpLatitudeName(), width, height, S3Util.getRasterDataType(latVariable), getScalingFactor(latVariable), getAddOffset(latVariable));
         final double resolutionInKm = sensorContext.getResolutionInKm(product.getProductType());
 
         final GeoRaster geoRaster = new GeoRaster(lonData, latData,

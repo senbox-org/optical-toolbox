@@ -22,7 +22,6 @@ public final class S3CachedGeoDataUtil {
     public static double[] readCachedRawDataAsDouble(S3CacheDataReader cacheReader, String cacheKey, int width, int height, int sourceDataType) throws IOException {
         final int[] offsets = new int[]{0, 0};
         final int[] shapes = new int[]{height, width};
-
         final DataBuffer buffer = new DataBuffer(sourceDataType, offsets, shapes);
         cacheReader.readCacheData(cacheKey, offsets, shapes, buffer);
 
@@ -34,6 +33,16 @@ public final class S3CachedGeoDataUtil {
         }
 
         return target;
+    }
+
+    public static double[] readCachedScaledDataAsDouble(S3CacheDataReader cacheReader, String cacheKey, int width, int height, int sourceDataType, double scalingFactor, double scalingOffset) throws IOException {
+        final double[] data = readCachedRawDataAsDouble(cacheReader, cacheKey, width, height, sourceDataType);
+
+        for (int ii = 0; ii < data.length; ii++) {
+            data[ii] = data[ii] * scalingFactor + scalingOffset;
+        }
+
+        return data;
     }
 
     public static double[] readCachedGeophysicalBandAsDouble(ProductCache productCache, Band band) throws IOException {
