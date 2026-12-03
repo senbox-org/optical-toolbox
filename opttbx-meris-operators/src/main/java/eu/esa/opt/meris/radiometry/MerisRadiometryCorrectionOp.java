@@ -40,15 +40,32 @@ import org.esa.snap.core.gpf.pointop.WritableSample;
 import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.math.RsMathUtils;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.TreeMap;
 
-import static org.esa.snap.dataio.envisat.EnvisatConstants.*;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_DETECTOR_INDEX_DS_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_FLAGS_DS_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_10_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_11_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_12_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_13_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_14_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_15_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_1_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_2_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_3_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_4_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_5_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_6_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_7_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_8_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1B_RADIANCE_9_BAND_NAME;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_L1_TYPE_PATTERN;
+import static org.esa.snap.dataio.envisat.EnvisatConstants.MERIS_SUN_ZENITH_DS_NAME;
 
 
 /**
@@ -94,12 +111,12 @@ public class MerisRadiometryCorrectionOp extends SampleOperator {
     @Parameter(label = "Source radiometric correction file (optional)",
             description = "The radiometric correction auxiliary file for the source product. " +
                           "The default '" + DEFAULT_SOURCE_RAC_RESOURCE + "'")
-    private File sourceRacFile;
+    private Path sourceRacFile;
 
     @Parameter(label = "Target radiometric correction file (optional)",
             description = "The radiometric correction auxiliary file for the target product. " +
                           "The default '" + DEFAULT_TARGET_RAC_RESOURCE + "'")
-    private File targetRacFile;
+    private Path targetRacFile;
 
     @Parameter(defaultValue = "true",
             label = "Perform Smile-effect correction",
@@ -354,11 +371,11 @@ public class MerisRadiometryCorrectionOp extends SampleOperator {
         }
     }
 
-    private static InputStream openStream(File racFile, String defaultRacResource) throws FileNotFoundException {
+    private static InputStream openStream(Path racFile, String defaultRacResource) throws IOException {
         if (racFile == null) {
             return CalibrationAlgorithm.class.getResourceAsStream(defaultRacResource);
         } else {
-            return new FileInputStream(racFile);
+            return Files.newInputStream(racFile);
         }
     }
 

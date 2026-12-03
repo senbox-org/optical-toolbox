@@ -1,5 +1,6 @@
 package eu.esa.opt.meris.radiometry.calibration;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.dataio.envisat.DSD;
 import org.esa.snap.dataio.envisat.Field;
 import org.esa.snap.dataio.envisat.MerisRacProductFile;
@@ -11,15 +12,19 @@ import org.junit.Before;
 import org.junit.Test;
 
 import javax.imageio.stream.MemoryCacheImageInputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Tests that the auxiliary data needed for the radiometric calibration adhere
@@ -58,6 +63,7 @@ public class AuxiliaryDataTest {
     };
 
     private List<ProductFile> productFileList;
+    private final Path tempDir = IOHelper.createATempDir();
 
     @Before
     public void initProductFiles() throws IOException {
@@ -189,34 +195,34 @@ public class AuxiliaryDataTest {
 // For debugging
     @SuppressWarnings("unused")
     public void printGains() throws IOException {
-        printToFile("Gain_FR", 0, "gain", new File("gains.csv"));
+        printToFile("Gain_FR", 0, "gain", tempDir.resolve("gains.csv"));
     }
 
     @SuppressWarnings("unused")
     public void printBetas() throws IOException {
-        printToFile("Degradation_FR", 0, "beta", new File("betas.csv"));
+        printToFile("Degradation_FR", 0, "beta", tempDir.resolve("betas.csv"));
     }
 
     @SuppressWarnings("unused")
     public void printGammas() throws IOException {
-        printToFile("Degradation_FR", 0, "gamma", new File("gammas.csv"));
+        printToFile("Degradation_FR", 0, "gamma", tempDir.resolve("gammas.csv"));
     }
 
     @SuppressWarnings("unused")
     public void printDeltas() throws IOException {
-        printToFile("Degradation_FR", 0, "delta", new File("deltas.csv"));
+        printToFile("Degradation_FR", 0, "delta", tempDir.resolve("deltas.csv"));
     }
 
-    private void printToFile(String datasetName, int recordIndex, String fieldName, File file) throws IOException {
+    private void printToFile(String datasetName, int recordIndex, String fieldName, Path file) throws IOException {
         final List<float[]> arrayList = new ArrayList<>(6);
         for (final ProductFile productFile : productFileList) {
             final RecordReader recordReader = productFile.getRecordReader(datasetName);
             final Record record = recordReader.readRecord(recordIndex);
             arrayList.add((float[]) record.getField(fieldName).getElems());
         }
-        try (PrintStream ps = new PrintStream(file)) {
+        try (PrintStream ps = new PrintStream(Files.newOutputStream(file))) {
             for (final ProductFile productFile : productFileList) {
-                ps.print(productFile.getFile().getName() + ",");
+                ps.print(productFile.getFile().getFileName() + ",");
             }
             ps.println();
             for (int i = 0; i < FR_ELEMENT_COUNT; i++) {

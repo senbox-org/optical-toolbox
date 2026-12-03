@@ -17,6 +17,7 @@
 package eu.esa.opt.meris;
 
 import com.bc.ceres.core.ProgressMonitor;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.datamodel.Band;
 import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.gpf.OperatorException;
@@ -26,15 +27,15 @@ import org.esa.snap.core.gpf.annotations.OperatorMetadata;
 import org.esa.snap.core.gpf.annotations.Parameter;
 import org.esa.snap.core.gpf.annotations.SourceProduct;
 import org.esa.snap.core.gpf.annotations.TargetProduct;
+import org.esa.snap.core.util.ImageUtils;
 import org.esa.snap.core.util.ProductUtils;
 
-import javax.imageio.stream.FileImageInputStream;
-import javax.imageio.stream.FileImageOutputStream;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.ImageOutputStream;
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * The <code>N1PatcherOp</code> copies an existing N1 file
@@ -128,7 +129,7 @@ public class N1PatcherOp extends MerisBasisOp {
     private Product targetProduct;
 
     @Parameter(description = "The file to which the patched L1b product is written.", notNull = true, notEmpty = true)
-    private File patchedFile;
+    private Path patchedFile;
 
     @Override
     public void initialize() throws OperatorException {
@@ -138,18 +139,18 @@ public class N1PatcherOp extends MerisBasisOp {
                 ProductUtils.copyBand(bandName, n1Product, targetProduct, false);
             }
         }
-        final File patchedFileDir = patchedFile.getAbsoluteFile().getParentFile();
-        if (patchedFileDir != null && !patchedFileDir.exists()) {
-            if (!patchedFileDir.mkdirs()) {
+        final Path patchedFileDir = patchedFile.toAbsolutePath().getParent();
+        if (patchedFileDir != null && !Files.exists(patchedFileDir)) {
+            if (!IOHelper.createDirectories(patchedFileDir)) {
                 throw new OperatorException("Could not create path to file: " + patchedFile);
             }
         }
         ProductUtils.copyFlagBands(n1Product, targetProduct, false);
-        File originalFileLocation = n1Product.getFileLocation();
+        final Path originalFileLocation = n1Product.getFileLocation();
         if (originalFileLocation == null) {
             throw new OperatorException("The 'n1Product' is not stored on disk.");
         }
-        if (!originalFileLocation.getName().endsWith(".N1")) {
+        if (!originalFileLocation.getFileName().toString().endsWith(".N1")) {
             throw new OperatorException("The file of 'n1Product' must have '.N1' as extension.");
         }
     }
@@ -159,8 +160,8 @@ public class N1PatcherOp extends MerisBasisOp {
         pm.beginTask("Copy headers", 4);
         try {
             synchronized (syncObject) {
-                inputStream = new FileImageInputStream(n1Product.getFileLocation());
-                outputStream = new FileImageOutputStream(patchedFile);
+                inputStream = ImageUtils.getImageInputStream(n1Product.getFileLocation());
+                outputStream = ImageUtils.getImageOutputStream(patchedFile);
                 pm.worked(1);
                 byte[] mph = parseMPH();
                 pm.worked(1);

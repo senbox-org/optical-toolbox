@@ -16,7 +16,6 @@
 package eu.esa.opt.meris.cloud.common;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -44,18 +43,6 @@ public class CentralWavelengthProvider {
         try (InputStream inputStream = Files.newInputStream(auxDataDir.resolve(CENTRAL_WAVELENGTH_FILE_NAME))) {
             readCW(inputStream);
         }
-    }
-
-    /**
-     * Read the RR central-wavelength from a file in the given directory.
-     *
-     * @param auxDataDir the auxdata directory from which the cw are read.
-     * @throws IOException in case of an IO error
-     * @deprecated since OPTTBX 10.0; use {@link #readAuxData(Path)} instead
-     */
-    @Deprecated
-    public void readAuxData(File auxDataDir) throws IOException {
-        readAuxData(auxDataDir.toPath());
     }
 
     void readCW(InputStream inputStream) throws IOException {

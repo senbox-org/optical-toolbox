@@ -17,24 +17,27 @@
 package eu.esa.opt.meris.smac;
 
 import com.bc.ceres.core.ProgressMonitor;
+import com.bc.ceres.core.runtime.internal.UrlHelper;
+import com.bc.ceres.test.LongTestRunner;
 import org.esa.snap.core.dataio.ProductIO;
 import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.gpf.GPF;
-import com.bc.ceres.test.LongTestRunner;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.IOException;
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * @author Thomas Storm
@@ -47,12 +50,18 @@ public class SmacOperatorTest {
     private static final URL PRODUCT_URL_MERIS = SmacOperatorTest.class.getResource("MER_RR__1PQBCM20030407_100459_000007352015_00194_05759_0002_subset.nc");
     private static final URL PRODUCT_URL_AATSR = SmacOperatorTest.class.getResource("ATS_TOA_1CNPDK20030504_111259_000000572016_00080_06146_0157.nc");
 
-    private static String getProductPathMeris() throws URISyntaxException {
-        return new URI(PRODUCT_URL_MERIS.toString()).getPath();
+    private static String getProductPathMeris() {
+        assertNotNull(PRODUCT_URL_MERIS);
+        final Path productPathMeris = UrlHelper.urlToFile(PRODUCT_URL_MERIS);
+        assertNotNull(productPathMeris);
+        return productPathMeris.toAbsolutePath().toString();
     }
 
-    private static String getProductPathAatsr() throws URISyntaxException {
-        return new URI(PRODUCT_URL_AATSR.toString()).getPath();
+    private static String getProductPathAatsr() {
+        assertNotNull(PRODUCT_URL_AATSR);
+        final Path productPathAatsr = UrlHelper.urlToFile(PRODUCT_URL_AATSR);
+        assertNotNull(productPathAatsr);
+        return productPathAatsr.toAbsolutePath().toString();
     }
 
     @Test

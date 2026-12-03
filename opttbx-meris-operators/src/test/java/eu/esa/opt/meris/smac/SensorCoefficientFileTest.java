@@ -20,7 +20,6 @@ import eu.esa.opt.meris.ModuleActivator;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -58,7 +57,7 @@ public class SensorCoefficientFileTest {
         // now read an existing file
         try {
 
-            File toRead = smacAuxDir.resolve("coef_ASTER1_DES.dat").toFile();
+            final Path toRead = smacAuxDir.resolve("coef_ASTER1_DES.dat");
             file.readFile(toRead.toString());
         } catch (FileNotFoundException e) {
             fail("must be able to read this file");

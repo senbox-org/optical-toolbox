@@ -6,6 +6,7 @@
  */
 package eu.esa.opt.meris.l2auxdata;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.datamodel.Product;
 
 import java.io.IOException;
@@ -66,7 +67,7 @@ public class Utils {
                     Files.copy(zis, filepath);
                 } else {
                     // if the entry is a directory, make the directory
-                    Files.createDirectories(filepath);
+                    IOHelper.createDirectories(filepath);
                 }
             }
         } catch (IOException e) {

@@ -17,6 +17,7 @@ package eu.esa.opt.meris.smac;
 
 import com.bc.ceres.core.Assert;
 import com.bc.ceres.core.ProgressMonitor;
+import com.bc.ceres.core.runtime.internal.UrlHelper;
 import eu.esa.opt.meris.ModuleActivator;
 import org.esa.snap.core.datamodel.Band;
 import org.esa.snap.core.datamodel.Mask;
@@ -38,9 +39,7 @@ import org.esa.snap.dataio.envisat.EnvisatConstants;
 
 import java.awt.Color;
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -637,6 +636,7 @@ public class SmacOperator extends Operator {
             return true;
         }
         URL url;
+        Path coeeffFile = null;
         SensorCoefficientFile coeff = new SensorCoefficientFile();
         boolean handleError = false;
         boolean success = false;
@@ -647,13 +647,18 @@ public class SmacOperator extends Operator {
             if (url == null) {
                 handleError = true;
             } else {
-                coeff.readFile(new File(url.toURI()).getAbsolutePath());
+                coeeffFile = UrlHelper.urlToFile(url);
+            }
+            if (coeeffFile == null) {
+                handleError = true;
+            } else {
+                coeff.readFile(coeeffFile.toAbsolutePath().toString());
                 logger.info("Loaded sensor coefficient file " + url.getFile());
                 algorithm.setSensorCoefficients(coeff);
                 coefficients.put(bandName, coeff);
                 success = true;
             }
-        } catch (IOException | URISyntaxException e) {
+        } catch (IOException e) {
             handleError = true;
             logger.severe(e.getMessage());
         }

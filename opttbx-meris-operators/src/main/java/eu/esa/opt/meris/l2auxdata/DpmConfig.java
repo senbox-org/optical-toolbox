@@ -31,7 +31,7 @@ public class DpmConfig {
     private static final String MERIS_L2_CONF = "meris_l2_config.xml";
 
     private Element rootElement;
-    private File auxdataTargetDir;
+    private final Path auxdataTargetDir;
 
     /**
      * Constructs a new configuration.
@@ -47,22 +47,13 @@ public class DpmConfig {
                 throw new L2AuxDataException("Not able to download auxiliary data.", e);
             }
         }
-        auxdataTargetDir = auxdataDirPath.toFile();
+        auxdataTargetDir = auxdataDirPath;
 
-        File configFile = new File(auxdataTargetDir, MERIS_L2_CONF);
-        FileReader reader = null;
-        try {
-            reader = new FileReader(configFile);
+        final Path configFile = auxdataTargetDir.resolve(MERIS_L2_CONF);
+         try (Reader reader = Files.newBufferedReader(configFile)){
             init(reader);
-        } catch (FileNotFoundException e) {
-            throw new L2AuxDataException("Configuration file not found: " + configFile.getPath());
-        } finally {
-            if (reader != null) {
-                try {
-                    reader.close();
-                } catch (IOException ignored) {
-                }
-            }
+        } catch (IOException e) {
+            throw new L2AuxDataException("Configuration file not found: " + configFile);
         }
     }
 
@@ -72,12 +63,12 @@ public class DpmConfig {
      * @return the auxiliary databases directory, never {@code null}
      * @throws L2AuxDataException if the directory could not be retrieved from this configuration
      */
-    public File getAuxDataDir() throws L2AuxDataException {
+    public Path getAuxDataDir() throws L2AuxDataException {
         final Element auxDataConfigElement = getMandatoryChild(rootElement, "aux_data_config");
         final String auxDataDirPath = getOptionalAttribute(auxDataConfigElement, "dir");
-        final File auxDataDir;
+        final Path auxDataDir;
         if (auxDataDirPath != null) {
-            auxDataDir = new File(auxDataDirPath);
+            auxDataDir = Path.of(auxDataDirPath);
         } else {
             auxDataDir = auxdataTargetDir;
         }
@@ -94,7 +85,7 @@ public class DpmConfig {
      * @return the file path to the database file, never {@code null}
      * @throws L2AuxDataException if the file could not be retrieved from this configuration
      */
-    public File getAuxDatabaseFile(String name, Date acquisitionDate) throws L2AuxDataException {
+    public Path getAuxDatabaseFile(String name, Date acquisitionDate) throws L2AuxDataException {
         String auxDatabaseFilename = null;
         final Element auxDataConfigElement = getMandatoryChild(rootElement, "aux_data_config");
         final Element auxDataDefaultsElement = getMandatoryChild(auxDataConfigElement, "aux_data_defaults");
@@ -116,8 +107,8 @@ public class DpmConfig {
             throw new L2AuxDataException("Auxiliary database name not specified in configuration: " + name);
         }
 
-        File auxDataDir = getAuxDataDir();
-        return new File(new File(auxDataDir, name), auxDatabaseFilename);
+        final Path auxDataDir = getAuxDataDir();
+        return auxDataDir.resolve(name).resolve(auxDatabaseFilename);
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////

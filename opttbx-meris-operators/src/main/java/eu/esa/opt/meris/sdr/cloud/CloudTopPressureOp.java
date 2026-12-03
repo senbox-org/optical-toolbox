@@ -45,11 +45,12 @@ import org.esa.snap.dataio.envisat.EnvisatConstants;
 
 import java.awt.Rectangle;
 import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Calendar;
 
 /**
@@ -316,8 +317,8 @@ public class CloudTopPressureOp extends MerisBasisOp {
         }
     }
 
-    private JnnNet readNeuralNetFromFile(File nnFile) throws IOException, JnnException {
-        final InputStreamReader reader = new FileReader(nnFile);
+    private JnnNet readNeuralNetFromFile(Path nnFile) throws IOException, JnnException {
+        final Reader reader = Files.newBufferedReader(nnFile);
         return getJnnNet(reader);
     }
 
@@ -326,7 +327,7 @@ public class CloudTopPressureOp extends MerisBasisOp {
         return getJnnNet(reader);
     }
 
-    private JnnNet getJnnNet(InputStreamReader reader) throws IOException, JnnException {
+    private JnnNet getJnnNet(Reader reader) throws IOException, JnnException {
         try {
             Jnn.setOptimizing(true);
             return Jnn.readNna(reader);

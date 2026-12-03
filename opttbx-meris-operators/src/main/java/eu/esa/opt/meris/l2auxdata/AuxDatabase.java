@@ -314,9 +314,9 @@ public class AuxDatabase {
 //
 //        public Dumper(String filepath) {
 //            try {
-//                _w = new PrintWriter(new FileWriter(filepath));
+//                _w = new PrintWriter(Files.newBufferedWriter(filepath));
 //            } catch (IOException e) {
-//                e.printStackTrace();  //To change body of catch statement use Options | File Templates.
+//                e.printStackTrace();  //To change body of catch statement use Options | Path Templates.
 //                _w = new PrintWriter(System.out);
 //            }
 //        }

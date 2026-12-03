@@ -20,7 +20,6 @@ import com.bc.jnn.JnnNet;
 import org.esa.snap.core.util.SystemUtils;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -39,14 +38,6 @@ public class CloudAlgorithm {
     private double param2;
     private double[] minInputValuesNN = new double[15];
     private double[] maxInputValuesNN = new double[15];
-
-    /**
-     * @deprecated since OPTTBX 10.0; use {@link #CloudAlgorithm(Path, String)}  CloudAlgorithm() } instead
-     */
-    @Deprecated
-    public CloudAlgorithm(File auxDataDir, String configName) throws IOException {
-        this(auxDataDir.toPath(), configName);
-    }
 
     public CloudAlgorithm(Path auxDataDir, String configName) throws IOException {
         final Path propertiesFile = auxDataDir.resolve(configName);

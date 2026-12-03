@@ -17,11 +17,12 @@ package eu.esa.opt.meris.smac;
 
 import org.esa.snap.core.util.Guardian;
 
-import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileReader;
 import java.io.IOException;
+import java.io.Reader;
 import java.io.StreamTokenizer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Implements the <code>SmacSensorCoefficients</code> interface for file access.
@@ -96,10 +97,10 @@ public class SensorCoefficientFile implements SmacSensorCoefficients {
      */
     public void readFile(String fileName) throws IllegalArgumentException, IOException {
         Guardian.assertNotNull("fileName", fileName);
-        File coeffFile = new File(fileName);
+        final Path coeffFile = Path.of(fileName);
 
         // check if file is available
-        if (!coeffFile.exists() || !coeffFile.isFile()) {
+        if (!Files.exists(coeffFile) || !Files.isRegularFile(coeffFile)) {
             throw new FileNotFoundException();
         }
 
@@ -447,8 +448,8 @@ public class SensorCoefficientFile implements SmacSensorCoefficients {
     /**
      * Scans the file for coefficients
      */
-    private void scan(File coeffFile) throws IOException {
-        FileReader reader = new FileReader(coeffFile);
+    private void scan(Path coeffFile) throws IOException {
+        final Reader reader = Files.newBufferedReader(coeffFile);
         StreamTokenizer tokenizer = new StreamTokenizer(reader);
 
         tokenizer.resetSyntax();

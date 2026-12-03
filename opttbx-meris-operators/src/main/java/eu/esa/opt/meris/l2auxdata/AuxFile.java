@@ -8,11 +8,11 @@ package eu.esa.opt.meris.l2auxdata;
 
 import org.esa.snap.core.datamodel.ProductData;
 import org.esa.snap.core.util.Guardian;
+import org.esa.snap.core.util.ImageUtils;
 
-import javax.imageio.stream.FileImageInputStream;
 import javax.imageio.stream.ImageInputStream;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.logging.Level;
 
 /**
@@ -21,7 +21,7 @@ import java.util.logging.Level;
 public class AuxFile {
 
     private final AuxFileInfo _fileInfo;
-    private final File _file;
+    private final Path _file;
 
     private ImageInputStream _inputStream;
     private int[] _recordCounts; // _recordCounts.length = #numTables
@@ -36,7 +36,7 @@ public class AuxFile {
      * @return an instance of an open auxiliary database file
      * @throws IOException if an I/O error occurs
      */
-    public static AuxFile open(char typeId, File file) throws IOException {
+    public static AuxFile open(char typeId, Path file) throws IOException {
         final AuxFileInfo fileInfo = AuxDatabase.getInstance().getFileInfo(typeId);
         final AuxFile auxFile = new AuxFile(fileInfo, file);
         auxFile.open();
@@ -49,7 +49,7 @@ public class AuxFile {
      * @param fileInfo the file information, must not be <code>null</code>
      * @param file     the file, must not be <code>null</code>
      */
-    public AuxFile(AuxFileInfo fileInfo, File file) {
+    public AuxFile(AuxFileInfo fileInfo, Path file) {
         _fileInfo = fileInfo;
         _file = file;
     }
@@ -68,7 +68,7 @@ public class AuxFile {
      *
      * @return the file, never <code>null</code>
      */
-    public File getFile() {
+    public Path getFile() {
         return _file;
     }
 
@@ -83,10 +83,10 @@ public class AuxFile {
             throw new IllegalStateException("already open");
         }
 
-        AuxDatabase.getLogger().info("opening auxiliary database file '" + _file.getPath() + "'");
+        AuxDatabase.getLogger().info("opening auxiliary database file '" + _file.toString() + "'");
 
         if (_inputStream == null) {
-            _inputStream = new FileImageInputStream(_file);
+            _inputStream = ImageUtils.getImageInputStream(_file);
         }
 
         final int datasetCount = _fileInfo.getDatasetCount();
@@ -120,13 +120,13 @@ public class AuxFile {
         try {
             _inputStream.close();
         } catch (IOException e) {
-            AuxDatabase.getLogger().warning("failed to close auxiliary database file '" + _file.getPath() + "'");
+            AuxDatabase.getLogger().warning("failed to close auxiliary database file '" + _file.toString() + "'");
         }
         _inputStream = null;
         _recordCounts = null;
         _datasetOffsets = null;
         _computedFileSize = 0;
-        AuxDatabase.getLogger().fine("closed auxiliary database file '" + _file.getPath() + "'");
+        AuxDatabase.getLogger().fine("closed auxiliary database file '" + _file.toString() + "'");
     }
 
     /**
@@ -461,7 +461,7 @@ public class AuxFile {
     }
 
     private String createMessagePrefix(final AuxVariableInfo variableInfo) {
-        return "file '" + _file.getName() + "': " +
+        return "file '" + _file.getFileName() + "': " +
                 "variable '" + variableInfo.getId() + "': ";
     }
 }
