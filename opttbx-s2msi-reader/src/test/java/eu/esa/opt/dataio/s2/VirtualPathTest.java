@@ -3,7 +3,8 @@ package eu.esa.opt.dataio.s2;
 import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
 import org.junit.Test;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 
@@ -21,9 +22,9 @@ public class VirtualPathTest {
 
     @Test
     public void testZip() throws Exception {
-        VirtualPath virtualPath = new VirtualPath(".", VirtualDirEx.build(getTestDataDir("VirtualDirTest.zip").toPath()));
+        VirtualPath virtualPath = new VirtualPath(".", VirtualDirEx.build(getTestDataDir("VirtualDirTest.zip")));
         VirtualPath dir1 = virtualPath.resolve("dir1");
-        VirtualPath virtualPathFile4 = new VirtualPath("dir1/File4",VirtualDirEx.build(getTestDataDir("VirtualDirTest.zip").toPath()));
+        VirtualPath virtualPathFile4 = new VirtualPath("dir1/File4",VirtualDirEx.build(getTestDataDir("VirtualDirTest.zip")));
         assertNotNull(virtualPath);
         try {
             String[] filesArray = virtualPath.list();
@@ -67,9 +68,9 @@ public class VirtualPathTest {
 
     @Test
     public void testDir() throws Exception {
-        VirtualPath virtualPath = new VirtualPath(".",VirtualDirEx.build(getTestDataDir("VirtualDirTest.dir").toPath()));
+        VirtualPath virtualPath = new VirtualPath(".",VirtualDirEx.build(getTestDataDir("VirtualDirTest.dir")));
         VirtualPath dir1 = virtualPath.resolve("dir1");
-        VirtualPath virtualPathFile4 = new VirtualPath("dir1/File4",VirtualDirEx.build(getTestDataDir("VirtualDirTest.dir").toPath()));
+        VirtualPath virtualPathFile4 = new VirtualPath("dir1/File4",VirtualDirEx.build(getTestDataDir("VirtualDirTest.dir")));
         assertNotNull(virtualPath);
         try {
             String[] filesArray = virtualPath.list();
@@ -108,18 +109,18 @@ public class VirtualPathTest {
         }
     }
 
-    private static File getTestDataDir() {
-        File dir = new File("./src/test/data/");
-        if (!dir.exists()) {
-            dir = new File("./s2tbx-s2msi-reader/src/test/data/");
-            if (!dir.exists()) {
+    private static Path getTestDataDir() {
+        Path dir = Path.of("./src/test/data/");
+        if (!Files.exists(dir)) {
+            dir = Path.of("./s2tbx-s2msi-reader/src/test/data/");
+            if (!Files.exists(dir)) {
                 fail("Can't find my test data. Where is '" + dir + "'?");
             }
         }
         return dir;
     }
 
-    private static File getTestDataDir(String path) {
-        return new File(getTestDataDir(), path);
+    private static Path getTestDataDir(String path) {
+        return getTestDataDir().resolve(path);
     }
 }

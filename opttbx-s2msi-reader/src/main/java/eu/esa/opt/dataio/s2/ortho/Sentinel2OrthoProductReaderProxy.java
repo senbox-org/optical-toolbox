@@ -19,7 +19,6 @@ import org.esa.snap.core.datamodel.GeoCoding;
 import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.datamodel.ProductData;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 
@@ -60,13 +59,11 @@ public class Sentinel2OrthoProductReaderProxy implements ProductReader {
 
     @Override
     public Product readProductNodes(Object input, ProductSubsetDef subsetDef) throws IOException {
-        if (!(input instanceof File)) {
+        if (!(input instanceof Path inputPath)) {
             throw new IOException("Invalid input");
         }
         VirtualPath virtualPath = null;
         if (this.reader == null) {
-            File file = (File) input;
-            Path inputPath = file.toPath();
             VirtualPath sentinel2VirtualPath = S2NamingConventionUtils.transformToSentinel2VirtualPath(inputPath);
             INamingConvention namingConvention = NamingConventionFactory.createOrthoNamingConvention(sentinel2VirtualPath);
             if (namingConvention == null) {

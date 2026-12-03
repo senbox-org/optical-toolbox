@@ -17,6 +17,7 @@
 
 package eu.esa.opt.dataio.s2.ortho;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.s2.S2Config;
 import eu.esa.opt.dataio.s2.VirtualPath;
 import eu.esa.opt.dataio.s2.filepatterns.INamingConvention;
@@ -27,9 +28,10 @@ import eu.esa.opt.dataio.s2.ortho.filepatterns.S2OrthoGranuleDirFilename;
 import eu.esa.opt.dataio.s2.ortho.filepatterns.S2OrthoGranuleMetadataFilename;
 import org.esa.snap.core.util.SystemUtils;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
@@ -73,8 +75,8 @@ public class S2ProductCRSCache {
 
         public S2ProductCRSCacheEntry (String productFileName) {
 
-            File productFile = new File(productFileName);
-            String fileName = productFile.getName(); //file name without path
+            final Path productFile = Path.of(productFileName);
+            String fileName = productFile.getFileName().toString(); //file name without path
 
             final Pattern PATTERN = Pattern.compile(S2Config.REGEX);
             Matcher matcher = PATTERN.matcher(fileName);
@@ -99,19 +101,20 @@ public class S2ProductCRSCache {
                 if (productFilename != null) {
                     if (level == S2Config.Sentinel2ProductLevel.L1C || level == S2Config.Sentinel2ProductLevel.L2A
                             || level == S2Config.Sentinel2ProductLevel.L3) {
-                        Path rootPath = productFile.toPath().getParent();
-                        File granuleFolder = rootPath.resolve("GRANULE").toFile();
-                        if(!granuleFolder.exists() || !granuleFolder.isDirectory()) {
+                        Path rootPath = productFile.getParent();
+                        final Path granuleFolder = rootPath.resolve("GRANULE");
+                        if(!Files.exists(granuleFolder) || !Files.isDirectory(granuleFolder)) {
                             SystemUtils.LOG.warning("Invalid Sentinel-2 product: 'GRANULE' folder containing at least one granule is required");
                             return;
                         }
-                        if(granuleFolder.listFiles() == null || granuleFolder.listFiles().length == 0) {
+                        final Collection<Path> granuleFiles = IOHelper.listFiles(granuleFolder);
+                        if (granuleFiles == null || granuleFiles.isEmpty()) {
                             SystemUtils.LOG.warning("Invalid Sentinel-2 product: 'GRANULE' folder must contain at least one granule");
                             return;
                         }
-                        for (File granule : granuleFolder.listFiles()) {
-                            if (granule.isDirectory()) {
-                                S2OrthoGranuleDirFilename granuleDirFilename = S2OrthoGranuleDirFilename.create(granule.getName());
+                        for (Path granule : granuleFiles) {
+                            if (Files.isDirectory(granule)) {
+                                S2OrthoGranuleDirFilename granuleDirFilename = S2OrthoGranuleDirFilename.create(granule.getFileName().toString());
                                 String epsgCode = S2CRSHelper.tileIdentifierToEPSG(granuleDirFilename.tileNumber);
                                 epsgCodeList.add(epsgCode);
                             }

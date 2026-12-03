@@ -18,7 +18,6 @@
 package eu.esa.opt.dataio.s2.gml;
 
 
-import org.locationtech.jts.geom.Polygon;
 import org.apache.commons.math3.util.Pair;
 import org.geotools.gml3.GMLConfiguration;
 import org.geotools.xsd.StreamingParser;
@@ -32,16 +31,16 @@ import org.jdom2.Namespace;
 import org.jdom2.input.SAXBuilder;
 import org.jdom2.output.XMLOutputter;
 import org.jdom2.util.IteratorIterable;
+import org.locationtech.jts.geom.Polygon;
 import org.xml.sax.SAXException;
 
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -163,12 +162,12 @@ public class GmlFilter {
         return parse(stream);
     }
 
-    public Pair<String, List<EopPolygon>> parse(File fileName) {
+    public Pair<String, List<EopPolygon>> parse(Path fileName) {
 
         InputStream stream = null;
         try {
-            stream = new FileInputStream(fileName);
-        } catch (FileNotFoundException e) {
+            stream = Files.newInputStream(fileName);
+        } catch (IOException e) {
             e.printStackTrace();
         }
 

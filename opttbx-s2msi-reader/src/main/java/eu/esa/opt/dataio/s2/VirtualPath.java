@@ -4,7 +4,6 @@ import org.esa.snap.engine_utilities.commons.FilePath;
 import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
 import org.esa.snap.jp2.reader.JP2LocalFile;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.FileSystems;
@@ -45,7 +44,7 @@ public class VirtualPath implements JP2LocalFile {
 
     public Path getFileName() {
         if (isCurrentDirectory()) {
-            return this.dir.getBaseFile().toPath().getFileName();
+            return this.dir.getBaseFile().getFileName();
         }
         return this.relativePath.getFileName();
     }
@@ -110,8 +109,7 @@ public class VirtualPath implements JP2LocalFile {
         if (isCurrentDirectory()) {
             throw new IllegalStateException("Unable to get the file for path '"+this.relativePath.toString()+"'.");
         }
-        File file = this.dir.getFile(this.relativePath.toString());
-        Path filePath = file.toPath();
+        Path filePath = this.dir.getFile(this.relativePath.toString());
         if (filePath.getFileSystem() == FileSystems.getDefault()) {
             return filePath;
         } else {
@@ -190,7 +188,7 @@ public class VirtualPath implements JP2LocalFile {
     }
 
     public String getFullPathString() {
-//        Path dirPath = this.dir.getBaseFile().toPath();
+//        Path dirPath = this.dir.getBaseFile();
 //        if (isCurrentDirectory()) {
 //            return dirPath.toString();
 //        } else {
@@ -199,7 +197,7 @@ public class VirtualPath implements JP2LocalFile {
 //        }
 
         //TODO Jean old code
-        Path dirPath = this.dir.getBaseFile().toPath();
+        Path dirPath = this.dir.getBaseFile();
         if (isCurrentDirectory()) {
             String result = dirPath.toString();
             if (this.dir.isArchive()) {

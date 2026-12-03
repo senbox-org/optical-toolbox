@@ -1,18 +1,21 @@
 package eu.esa.opt.dataio.s2.l1b;
 
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.metadata.MetadataInspector;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.Assume;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * @author Denisa Stefanescu
@@ -32,11 +35,11 @@ public class Sentinel2L1BMetadataInspectorTest {
 
     @Test
     public void testSentinel2L1BMetadataInspector() throws IOException {
-        File file = TestUtil.getTestFile(SENTINEL2_DIR + File.separator + L1B_PRODUCT_NAME);
+        final Path file = TestUtil.getTestFile(SENTINEL2_DIR + IOHelper.SEPARATOR + L1B_PRODUCT_NAME);
         assertNotNull(file);
 
         Sentinel2L1BMetadataInspector metadataInspector = new Sentinel2L1BMetadataInspector(Sentinel2L1BProductReader.ProductInterpretation.RESOLUTION_MULTI);
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file);
         assertNotNull(metadata);
         assertEquals(2552, metadata.getProductWidth());
         assertEquals(4608, metadata.getProductHeight());
@@ -64,11 +67,11 @@ public class Sentinel2L1BMetadataInspectorTest {
 
     @Test
     public void testSentinel2L1BMetadataInspector10m() throws IOException {
-        File file = TestUtil.getTestFile(SENTINEL2_DIR + File.separator + L1B_PRODUCT_NAME);
+        final Path file = TestUtil.getTestFile(SENTINEL2_DIR + IOHelper.SEPARATOR + L1B_PRODUCT_NAME);
         assertNotNull(file);
 
         Sentinel2L1BMetadataInspector metadataInspector = new Sentinel2L1BMetadataInspector(Sentinel2L1BProductReader.ProductInterpretation.RESOLUTION_10M);
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file);
         assertNotNull(metadata);
         assertEquals(2552, metadata.getProductWidth());
         assertEquals(4608, metadata.getProductHeight());
@@ -90,11 +93,11 @@ public class Sentinel2L1BMetadataInspectorTest {
 
     @Test
     public void testSentinel2L1BMetadataInspector20m() throws IOException {
-        File file = TestUtil.getTestFile(SENTINEL2_DIR + File.separator + L1B_PRODUCT_NAME);
+        final Path file = TestUtil.getTestFile(SENTINEL2_DIR + IOHelper.SEPARATOR + L1B_PRODUCT_NAME);
         assertNotNull(file);
 
         Sentinel2L1BMetadataInspector metadataInspector = new Sentinel2L1BMetadataInspector(Sentinel2L1BProductReader.ProductInterpretation.RESOLUTION_20M);
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file);
         assertNotNull(metadata);
         assertEquals(1276, metadata.getProductWidth());
         assertEquals(2304, metadata.getProductHeight());
@@ -116,11 +119,11 @@ public class Sentinel2L1BMetadataInspectorTest {
 
     @Test
     public void testSentinel2L1BMetadataInspector60m() throws IOException {
-        File file = TestUtil.getTestFile(SENTINEL2_DIR + File.separator + L1B_PRODUCT_NAME);
+        final Path file = TestUtil.getTestFile(SENTINEL2_DIR + IOHelper.SEPARATOR + L1B_PRODUCT_NAME);
         assertNotNull(file);
 
         Sentinel2L1BMetadataInspector metadataInspector = new Sentinel2L1BMetadataInspector(Sentinel2L1BProductReader.ProductInterpretation.RESOLUTION_60M);
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file);
         assertNotNull(metadata);
         assertEquals(1276, metadata.getProductWidth());
         assertEquals(768, metadata.getProductHeight());

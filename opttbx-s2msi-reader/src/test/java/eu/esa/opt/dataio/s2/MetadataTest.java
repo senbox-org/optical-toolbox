@@ -18,30 +18,30 @@
 package eu.esa.opt.dataio.s2;
 
 
-
 import com.bc.ceres.annotation.STTM;
+import com.bc.ceres.core.runtime.internal.UrlHelper;
+import eu.esa.opt.dataio.s2.l1c.metadata.IL1cGranuleMetadata;
+import eu.esa.opt.dataio.s2.l1c.metadata.IL1cProductMetadata;
+import eu.esa.opt.dataio.s2.l1c.metadata.L1cMetadataFactory;
 import eu.esa.opt.dataio.s2.l2a.metadata.IL2aProductMetadata;
 import eu.esa.opt.dataio.s2.l2a.metadata.L2aMetadataFactory;
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
-import eu.esa.opt.dataio.s2.l1c.metadata.IL1cGranuleMetadata;
-import eu.esa.opt.dataio.s2.l1c.metadata.L1cMetadataFactory;
 import eu.esa.opt.dataio.s2.ortho.filepatterns.S2OrthoGranuleDirFilename;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
 import org.junit.Test;
-
+import org.xml.sax.SAXException;
 
 import javax.xml.parsers.ParserConfigurationException;
-import java.io.File;
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collection;
 
-import eu.esa.opt.dataio.s2.l1c.metadata.IL1cProductMetadata;
-import org.xml.sax.SAXException;
-
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Created by opicas-p on 24/06/2014.
@@ -57,9 +57,10 @@ public class MetadataTest {
         URL url = getClass().getResource("l1c/metadata/S2A_OPER_MTD_SAFL1C_PDMC_20130621T120000_R065_V20091211T165928_20091211T170025.xml");
         Path psd12RootXmlFileName = null;
         try {
-            File file = new File(url.toURI());
-            psd12RootXmlFileName = file.toPath();
-            IL1cProductMetadata productMetadata = L1cMetadataFactory.createL1cProductMetadata(new VirtualPath(psd12RootXmlFileName.toString(), VirtualDirEx.build(file.toPath().getParent())));
+            assertNotNull(url);
+            final Path file = UrlHelper.urlToFile(url);
+            psd12RootXmlFileName = file;
+            IL1cProductMetadata productMetadata = L1cMetadataFactory.createL1cProductMetadata(new VirtualPath(psd12RootXmlFileName.toString(), VirtualDirEx.build(file.getParent())));
             assertNotNull(productMetadata.getMetadataElement());
         } catch (IOException e) {
             org.junit.Assert.fail(e.getMessage());
@@ -70,9 +71,6 @@ public class MetadataTest {
         } catch (SAXException e) {
             org.junit.Assert.fail("SAX Exception in XML: " + psd12RootXmlFileName.getFileName().toString());
             e.printStackTrace();
-        } catch (URISyntaxException e) {
-            org.junit.Assert.fail(e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -81,34 +79,34 @@ public class MetadataTest {
         URL url = getClass().getResource("l1c/metadata/S2A_OPER_MTD_SAFL1C_PDMC_20130621T120000_R065_V20091211T165928_20091211T170025.xml");
         Path psd12RootXmlFileName = null;
 
-        File file = new File(url.toURI());
-        psd12RootXmlFileName = file.toPath();
-        IL1cProductMetadata productMetadata = L1cMetadataFactory.createL1cProductMetadata(new VirtualPath(psd12RootXmlFileName.toString(), VirtualDirEx.build(file.toPath().getParent())));
+        assertNotNull(url);
+        final Path file = UrlHelper.urlToFile(url);
+        psd12RootXmlFileName = file;
 
-        return productMetadata;
+        return L1cMetadataFactory.createL1cProductMetadata(new VirtualPath(psd12RootXmlFileName.toString(), VirtualDirEx.build(file.getParent())));
     }
 
     public IL1cGranuleMetadata getTileProduct() throws Exception
     {
         URL url = getClass().getResource("l1c/metadata/S2A_OPER_MTD_L1C_TL_CGS1_20130621T120000_A000065_T14SLF.xml");
-        Path tilePath = null;
+        Path tilePath;
 
-        File file = new File(url.toURI());
-        tilePath = file.toPath();
-        IL1cGranuleMetadata granuleMetadata = L1cMetadataFactory.createL1cGranuleMetadata(new VirtualPath(tilePath.toString(), VirtualDirEx.build(file.toPath().getParent())), null);
+        assertNotNull(url);
+        final Path file = UrlHelper.urlToFile(url);
+        tilePath = file;
 
-        return granuleMetadata;
+        return L1cMetadataFactory.createL1cGranuleMetadata(new VirtualPath(tilePath.toString(), VirtualDirEx.build(file.getParent())), null);
     }
 
     @Test
-    public void test2() throws Exception
-    {
+    public void test2() {
         URL url = getClass().getResource("l1c/metadata/S2A_OPER_MTD_SAFL1C_PDMC_20130621T120000_R065_V20091211T165928_20091211T170025.xml");
         Path psd12RootXmlFileName = null;
         try {
-            File file = new File(url.toURI());
-            psd12RootXmlFileName = file.toPath();
-            IL1cProductMetadata productMetadata = L1cMetadataFactory.createL1cProductMetadata(new VirtualPath(psd12RootXmlFileName.toString(), VirtualDirEx.build(file.toPath().getParent())));
+            assertNotNull(url);
+            final Path file = UrlHelper.urlToFile(url);
+            psd12RootXmlFileName = file;
+            IL1cProductMetadata productMetadata = L1cMetadataFactory.createL1cProductMetadata(new VirtualPath(psd12RootXmlFileName.toString(), VirtualDirEx.build(file.getParent())));
             assertNotNull(productMetadata.getMetadataElement());
             String[] tiles = productMetadata.getTiles().toArray(new String[productMetadata.getTiles().size()]);
             assertEquals("S2A_OPER_MSI_L1C_TL_CGS1_20130621T120000_A000065_T14SLD_N01.01", tiles[0]);
@@ -123,9 +121,6 @@ public class MetadataTest {
         } catch (SAXException e) {
             org.junit.Assert.fail("SAX Exception in XML: " + psd12RootXmlFileName.getFileName().toString());
             e.printStackTrace();
-        } catch (URISyntaxException e) {
-            org.junit.Assert.fail(e.getMessage());
-            e.printStackTrace();
         }
 
     }
@@ -136,9 +131,10 @@ public class MetadataTest {
         URL url = getClass().getResource("l1c/metadata/S2A_OPER_MTD_SAFL1C_PDMC_20130621T120000_R065_V20091211T165928_20091211T170025.xml");
         Path psd12RootXmlFileName = null;
 
-        File file = new File(url.toURI());
-        psd12RootXmlFileName = file.toPath();
-        IL1cProductMetadata productMetadata = L1cMetadataFactory.createL1cProductMetadata(new VirtualPath(psd12RootXmlFileName.toString(), VirtualDirEx.build(file.toPath().getParent())));
+        assertNotNull(url);
+        final Path file = UrlHelper.urlToFile(url);
+        psd12RootXmlFileName = file;
+        IL1cProductMetadata productMetadata = L1cMetadataFactory.createL1cProductMetadata(new VirtualPath(psd12RootXmlFileName.toString(), VirtualDirEx.build(file.getParent())));
 
         assertNotNull(productMetadata);
 
@@ -163,25 +159,26 @@ public class MetadataTest {
 
         if(aUrl != null)
         {
-            File baseDir = new File(aUrl.toURI());
-            if(baseDir.exists())
+            final Path baseDir = UrlHelper.urlToFile(aUrl);
+            assertNotNull(baseDir);
+            if(Files.exists(baseDir))
             {
-                assertTrue(baseDir.exists());
-                assertTrue(baseDir.isDirectory());
+                assertTrue(Files.exists(baseDir));
+                assertTrue(Files.isDirectory(baseDir));
 
                 for (String granuleName: tiles)
                 {
-                    File nestedMetadata = new File(baseDir, "GRANULE\\" + granuleName);
-                    System.err.println(nestedMetadata.getAbsolutePath());
-                    assertTrue(nestedMetadata.exists());
-                    assertTrue(nestedMetadata.isDirectory());
+                    final Path nestedMetadata = baseDir.resolve("GRANULE\\" + granuleName);
+                    System.err.println(nestedMetadata.toAbsolutePath());
+                    assertTrue(Files.exists(nestedMetadata));
+                    assertTrue(Files.isDirectory(nestedMetadata));
 
                     S2OrthoGranuleDirFilename aGranuleDir = S2OrthoGranuleDirFilename.create(granuleName);
                     String theName = aGranuleDir.getMetadataFilename().name;
 
-                    File nestedGranuleMetadata = new File(baseDir, "GRANULE\\" + granuleName + "\\" + theName);
-                    assertTrue(nestedGranuleMetadata.exists());
-                    assertTrue(nestedGranuleMetadata.isFile());
+                    final Path nestedGranuleMetadata = baseDir.resolve("GRANULE\\" + granuleName + "\\" + theName);
+                    assertTrue(Files.exists(nestedGranuleMetadata));
+                    assertTrue(Files.isRegularFile(nestedGranuleMetadata));
                 }
             }
         }
@@ -220,9 +217,10 @@ public class MetadataTest {
         URL url = getClass().getResource("l1c/metadata/S2C_MTD_MSIL1C.xml");
         Path psd150RootXmlFileName = null;
         try {
-            File file = new File(url.toURI());
-            psd150RootXmlFileName = file.toPath();
-            IL1cProductMetadata productMetadata = L1cMetadataFactory.createL1cProductMetadata(new VirtualPath(psd150RootXmlFileName.toString(), VirtualDirEx.build(file.toPath().getParent())));
+            assertNotNull(url);
+            final Path file = UrlHelper.urlToFile(url);
+            psd150RootXmlFileName = file;
+            IL1cProductMetadata productMetadata = L1cMetadataFactory.createL1cProductMetadata(new VirtualPath(psd150RootXmlFileName.toString(), VirtualDirEx.build(file.getParent())));
             assertNotNull(productMetadata.getMetadataElement());
             assertEquals( Arrays.stream(productMetadata.getMetadataElement().getElement("Auxiliary_Data_Info").getElement("GIPP_List").getAttributes()).filter(e-> e.getData().getElemString().contains("GIP_HRTPAR")).count(),1);
         } catch (IOException e) {
@@ -233,9 +231,6 @@ public class MetadataTest {
             e.printStackTrace();
         } catch (SAXException e) {
             org.junit.Assert.fail("SAX Exception in XML: " + psd150RootXmlFileName.getFileName().toString());
-            e.printStackTrace();
-        } catch (URISyntaxException e) {
-            org.junit.Assert.fail(e.getMessage());
             e.printStackTrace();
         }
     }
@@ -250,9 +245,10 @@ public class MetadataTest {
         URL url = getClass().getResource("l2a/metadata/S2C_MTD_MSIL2A.xml");
         Path psd150RootXmlFileName = null;
         try {
-            File file = new File(url.toURI());
-            psd150RootXmlFileName = file.toPath();
-            IL2aProductMetadata productMetadata = L2aMetadataFactory.createL2aProductMetadata(new VirtualPath(psd150RootXmlFileName.toString(), VirtualDirEx.build(file.toPath().getParent())));
+            assertNotNull(url);
+            final Path file = UrlHelper.urlToFile(url);
+            psd150RootXmlFileName = file;
+            IL2aProductMetadata productMetadata = L2aMetadataFactory.createL2aProductMetadata(new VirtualPath(psd150RootXmlFileName.toString(), VirtualDirEx.build(file.getParent())));
             assertNotNull(productMetadata.getMetadataElement());
             assertTrue( productMetadata.getMetadataElement().getElement("Quality_Indicators_Info").getElement("Image_Content_QI").containsAttribute("CAST_SHADOW_PERCENTAGE"));
             assertFalse( productMetadata.getMetadataElement().getElement("Quality_Indicators_Info").getElement("Image_Content_QI").containsAttribute("DARK_FEATURE_PERCENTAGE"));
@@ -265,9 +261,6 @@ public class MetadataTest {
             e.printStackTrace();
         } catch (SAXException e) {
             org.junit.Assert.fail("SAX Exception in XML: " + psd150RootXmlFileName.getFileName().toString());
-            e.printStackTrace();
-        } catch (URISyntaxException e) {
-            org.junit.Assert.fail(e.getMessage());
             e.printStackTrace();
         }
     }

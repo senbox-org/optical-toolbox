@@ -1,10 +1,9 @@
 package eu.esa.opt.dataio.s2;
 
-import org.apache.commons.io.FileUtils;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.datamodel.TiePointGrid;
 import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.SystemUtils;
-
 import ucar.ma2.InvalidRangeException;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
@@ -66,13 +65,7 @@ public class ECMWFTReader {
         } finally {
             if(ncfile!=null)
                 ncfile.close();
-            try{
-                FileUtils.deleteDirectory(cacheFolderPath.toFile());
-            }catch(IOException ioe)
-            {
-                logger.warning("The aux data folder cache has encounterd an issue: "+ioe.getMessage());
-            }
-            
+            IOHelper.delete(cacheFolderPath);
         }
     }
 

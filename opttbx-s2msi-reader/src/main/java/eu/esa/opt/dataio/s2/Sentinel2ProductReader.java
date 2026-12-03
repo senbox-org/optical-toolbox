@@ -46,7 +46,6 @@ import org.esa.snap.lib.openjpeg.dataio.Utils;
 import org.esa.snap.lib.openjpeg.jp2.TileLayout;
 
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -112,7 +111,7 @@ public abstract class Sentinel2ProductReader extends AbstractProductReader {
         }
         String readerDirName = getReaderCacheDir();
         String productName = productPath.getFileName().toString();
-        Path cacheFolderPath = SystemUtils.getCacheDir().toPath();
+        Path cacheFolderPath = SystemUtils.getCacheDir();
         cacheFolderPath = cacheFolderPath.resolve("s2tbx");
         cacheFolderPath = cacheFolderPath.resolve(readerDirName);
         cacheFolderPath = cacheFolderPath.resolve(version);
@@ -151,11 +150,7 @@ public abstract class Sentinel2ProductReader extends AbstractProductReader {
             ProductSubsetDef subsetDef = super.getSubsetDef(); // invoke the 'getSubsetDef' method from the parent class
 
             this.virtualPath = null;
-            if (inputObject instanceof File) {
-                File inputFile = (File) inputObject;
-                Path inputPath = S2ProductNamingUtils.processInputPath(inputFile.toPath());
-                this.virtualPath = S2NamingConventionUtils.transformToSentinel2VirtualPath(inputPath);
-            } else if (inputObject instanceof VirtualPath) {
+            if (inputObject instanceof VirtualPath) {
                 this.virtualPath = (VirtualPath) inputObject;
             } else if (inputObject instanceof Path) {
                 Path inputPath = S2ProductNamingUtils.processInputPath((Path) inputObject);
@@ -201,18 +196,18 @@ public abstract class Sentinel2ProductReader extends AbstractProductReader {
                 product = readProduct(defaultProductName, metadataReader.isGranule(), metadataHeader,
                         metadataReader.getNamingConvention(), subsetDef);
 
-                File productFileLocation;
+                final Path productFileLocation;
                 if (inputVirtualPath.getVirtualDir().isArchive()) {
                     productFileLocation = inputVirtualPath.getVirtualDir().getBaseFile();
                 } else {
-                    productFileLocation = inputVirtualPath.getFilePath().getPath().toFile();
+                    productFileLocation = inputVirtualPath.getFilePath().getPath();
                 }
                 product.setFileLocation(productFileLocation);
 
                 Path qlFile = getQuickLookFile(inputVirtualPath);
                 if (qlFile != null) {
                     product.getQuicklookGroup()
-                            .add(new Quicklook(product, Quicklook.DEFAULT_QUICKLOOK_NAME, qlFile.toFile()));
+                            .add(new Quicklook(product, Quicklook.DEFAULT_QUICKLOOK_NAME, qlFile));
                 }
             } else {
                 throw new FileNotFoundException(inputVirtualPath.getFullPathString());

@@ -29,7 +29,6 @@ import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.datamodel.RGBImageProfile;
 import org.esa.snap.core.datamodel.RGBImageProfileManager;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.FileSystems;
 import java.nio.file.Path;
@@ -85,16 +84,14 @@ public abstract class S2OrthoProductReaderPlugIn extends S2ProductReaderPlugIn {
     public DecodeQualification getDecodeQualification(Object input) {
         logger.log(Level.FINEST, "Getting decoders...");
 
-        if (!(input instanceof File)) {
+        if (!(input instanceof Path inputPath)) {
             return DecodeQualification.UNABLE;
         }
-        File file = (File) input;
-        Path inputPath = file.toPath();
         boolean isLocalFileSystem = inputPath.getFileSystem().provider() == FileSystems.getDefault().provider();
         if (!isLocalFileSystem && !inputPath.isAbsolute()) {
             return DecodeQualification.UNABLE;
         }
-        if (!isValidExtension(file)) {
+        if (!isValidExtension(inputPath)) {
             return DecodeQualification.UNABLE;
         }
 

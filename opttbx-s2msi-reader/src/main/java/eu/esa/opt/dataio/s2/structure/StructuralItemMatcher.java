@@ -17,17 +17,21 @@
 
 package eu.esa.opt.dataio.s2.structure;
 
-import java.io.File;
+import com.bc.ceres.core.runtime.internal.IOHelper;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
 
 public class StructuralItemMatcher {
 
-    public static boolean matches(List<StructuralItem> aList, File our_dir) {
-        assert our_dir.exists();
+    public static boolean matches(List<StructuralItem> aList, Path our_dir) {
+        assert Files.exists(our_dir);
         for (StructuralItem aStructuralItem : aList) {
-            String[] result = our_dir.list(aStructuralItem);
+            final Collection<String> result = IOHelper.list(our_dir, aStructuralItem);
             if (!aStructuralItem.isOptional()) {
-                if (result.length == 0) {
+                if (result == null) {
                     return false;
                 }
             }

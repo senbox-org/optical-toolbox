@@ -17,18 +17,22 @@
 
 package eu.esa.opt.dataio.s2.l2a;
 
+import com.bc.ceres.core.runtime.internal.UrlHelper;
 import eu.esa.opt.dataio.s2.structure.S2ProductStructure;
 import eu.esa.opt.dataio.s2.structure.S2ProductStructureFactory;
 import eu.esa.opt.dataio.s2.structure.StructuralItemMatcher;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 public class RegularExpressionTest {
 
@@ -91,8 +95,9 @@ public class RegularExpressionTest {
 
         if(aUrl != null)
         {
-            File f = new File(aUrl.toURI());
-            if(f.exists())
+            final Path f = UrlHelper.urlToFile(aUrl);
+            assertNotNull(f);
+            if(Files.exists(f))
             {
                 boolean isGood = StructuralItemMatcher.matches(prod.getThePattern(), f);
                 assertTrue(isGood);

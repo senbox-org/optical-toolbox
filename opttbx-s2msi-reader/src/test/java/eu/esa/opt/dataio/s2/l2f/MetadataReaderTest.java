@@ -17,14 +17,14 @@
 
 package eu.esa.opt.dataio.s2.l2f;
 
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import com.bc.ceres.core.runtime.internal.UrlHelper;
 import eu.esa.opt.dataio.s2.VirtualPath;
 import eu.esa.opt.dataio.s2.l2hf.l2f.metadata.IL2fGranuleMetadata;
 import eu.esa.opt.dataio.s2.l2hf.l2f.metadata.IL2fProductMetadata;
 import eu.esa.opt.dataio.s2.l2hf.l2f.metadata.L2fMetadataFactory;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
 import org.junit.Test;
 
-import java.io.File;
 import java.net.URL;
 import java.nio.file.Path;
 
@@ -51,12 +51,12 @@ public class MetadataReaderTest {
         return productMetadata;
     }
 
-    public Path buildPathResource(String resource) throws Exception {
+    public Path buildPathResource(String resource) {
         URL url = getClass().getResource(resource);
-        Path xmlPath = null;
+        Path xmlPath;
 
-        File file = new File(url.toURI());
-        xmlPath = file.toPath();
+        assertNotNull(url);
+        xmlPath = UrlHelper.urlToFile(url);
 
         return xmlPath;
     }

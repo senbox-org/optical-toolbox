@@ -1,24 +1,30 @@
 package eu.esa.opt.dataio.s2.ortho;
 
 import com.bc.ceres.annotation.STTM;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.s2.S2Config;
 import eu.esa.opt.dataio.s2.ortho.metadata.Sentinel2OrthoMetadataInspector;
-import eu.esa.opt.dataio.s2.ortho.plugins.*;
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import eu.esa.opt.dataio.s2.ortho.plugins.Sentinel2L1CProduct_Multi_UTM32N_ReaderPlugIn;
+import eu.esa.opt.dataio.s2.ortho.plugins.Sentinel2L1CProduct_Multi_UTM33N_ReaderPlugIn;
+import eu.esa.opt.dataio.s2.ortho.plugins.Sentinel2L1CProduct_Multi_UTM34S_ReaderPlugIn;
+import eu.esa.opt.dataio.s2.ortho.plugins.Sentinel2L1CProduct_Multi_UTM36N_ReaderPlugIn;
+import eu.esa.opt.dataio.s2.ortho.plugins.Sentinel2L1CProduct_Multi_UTM38N_ReaderPlugIn;
 import org.esa.snap.core.metadata.MetadataInspector;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.runtime.LogUtils4Tests;
 import org.junit.Assume;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * @author Denisa Stefanescu
@@ -48,11 +54,11 @@ public class Sentinel2OrthoMetadataInspectorTest {
 
     @Test
     public void testSentinel2OrthoMetadataInspectorL1C() throws IOException {
-        File file = TestUtil.getTestFile(SENTINEL2_DIR + File.separator + L1C_PRODUCT_NAME);
+        final Path file = TestUtil.getTestFile(SENTINEL2_DIR + IOHelper.SEPARATOR + L1C_PRODUCT_NAME);
         assertNotNull(file);
         S2OrthoProductReaderPlugIn readerPlugIn = new Sentinel2L1CProduct_Multi_UTM34S_ReaderPlugIn();
         Sentinel2OrthoMetadataInspector metadataInspector = new Sentinel2OrthoMetadataInspector(S2Config.Sentinel2ProductLevel.L1C, readerPlugIn.getEPSG());
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file);
         assertNotNull(metadata);
         assertEquals(10980, metadata.getProductWidth());
         assertEquals(10980, metadata.getProductHeight());
@@ -90,11 +96,11 @@ public class Sentinel2OrthoMetadataInspectorTest {
     @Test
     @STTM("SNAP-3880")
     public void testSentinel2COrthoMetadataInspectorL1C() throws IOException {
-        File file = TestUtil.getTestFile(SENTINEL2_DIR + File.separator + S2C_L1C_PRODUCT_NAME);
+        final Path file = TestUtil.getTestFile(SENTINEL2_DIR + IOHelper.SEPARATOR + S2C_L1C_PRODUCT_NAME);
         assertNotNull(file);
         S2OrthoProductReaderPlugIn readerPlugIn = new Sentinel2L1CProduct_Multi_UTM33N_ReaderPlugIn();
         Sentinel2OrthoMetadataInspector metadataInspector = new Sentinel2OrthoMetadataInspector(S2Config.Sentinel2ProductLevel.L1C, readerPlugIn.getEPSG());
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file);
         assertNotNull(metadata);
         assertEquals(10980, metadata.getProductWidth());
         assertEquals(10980, metadata.getProductHeight());
@@ -130,11 +136,11 @@ public class Sentinel2OrthoMetadataInspectorTest {
 
     @Test
     public void testSentinel2OrthoMetadataInspectorL2A() throws IOException {
-        File file = TestUtil.getTestFile(SENTINEL2_DIR + File.separator + L2A_PRODUCT_NAME);
+        final Path file = TestUtil.getTestFile(SENTINEL2_DIR + IOHelper.SEPARATOR + L2A_PRODUCT_NAME);
         assertNotNull(file);
         S2OrthoProductReaderPlugIn readerPlugIn = new Sentinel2L1CProduct_Multi_UTM36N_ReaderPlugIn();
         Sentinel2OrthoMetadataInspector metadataInspector = new Sentinel2OrthoMetadataInspector(S2Config.Sentinel2ProductLevel.L2A, readerPlugIn.getEPSG());
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file);
         assertNotNull(metadata);
         assertEquals(10980, metadata.getProductWidth());
         assertEquals(10980, metadata.getProductHeight());
@@ -177,11 +183,11 @@ public class Sentinel2OrthoMetadataInspectorTest {
     @Test
     @STTM("SNAP-3880")
     public void testSentinel2COrthoMetadataInspectorL2A() throws IOException {
-        File file = TestUtil.getTestFile(SENTINEL2_DIR + File.separator + S2C_L2A_PRODUCT_NAME);
+        Path file = TestUtil.getTestFile(SENTINEL2_DIR + IOHelper.SEPARATOR + S2C_L2A_PRODUCT_NAME);
         assertNotNull(file);
         S2OrthoProductReaderPlugIn readerPlugIn = new Sentinel2L1CProduct_Multi_UTM38N_ReaderPlugIn();
         Sentinel2OrthoMetadataInspector metadataInspector = new Sentinel2OrthoMetadataInspector(S2Config.Sentinel2ProductLevel.L2A, readerPlugIn.getEPSG());
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file);
         assertNotNull(metadata);
         assertEquals(10980, metadata.getProductWidth());
         assertEquals(10980, metadata.getProductHeight());
@@ -222,11 +228,11 @@ public class Sentinel2OrthoMetadataInspectorTest {
 
     @Test
     public void testSentinel2OrthoMetadataInspectorL3() throws IOException {
-        File file = TestUtil.getTestFile(SENTINEL2_DIR + File.separator + L3_PRODUCT_NAME);
+        final Path file = TestUtil.getTestFile(SENTINEL2_DIR + IOHelper.SEPARATOR + L3_PRODUCT_NAME);
         assertNotNull(file);
         S2OrthoProductReaderPlugIn readerPlugIn = new Sentinel2L1CProduct_Multi_UTM32N_ReaderPlugIn();
         Sentinel2OrthoMetadataInspector metadataInspector = new Sentinel2OrthoMetadataInspector(S2Config.Sentinel2ProductLevel.L3, readerPlugIn.getEPSG());
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file);
         assertNotNull(metadata);
         assertEquals(10980, metadata.getProductWidth());
         assertEquals(10980, metadata.getProductHeight());

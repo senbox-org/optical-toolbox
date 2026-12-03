@@ -21,7 +21,7 @@ import org.esa.snap.core.dataio.ProductReaderPlugIn;
 import org.esa.snap.core.util.io.FileUtils;
 import org.esa.snap.core.util.io.SnapFileFilter;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.util.regex.Pattern;
 
 /**
@@ -44,7 +44,7 @@ public abstract class S2ProductReaderPlugIn implements ProductReaderPlugIn {
 
     @Override
     public Class[] getInputTypes() {
-        return new Class[]{String.class, File.class, VirtualPath.class};
+        return new Class[]{String.class, Path.class, VirtualPath.class};
     }
 
 
@@ -58,7 +58,7 @@ public abstract class S2ProductReaderPlugIn implements ProductReaderPlugIn {
         return new SnapFileFilter(null, getDefaultFileExtensions(), "Sentinel-2 MSI product or tile");
     }
 
-    protected static boolean isValidExtension(File file) {
+    protected static boolean isValidExtension(Path file) {
         boolean validExtension = false;
         final String extension = FileUtils.getExtension(file);
         if (extension == null) {

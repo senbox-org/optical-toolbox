@@ -2,11 +2,11 @@ package eu.esa.opt.dataio.s2.ortho;
 
 import com.bc.ceres.annotation.STTM;
 import com.bc.ceres.binding.ConversionException;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.s2.ortho.plugins.Sentinel2L1CProduct_Multi_UTM32N_ReaderPlugIn;
 import eu.esa.opt.dataio.s2.ortho.plugins.Sentinel2L1CProduct_Multi_UTM34S_ReaderPlugIn;
 import eu.esa.opt.dataio.s2.ortho.plugins.Sentinel2L1CProduct_Multi_UTM36N_ReaderPlugIn;
 import eu.esa.opt.dataio.s2.ortho.plugins.Sentinel2L1CProduct_Multi_UTM38N_ReaderPlugIn;
-import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.dataio.ProductSubsetDef;
 import org.esa.snap.core.datamodel.Band;
@@ -18,13 +18,17 @@ import org.esa.snap.core.subset.GeometrySubsetRegion;
 import org.esa.snap.core.subset.PixelSubsetRegion;
 import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.converters.JtsGeometryConverter;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.runtime.Engine;
 import org.esa.snap.runtime.LogUtils4Tests;
-import org.junit.*;
+import org.junit.After;
+import org.junit.Assume;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 import org.locationtech.jts.geom.Geometry;
 
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,7 +36,10 @@ import java.nio.file.Paths;
 import java.util.Calendar;
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 /**
@@ -46,10 +53,10 @@ public class Sentinel2OrthoProductReaderTest {
 
     private static final String SENTINEL2_DIR = "S2";
 
-    private static final String L1C_PRODUCT_NAME = "L1C"+ File.separator+ "S2A_MSIL1C_20161206T080312_N0204_R035_T34HFH_20161206T081929.SAFE"+ File.separator+ "MTD_MSIL1C.xml";
-    private static final String L2A_PRODUCT_NAME = "L2A"+ File.separator+ "S2B_MSIL2A_20190528T085609_N0212_R007_T36VWK_20190528T121447.zip";
-    private static final String L2A_NEW_PRODUCT_NAME = "L2A"+ File.separator+ "S2C_MSIL2A_20241114T080951_N9904_R035_T38SLG_20241114T091153.SAFE.zip";
-    private static final String L3_PRODUCT_NAME = "L3"+ File.separator+ "Darmstadt"+ File.separator+ "10m"+ File.separator+ "S2A_USER_PRD_MSIL03_PDMC_20150812T193220_R108_V20161231T235959_20161231T235959.SAFE"+ File.separator+ "S2A_USER_MTD_SAFL03_PDMC_20150812T193220_R108_V20150730T103914_20150730T103914.xml";
+    private static final String L1C_PRODUCT_NAME = "L1C"+ IOHelper.SEPARATOR+ "S2A_MSIL1C_20161206T080312_N0204_R035_T34HFH_20161206T081929.SAFE"+ IOHelper.SEPARATOR+ "MTD_MSIL1C.xml";
+    private static final String L2A_PRODUCT_NAME = "L2A"+ IOHelper.SEPARATOR+ "S2B_MSIL2A_20190528T085609_N0212_R007_T36VWK_20190528T121447.zip";
+    private static final String L2A_NEW_PRODUCT_NAME = "L2A"+ IOHelper.SEPARATOR+ "S2C_MSIL2A_20241114T080951_N9904_R035_T38SLG_20241114T091153.SAFE.zip";
+    private static final String L3_PRODUCT_NAME = "L3"+ IOHelper.SEPARATOR+ "Darmstadt"+ IOHelper.SEPARATOR+ "10m"+ IOHelper.SEPARATOR+ "S2A_USER_PRD_MSIL03_PDMC_20150812T193220_R108_V20161231T235959_20161231T235959.SAFE"+ IOHelper.SEPARATOR+ "S2A_USER_MTD_SAFL03_PDMC_20150812T193220_R108_V20150730T103914_20150730T103914.xml";
 
     @BeforeClass
     public static void setupLogger() throws Exception {
@@ -93,7 +100,7 @@ public class Sentinel2OrthoProductReaderTest {
         subsetDef.setSubSampling(1, 1);
         subsetDef.setIgnoreMetadata(true);
 
-        Product finalProduct = reader.readProductNodes(productPath.toFile(), subsetDef);
+        Product finalProduct = reader.readProductNodes(productPath, subsetDef);
 
         assertNotNull(finalProduct.getSceneGeoCoding());
         GeoPos productOrigin = ProductUtils.getCenterGeoPos(finalProduct);
@@ -251,7 +258,7 @@ public class Sentinel2OrthoProductReaderTest {
         subsetDef.setSubSampling(1, 1);
         subsetDef.setIgnoreMetadata(false);
 
-        Product finalProduct = reader.readProductNodes(productPath.toFile(), subsetDef);
+        Product finalProduct = reader.readProductNodes(productPath, subsetDef);
 
         assertNotNull(finalProduct.getSceneGeoCoding());
         GeoPos productOrigin = ProductUtils.getCenterGeoPos(finalProduct);
@@ -391,7 +398,7 @@ public class Sentinel2OrthoProductReaderTest {
         subsetDef.setSubSampling(1, 1);
         subsetDef.setIgnoreMetadata(false);
 
-        Product finalProduct = reader.readProductNodes(productPath.toFile(), subsetDef);
+        Product finalProduct = reader.readProductNodes(productPath, subsetDef);
 
         assertNotNull(finalProduct.getSceneGeoCoding());
         GeoPos productOrigin = ProductUtils.getCenterGeoPos(finalProduct);
@@ -519,7 +526,7 @@ public class Sentinel2OrthoProductReaderTest {
         subsetDef.setSubSampling(1, 1);
         subsetDef.setIgnoreMetadata(true);
 
-        Product finalProduct = reader.readProductNodes(productPath.toFile(), subsetDef);
+        Product finalProduct = reader.readProductNodes(productPath, subsetDef);
 
         assertNotNull(finalProduct.getSceneGeoCoding());
         GeoPos productOrigin = ProductUtils.getCenterGeoPos(finalProduct);
@@ -638,7 +645,7 @@ public class Sentinel2OrthoProductReaderTest {
         subsetDef.setSubSampling(1, 1);
         subsetDef.setIgnoreMetadata(false);
 
-        Product finalProduct = reader.readProductNodes(productPath.toFile(), subsetDef);
+        Product finalProduct = reader.readProductNodes(productPath, subsetDef);
 
         assertNotNull(finalProduct.getSceneGeoCoding());
         GeoPos productOrigin = ProductUtils.getCenterGeoPos(finalProduct);
@@ -779,7 +786,7 @@ public class Sentinel2OrthoProductReaderTest {
         subsetDef.setSubSampling(1, 1);
         subsetDef.setIgnoreMetadata(false);
 
-        Product finalProduct = reader.readProductNodes(productPath.toFile(), subsetDef);
+        Product finalProduct = reader.readProductNodes(productPath, subsetDef);
 
         assertNotNull(finalProduct.getSceneGeoCoding());
         GeoPos productOrigin = ProductUtils.getCenterGeoPos(finalProduct);
@@ -902,7 +909,7 @@ public class Sentinel2OrthoProductReaderTest {
         subsetDef.setSubsetRegion(new PixelSubsetRegion(subsetRegion, 0));
         subsetDef.setSubSampling(1, 1);
         subsetDef.setIgnoreMetadata(true);
-        try (Product finalProduct = reader.readProductNodes(productPath.toFile(), subsetDef)) {
+        try (Product finalProduct = reader.readProductNodes(productPath, subsetDef)) {
             Band band_B1 = finalProduct.getBand("B8");
             assertEquals("B8.raw >= -0.1", band_B1.getValidPixelExpression());
         }
@@ -920,7 +927,7 @@ public class Sentinel2OrthoProductReaderTest {
         subsetDef.setSubsetRegion(new PixelSubsetRegion(subsetRegion, 0));
         subsetDef.setSubSampling(1, 1);
         subsetDef.setIgnoreMetadata(true);
-        try (Product finalProduct = reader.readProductNodes(productPath.toFile(), subsetDef)) {
+        try (Product finalProduct = reader.readProductNodes(productPath, subsetDef)) {
             Band band_B1 = finalProduct.getBand("B8");
             assertEquals("B8.raw >= -0.1 && B_detector_footprint_B8.raw > 0 && B_nodata_B8 == 0", band_B1.getValidPixelExpression());
         }

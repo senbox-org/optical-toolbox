@@ -23,7 +23,6 @@ import eu.esa.opt.dataio.s2.S2IndexBandInformation;
 import eu.esa.opt.dataio.s2.S2MetadataProc;
 import eu.esa.opt.dataio.s2.S2SpatialResolution;
 import eu.esa.opt.dataio.s2.S2SpectralInformation;
-import eu.esa.opt.dataio.s2.filepatterns.L1BNamingConvention;
 import eu.esa.opt.dataio.s2.filepatterns.NamingConventionFactory;
 import eu.esa.opt.dataio.s2.l1b.L1bSceneDescription;
 import eu.esa.opt.dataio.s2.l1b.filepaterns.S2L1BGranuleDirFilename;
@@ -66,7 +65,7 @@ public class L1bMetadataProc extends S2MetadataProc {
         //TILENUMBER : T32TQR
         //RESOLUTION : 10 | 20 | 60
 
-        return String.format("IMG_DATA%s{{MISSION_ID}}_OPER_MSI_L1B_GR_{{SITECENTRE}}_{{CREATIONDATE}}_{{ABSOLUTEORBIT}}_{{DETECTOR}}_%s.jp2", File.separator, bandFileId);
+        return String.format("IMG_DATA%s{{MISSION_ID}}_OPER_MSI_L1B_GR_{{SITECENTRE}}_{{CREATIONDATE}}_{{ABSOLUTEORBIT}}_{{DETECTOR}}_%s.jp2", IOHelper.SEPARATOR, bandFileId);
     }*/
 
 

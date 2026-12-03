@@ -1,19 +1,19 @@
 package eu.esa.opt.dataio.s2.l2a.metadata;
 
 import com.bc.ceres.core.Assert;
-import org.apache.commons.io.IOUtils;
-import eu.esa.opt.dataio.s2.VirtualPath;
-import org.esa.snap.core.metadata.GenericXmlMetadata;
-import org.esa.snap.core.metadata.XmlMetadataParser;
 import eu.esa.opt.dataio.s2.S2BandInformation;
 import eu.esa.opt.dataio.s2.S2Metadata;
 import eu.esa.opt.dataio.s2.S2SpatialResolution;
+import eu.esa.opt.dataio.s2.VirtualPath;
 import eu.esa.opt.dataio.s2.filepatterns.S2DatastripDirFilename;
 import eu.esa.opt.dataio.s2.filepatterns.S2DatastripFilename;
 import eu.esa.opt.dataio.s2.l2a.L2aPSD148Constants;
 import eu.esa.opt.dataio.s2.ortho.filepatterns.S2OrthoDatastripFilename;
 import eu.esa.opt.dataio.s2.ortho.filepatterns.S2OrthoGranuleDirFilename;
+import org.apache.commons.io.IOUtils;
 import org.esa.snap.core.datamodel.MetadataElement;
+import org.esa.snap.core.metadata.GenericXmlMetadata;
+import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.xml.sax.SAXException;
 
 import javax.xml.parsers.ParserConfigurationException;

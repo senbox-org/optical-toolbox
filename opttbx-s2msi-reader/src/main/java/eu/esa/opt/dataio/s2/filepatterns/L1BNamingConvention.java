@@ -1,12 +1,12 @@
 package eu.esa.opt.dataio.s2.filepatterns;
 
-import eu.esa.opt.dataio.s2.VirtualPath;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.s2.S2Config;
 import eu.esa.opt.dataio.s2.S2ProductNamingUtils;
 import eu.esa.opt.dataio.s2.S2SpatialResolution;
+import eu.esa.opt.dataio.s2.VirtualPath;
 import org.esa.snap.core.util.io.FileUtils;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -62,7 +62,7 @@ public class L1BNamingConvention implements INamingConvention {
     }
 
     //Image templates
-    public static String SPECTRAL_BAND_TEMPLATE_L1B = "IMG_DATA" + File.separator + "{{MISSION_ID}}_OPER_MSI_L1B_GR_{{SITECENTRE}}_{{CREATIONDATE}}_S{{STARTDATE}}_{{DETECTOR}}_{{BANDFILEID}}.jp2";
+    public static String SPECTRAL_BAND_TEMPLATE_L1B = "IMG_DATA" + IOHelper.SEPARATOR + "{{MISSION_ID}}_OPER_MSI_L1B_GR_{{SITECENTRE}}_{{CREATIONDATE}}_S{{STARTDATE}}_{{DETECTOR}}_{{BANDFILEID}}.jp2";
 
 
     private S2Config.Sentinel2InputType inputType = null;

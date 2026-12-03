@@ -27,7 +27,7 @@ import org.esa.snap.core.dataio.DecodeQualification;
 import org.esa.snap.core.metadata.MetadataInspector;
 import org.esa.snap.core.dataio.ProductReader;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.logging.Logger;
@@ -57,18 +57,17 @@ public class S2L1BProductReaderPlugIn extends S2ProductReaderPlugIn {
     public DecodeQualification getDecodeQualification(Object input) {
         logger.fine("Getting decoders...");
 
-        if (!(input instanceof File)) {
+        if (!(input instanceof Path file)) {
             return DecodeQualification.UNABLE;
         }
 
-        File file = (File) input;
         if (!isValidExtension(file)) {
             return DecodeQualification.UNABLE;
         }
 
         INamingConvention namingConvention;
         try {
-            VirtualPath virtualPath = S2NamingConventionUtils.transformToSentinel2VirtualPath(file.toPath());
+            VirtualPath virtualPath = S2NamingConventionUtils.transformToSentinel2VirtualPath(file);
             namingConvention = NamingConventionFactory.createL1BNamingConvention(virtualPath);
         } catch (IOException e) {
             return DecodeQualification.UNABLE;

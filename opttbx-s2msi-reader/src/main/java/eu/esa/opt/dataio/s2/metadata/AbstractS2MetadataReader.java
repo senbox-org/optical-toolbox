@@ -1,24 +1,10 @@
 package eu.esa.opt.dataio.s2.metadata;
 
-import org.esa.snap.engine_utilities.commons.FilePath;
 import eu.esa.opt.dataio.s2.S2Config;
 import eu.esa.opt.dataio.s2.S2Metadata;
 import eu.esa.opt.dataio.s2.S2SpatialResolution;
 import eu.esa.opt.dataio.s2.VirtualPath;
-import org.esa.snap.core.datamodel.Product;
-import org.esa.snap.dataio.geotiff.GeoTiffProductReader;
-import org.esa.snap.dataio.geotiff.GeoTiffProductReaderPlugIn;
-import org.esa.snap.lib.openjpeg.jp2.TileLayout;
-import org.esa.snap.lib.openjpeg.utils.OpenJpegUtils;
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
 import eu.esa.opt.dataio.s2.filepatterns.INamingConvention;
-import org.xml.sax.SAXException;
-
-import javax.imageio.ImageIO;
-import javax.imageio.stream.ImageInputStream;
-import javax.xml.parsers.ParserConfigurationException;
-
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
@@ -27,6 +13,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.xml.parsers.ParserConfigurationException;
+import org.esa.snap.core.datamodel.Product;
+import org.esa.snap.dataio.geotiff.GeoTiffProductReader;
+import org.esa.snap.dataio.geotiff.GeoTiffProductReaderPlugIn;
+import org.esa.snap.engine_utilities.commons.FilePath;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import org.esa.snap.lib.openjpeg.jp2.TileLayout;
+import org.esa.snap.lib.openjpeg.utils.OpenJpegUtils;
+import org.xml.sax.SAXException;
 
 /**
  * Created by jcoravu on 10/1/2020.
@@ -225,11 +220,9 @@ public abstract class AbstractS2MetadataReader {
 
     public static TileLayout readTileLayoutFromTIFFile(VirtualPath imageFilePath) throws IOException, InterruptedException {
         TileLayout tileLayout=null;
-        ImageInputStream inputStream = null;
-        try {
-            inputStream = ImageIO.createImageInputStream(imageFilePath);
+        try{
             
-            File inputFile=imageFilePath.getFilePath().getPath().toFile();
+            Path inputFile=imageFilePath.getFilePath().getPath();
             VirtualDirEx virtualDir = VirtualDirEx.build(imageFilePath.getFilePath().getPath(), false, true);
             if (virtualDir == null) {
                 throw new NullPointerException("The virtual dir is null for input path '" + imageFilePath.getFullPathString() + "'.");

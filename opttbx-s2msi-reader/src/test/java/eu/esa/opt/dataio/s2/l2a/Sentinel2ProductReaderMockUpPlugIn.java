@@ -23,7 +23,7 @@ import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.dataio.ProductReaderPlugIn;
 import org.esa.snap.core.util.io.SnapFileFilter;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.util.Locale;
 
 /**
@@ -32,7 +32,7 @@ import java.util.Locale;
 public class Sentinel2ProductReaderMockUpPlugIn implements ProductReaderPlugIn {
     @Override
     public DecodeQualification getDecodeQualification(Object input) {
-        if (new File(input.toString()).getName().equals("pom.xml")) {
+        if (getProductPath(input).getFileName().toString().equals("pom.xml")) {
             return DecodeQualification.SUITABLE;
         }
         return DecodeQualification.UNABLE;
@@ -40,7 +40,7 @@ public class Sentinel2ProductReaderMockUpPlugIn implements ProductReaderPlugIn {
 
     @Override
     public Class[] getInputTypes() {
-        return new Class[]{String.class, File.class};
+        return new Class[]{String.class, Path.class};
     }
 
     @Override

@@ -17,27 +17,29 @@
 
 package eu.esa.opt.dataio.s2.l1b.metadata;
 
-import org.apache.commons.math3.util.Pair;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.s2.S2BandInformation;
 import eu.esa.opt.dataio.s2.S2Config;
 import eu.esa.opt.dataio.s2.S2Metadata;
 import eu.esa.opt.dataio.s2.S2SpatialResolution;
 import eu.esa.opt.dataio.s2.VirtualPath;
-import eu.esa.opt.dataio.s2.*;
 import eu.esa.opt.dataio.s2.filepatterns.INamingConvention;
-import eu.esa.opt.dataio.s2.l1b.L1bSceneDescription;
 import eu.esa.opt.dataio.s2.l1b.Sentinel2L1BProductReader;
 import eu.esa.opt.dataio.s2.l1b.filepaterns.S2L1BGranuleDirFilename;
+import org.apache.commons.math3.util.Pair;
 import org.esa.snap.core.datamodel.MetadataElement;
 import org.xml.sax.SAXException;
 
 import javax.xml.parsers.ParserConfigurationException;
-import java.io.*;
-import java.util.*;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import static eu.esa.opt.dataio.s2.l1b.metadata.L1bMetadataProc.makeTileInformation;
 
 /**
  * Represents the Sentinel-2 MSI L1C XML metadata header file.
@@ -233,8 +235,8 @@ public class L1bMetadata extends S2Metadata {
     private static String computeFileName(boolean foundProductMetadata, L1bMetadata metadataHeader, Tile tile, S2BandInformation bandInformation, S2L1BGranuleDirFilename gf) {
         String imageFileName;
         if (foundProductMetadata) {
-            imageFileName = String.format("GRANULE%s%s%s%s", File.separator, metadataHeader.resolveResource(tile.getId()).getFileName().toString(),
-                    File.separator,
+            imageFileName = String.format("GRANULE%s%s%s%s", IOHelper.SEPARATOR, metadataHeader.resolveResource(tile.getId()).getFileName().toString(),
+                    IOHelper.SEPARATOR,
                     bandInformation.getImageFileTemplate()
                             .replace("{{TILENUMBER}}", gf.getTileID())
                             .replace("{{MISSION_ID}}", gf.missionID)

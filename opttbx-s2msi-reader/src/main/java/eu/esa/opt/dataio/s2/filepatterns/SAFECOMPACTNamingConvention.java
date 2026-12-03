@@ -1,14 +1,13 @@
 package eu.esa.opt.dataio.s2.filepatterns;
 
-import eu.esa.opt.dataio.s2.VirtualPath;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.s2.S2Config;
 import eu.esa.opt.dataio.s2.S2ProductNamingUtils;
 import eu.esa.opt.dataio.s2.S2SpatialResolution;
+import eu.esa.opt.dataio.s2.VirtualPath;
 import eu.esa.opt.dataio.s2.l2a.L2aUtils;
-import eu.esa.opt.dataio.s2.l2hf.L2hfUtils;
 import org.esa.snap.core.util.io.FileUtils;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -66,38 +65,38 @@ public class SAFECOMPACTNamingConvention implements INamingConvention {
 
 
     //Templates level 1c
-    public static String SPECTRAL_BAND_TEMPLATE_L1C = "IMG_DATA" + File.separator + "{{TILENUMBER}}_{{DATATAKE_START}}_{{BANDFILEID}}.jp2";
+    public static String SPECTRAL_BAND_TEMPLATE_L1C = "IMG_DATA" + IOHelper.SEPARATOR + "{{TILENUMBER}}_{{DATATAKE_START}}_{{BANDFILEID}}.jp2";
     public static String SPECTRAL_BAND_REGEX = "T([A-Z|0-9|_]{5})_([0-9]{8}T[0-9]{6})_B([A|0-9]{2})\\.jp2";
 
     //Templates L2a
-    public static String SPECTRAL_BAND_TEMPLATE_L2A = "IMG_DATA"+ File.separator +"R{{RESOLUTION}}m" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_{{BANDFILEID}}_{{RESOLUTION}}m.jp2";
-    public static String AOT_FILE_TEMPLATE_L2A = "IMG_DATA" + File.separator + "R{{RESOLUTION}}m" + File.separator +"L2A_{{TILENUMBER}}_{{DATATAKE_START}}_AOT_{{RESOLUTION}}m.jp2";
-    public static String WVP_FILE_TEMPLATE_L2A = "IMG_DATA" + File.separator + "R{{RESOLUTION}}m" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_WVP_{{RESOLUTION}}m.jp2";
-    public static String SCL_FILE_TEMPLATE_L2A = "IMG_DATA" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_SCL_{{RESOLUTION}}m.jp2";
-    public static String SCL_FILE_TEMPLATE_L2A_PSD14 = "IMG_DATA" + File.separator + "R{{RESOLUTION}}m" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_SCL_{{RESOLUTION}}m.jp2";
-    public static String CLD_FILE_TEMPLATE_L2A = "QI_DATA" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_CLD_{{RESOLUTION}}m.jp2";
-    public static String SNW_FILE_TEMPLATE_L2A = "QI_DATA" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_SNW_{{RESOLUTION}}m.jp2";
-    public static String DDV_FILE_TEMPLATE_L2A = "QI_DATA" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_DDV_{{RESOLUTION}}m.jp2";
-    public static String CLASSI_FILE_TEMPLATE_L2A = "QI_DATA" + File.separator + "MSK_CLASSI_B00.jp2";
+    public static String SPECTRAL_BAND_TEMPLATE_L2A = "IMG_DATA"+ IOHelper.SEPARATOR +"R{{RESOLUTION}}m" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_{{BANDFILEID}}_{{RESOLUTION}}m.jp2";
+    public static String AOT_FILE_TEMPLATE_L2A = "IMG_DATA" + IOHelper.SEPARATOR + "R{{RESOLUTION}}m" + IOHelper.SEPARATOR +"L2A_{{TILENUMBER}}_{{DATATAKE_START}}_AOT_{{RESOLUTION}}m.jp2";
+    public static String WVP_FILE_TEMPLATE_L2A = "IMG_DATA" + IOHelper.SEPARATOR + "R{{RESOLUTION}}m" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_WVP_{{RESOLUTION}}m.jp2";
+    public static String SCL_FILE_TEMPLATE_L2A = "IMG_DATA" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_SCL_{{RESOLUTION}}m.jp2";
+    public static String SCL_FILE_TEMPLATE_L2A_PSD14 = "IMG_DATA" + IOHelper.SEPARATOR + "R{{RESOLUTION}}m" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_SCL_{{RESOLUTION}}m.jp2";
+    public static String CLD_FILE_TEMPLATE_L2A = "QI_DATA" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_CLD_{{RESOLUTION}}m.jp2";
+    public static String SNW_FILE_TEMPLATE_L2A = "QI_DATA" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_SNW_{{RESOLUTION}}m.jp2";
+    public static String DDV_FILE_TEMPLATE_L2A = "QI_DATA" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_DDV_{{RESOLUTION}}m.jp2";
+    public static String CLASSI_FILE_TEMPLATE_L2A = "QI_DATA" + IOHelper.SEPARATOR + "MSK_CLASSI_B00.jp2";
 
     //Templates L2h
-    public static String SPECTRAL_BAND_TEMPLATE_L2H_PSD14 = "IMG_DATA"+ File.separator + "L2H_{{TILENUMBER}}_{{DATATAKE_START}}_{{MISSION_ID}}_{{ABSOLUTEORBIT}}_{{BANDFILEID}}_{{RESOLUTION}}m.TIF";
-    public static String SPECTRAL_NATIVE_BAND_TEMPLATE_L2H_PSD14 = "IMG_DATA"+ File.separator + "NATIVE" + File.separator +"{{MISSION_ID}}_USER_MSI_L2H_TL_{{SITECENTRE}}_{{CREATIONDATE}}_{{ABSOLUTEORBIT}}_{{BANDFILEID}}_{{RESOLUTION}}m.TIF";
-    public static String CLD_FILE_TEMPLATE_L2H = "QI_DATA" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_CLD_{{RESOLUTION}}m.TIF";
-    public static String SNW_FILE_TEMPLATE_L2H = "QI_DATA" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_SNW_{{RESOLUTION}}m.TIF";
-    public static String DDV_FILE_TEMPLATE_L2H = "QI_DATA" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_DDV_{{RESOLUTION}}m.TIF";
+    public static String SPECTRAL_BAND_TEMPLATE_L2H_PSD14 = "IMG_DATA"+ IOHelper.SEPARATOR + "L2H_{{TILENUMBER}}_{{DATATAKE_START}}_{{MISSION_ID}}_{{ABSOLUTEORBIT}}_{{BANDFILEID}}_{{RESOLUTION}}m.TIF";
+    public static String SPECTRAL_NATIVE_BAND_TEMPLATE_L2H_PSD14 = "IMG_DATA"+ IOHelper.SEPARATOR + "NATIVE" + IOHelper.SEPARATOR +"{{MISSION_ID}}_USER_MSI_L2H_TL_{{SITECENTRE}}_{{CREATIONDATE}}_{{ABSOLUTEORBIT}}_{{BANDFILEID}}_{{RESOLUTION}}m.TIF";
+    public static String CLD_FILE_TEMPLATE_L2H = "QI_DATA" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_CLD_{{RESOLUTION}}m.TIF";
+    public static String SNW_FILE_TEMPLATE_L2H = "QI_DATA" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_SNW_{{RESOLUTION}}m.TIF";
+    public static String DDV_FILE_TEMPLATE_L2H = "QI_DATA" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_DDV_{{RESOLUTION}}m.TIF";
 
     //Templates L2f
-    public static String SPECTRAL_BAND_TEMPLATE_L2F_PSD14 = "IMG_DATA"+ File.separator + "L2F_{{TILENUMBER}}_{{DATATAKE_START}}_{{MISSION_ID}}_{{ABSOLUTEORBIT}}_{{BANDFILEID}}_{{RESOLUTION}}m.TIF";
-    public static String SPECTRAL_NATIVE_BAND_TEMPLATE_L2F_PSD14 = "IMG_DATA"+ File.separator + "NATIVE" + File.separator +"{{MISSION_ID}}_USER_MSI_L2F_TL_{{SITECENTRE}}_{{CREATIONDATE}}_{{ABSOLUTEORBIT}}_{{BANDFILEID}}_{{RESOLUTION}}m.TIF";
-    public static String CLD_FILE_TEMPLATE_L2F = "QI_DATA" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_CLD_{{RESOLUTION}}m.TIF";
-    public static String SNW_FILE_TEMPLATE_L2F = "QI_DATA" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_SNW_{{RESOLUTION}}m.TIF";
-    public static String DDV_FILE_TEMPLATE_L2F = "QI_DATA" + File.separator + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_DDV_{{RESOLUTION}}m.TIF";
+    public static String SPECTRAL_BAND_TEMPLATE_L2F_PSD14 = "IMG_DATA"+ IOHelper.SEPARATOR + "L2F_{{TILENUMBER}}_{{DATATAKE_START}}_{{MISSION_ID}}_{{ABSOLUTEORBIT}}_{{BANDFILEID}}_{{RESOLUTION}}m.TIF";
+    public static String SPECTRAL_NATIVE_BAND_TEMPLATE_L2F_PSD14 = "IMG_DATA"+ IOHelper.SEPARATOR + "NATIVE" + IOHelper.SEPARATOR +"{{MISSION_ID}}_USER_MSI_L2F_TL_{{SITECENTRE}}_{{CREATIONDATE}}_{{ABSOLUTEORBIT}}_{{BANDFILEID}}_{{RESOLUTION}}m.TIF";
+    public static String CLD_FILE_TEMPLATE_L2F = "QI_DATA" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_CLD_{{RESOLUTION}}m.TIF";
+    public static String SNW_FILE_TEMPLATE_L2F = "QI_DATA" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_SNW_{{RESOLUTION}}m.TIF";
+    public static String DDV_FILE_TEMPLATE_L2F = "QI_DATA" + IOHelper.SEPARATOR + "L2A_{{TILENUMBER}}_{{DATATAKE_START}}_DDV_{{RESOLUTION}}m.TIF";
 
     //Templates L3
-    public static String SPECTRAL_BAND_TEMPLATE_L3 = "IMG_DATA"+ File.separator +"R{{RESOLUTION}}m" + File.separator +"L03_{{TILENUMBER}}_{{DATATAKE_START}}_{{BANDFILEID}}_{{RESOLUTION}}m.jp2";
-    public static String SCL_FILE_TEMPLATE_L3 = "IMG_DATA"+ File.separator +"R{{RESOLUTION}}m"  + File.separator + "L03_{{TILENUMBER}}_{{DATATAKE_START}}_SCL_{{RESOLUTION}}m.jp2";
-    public static String MSC_FILE_TEMPLATE_L3 = "QI_DATA" + File.separator + "L03_{{TILENUMBER}}_{{DATATAKE_START}}_MSC_{{RESOLUTION}}m.jp2";
+    public static String SPECTRAL_BAND_TEMPLATE_L3 = "IMG_DATA"+ IOHelper.SEPARATOR +"R{{RESOLUTION}}m" + IOHelper.SEPARATOR +"L03_{{TILENUMBER}}_{{DATATAKE_START}}_{{BANDFILEID}}_{{RESOLUTION}}m.jp2";
+    public static String SCL_FILE_TEMPLATE_L3 = "IMG_DATA"+ IOHelper.SEPARATOR +"R{{RESOLUTION}}m"  + IOHelper.SEPARATOR + "L03_{{TILENUMBER}}_{{DATATAKE_START}}_SCL_{{RESOLUTION}}m.jp2";
+    public static String MSC_FILE_TEMPLATE_L3 = "QI_DATA" + IOHelper.SEPARATOR + "L03_{{TILENUMBER}}_{{DATATAKE_START}}_MSC_{{RESOLUTION}}m.jp2";
 
     private S2Config.Sentinel2InputType inputType = null;
     private S2Config.Sentinel2ProductLevel level = S2Config.Sentinel2ProductLevel.UNKNOWN;
@@ -281,18 +280,18 @@ public class SAFECOMPACTNamingConvention implements INamingConvention {
         if (level == S2Config.Sentinel2ProductLevel.L2A || level == S2Config.Sentinel2ProductLevel.L3) {
 
             if (inputType.equals(S2Config.Sentinel2InputType.INPUT_TYPE_GRANULE_METADATA)) {
-                if (L2aUtils.checkGranuleSpecificFolder(getInputXml()/*.toFile()*/, "10m")) {
+                if (L2aUtils.checkGranuleSpecificFolder(getInputXml(), "10m")) {
                     resolution = S2SpatialResolution.R10M;
-                } else if (L2aUtils.checkGranuleSpecificFolder(getInputXml()/*.toFile()*/, "20m")) {
+                } else if (L2aUtils.checkGranuleSpecificFolder(getInputXml(), "20m")) {
                     resolution = S2SpatialResolution.R20M;
                 } else {
                     resolution = S2SpatialResolution.R60M;
                 }
             }
             if (inputType.equals(S2Config.Sentinel2InputType.INPUT_TYPE_PRODUCT_METADATA)) {
-                if (L2aUtils.checkMetadataSpecificFolder(getInputXml()/*.toFile()*/, "10m")) {
+                if (L2aUtils.checkMetadataSpecificFolder(getInputXml(), "10m")) {
                     resolution = S2SpatialResolution.R10M;
-                } else if (L2aUtils.checkMetadataSpecificFolder(getInputXml()/*.toFile()*/, "20m")) {
+                } else if (L2aUtils.checkMetadataSpecificFolder(getInputXml(), "20m")) {
                     resolution = S2SpatialResolution.R20M;
                 } else {
                     resolution = S2SpatialResolution.R60M;
