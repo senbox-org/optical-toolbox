@@ -19,7 +19,7 @@ package eu.esa.opt.dataio.rapideye.metadata;
 
 import org.esa.snap.core.datamodel.ProductData;
 
-import java.io.File;
+import java.nio.file.Path;
 
 /**
  * Utility class for holding various string constants for Rapid Eye reader.
@@ -28,7 +28,7 @@ import java.io.File;
  */
 public class RapidEyeConstants {
     // constants for plugins
-    public static final Class[] READER_INPUT_TYPES = new Class[]{String.class, File.class};
+    public static final Class[] READER_INPUT_TYPES = new Class[]{String.class, Path.class};
     public static final String L1_DESCRIPTION = "RapidEye L1 Data Products";
     public static final String L3_DESCRIPTION = "RapidEye L3 Data Products";
     public static final String[] DEFAULT_EXTENSIONS = new String[]{".xml", ".zip"};

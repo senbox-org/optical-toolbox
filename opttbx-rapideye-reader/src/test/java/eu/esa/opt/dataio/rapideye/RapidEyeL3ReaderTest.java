@@ -18,7 +18,7 @@
 package eu.esa.opt.dataio.rapideye;
 
 import com.bc.ceres.binding.ConversionException;
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.dataio.ProductSubsetDef;
 import org.esa.snap.core.datamodel.Band;
@@ -27,6 +27,7 @@ import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.subset.GeometrySubsetRegion;
 import org.esa.snap.core.subset.PixelSubsetRegion;
 import org.esa.snap.core.util.converters.JtsGeometryConverter;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.runtime.LogUtils4Tests;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -34,8 +35,8 @@ import org.locationtech.jts.geom.Geometry;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -46,7 +47,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class RapidEyeL3ReaderTest {
 
-    private static final String PRODUCTS_FOLDER = "_rapideye" + File.separator;
+    private static final String PRODUCTS_FOLDER = "_rapideye" + IOHelper.SEPARATOR;
 
     @BeforeClass
     public static void setup() throws Exception {
@@ -57,7 +58,7 @@ public class RapidEyeL3ReaderTest {
     public void testReadProduct() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "Eritrea"+ File.separator+ "13N041E-R1C2_2012_RE1_3a-3M_1234567890_metadata.xml");
+        final Path productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "Eritrea"+ IOHelper.SEPARATOR+ "13N041E-R1C2_2012_RE1_3a-3M_1234567890_metadata.xml");
 
         ProductReader reader = buildProductReader();
         Product product = reader.readProductNodes(productFile, null);
@@ -110,7 +111,7 @@ public class RapidEyeL3ReaderTest {
     public void testReadProductPixelSubset() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "Eritrea"+ File.separator+ "13N041E-R1C2_2012_RE1_3a-3M_1234567890_metadata.xml");
+        final Path productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "Eritrea"+ IOHelper.SEPARATOR+ "13N041E-R1C2_2012_RE1_3a-3M_1234567890_metadata.xml");
 
         ProductSubsetDef subsetDef = new ProductSubsetDef();
         subsetDef.setNodeNames(new String[] { "green", "blue" } );
@@ -168,7 +169,7 @@ public class RapidEyeL3ReaderTest {
     public void testReadProductGeometrySubset() throws IOException, ConversionException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "Eritrea" + File.separator + "13N041E-R1C2_2012_RE1_3a-3M_1234567890_metadata.xml");
+        final Path productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "Eritrea" + IOHelper.SEPARATOR + "13N041E-R1C2_2012_RE1_3a-3M_1234567890_metadata.xml");
 
         JtsGeometryConverter converter = new JtsGeometryConverter();
         Geometry geometry = converter.parse("POLYGON ((41.5560188293457 13.981417655944824, 41.585662841796875 13.98110294342041, 41.61531066894531 13.980785369873047, 41.644954681396484 13.980463981628418, 41.674598693847656 13.98013973236084, 41.70423889160156 13.97981071472168, 41.733882904052734 13.97947883605957, 41.76352310180664 13.979143142700195, 41.79316329956055 13.978803634643555, 41.82280349731445 13.978461265563965, 41.85244369506836 13.978114128112793, 41.86996841430664 13.97790813446045, 41.86960983276367 13.948965072631836, 41.8692512512207 13.920021057128906, 41.868896484375 13.891077995300293, 41.86853790283203 13.86213493347168, 41.86818313598633 13.83319091796875, 41.867828369140625 13.804247856140137, 41.86747741699219 13.775303840637207, 41.867122650146484 13.746360778808594, 41.86711883544922 13.746089935302734, 41.849613189697266 13.746293067932129, 41.820003509521484 13.746633529663086, 41.7903938293457 13.746970176696777, 41.760780334472656 13.74730396270752, 41.731170654296875 13.747633934020996, 41.70155715942383 13.747960090637207, 41.67194366455078 13.748283386230469, 41.64232635498047 13.748601913452148, 41.61271286010742 13.748917579650879, 41.58309555053711 13.74923038482666, 41.55348205566406 13.74953842163086, 41.55348205566406 13.749810218811035, 41.55379867553711 13.77876091003418, 41.55411148071289 13.80771255493164, 41.55442810058594 13.836663246154785, 41.554744720458984 13.86561393737793, 41.55506134033203 13.89456558227539, 41.555381774902344 13.923516273498535, 41.55569839477539 13.95246696472168, 41.5560188293457 13.981417655944824))");

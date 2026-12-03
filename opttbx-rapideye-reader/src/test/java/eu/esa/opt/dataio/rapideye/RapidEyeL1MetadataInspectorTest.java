@@ -1,17 +1,20 @@
 package eu.esa.opt.dataio.rapideye;
 
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.datamodel.GeoCoding;
 import org.esa.snap.core.metadata.MetadataInspector;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.runtime.LogUtils4Tests;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 /**
@@ -19,7 +22,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class RapidEyeL1MetadataInspectorTest {
 
-    private static final String PRODUCTS_FOLDER = "_rapideye" + File.separator;
+    private static final String PRODUCTS_FOLDER = "_rapideye" + IOHelper.SEPARATOR;
 
     public RapidEyeL1MetadataInspectorTest() {
     }
@@ -34,10 +37,10 @@ public class RapidEyeL1MetadataInspectorTest {
     public void testMetadataInspector() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "Demo03_1B/2009-04-16T104920_RE4_1B-NAC_3436599_84303_metadata.xml");
+        final Path productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "Demo03_1B/2009-04-16T104920_RE4_1B-NAC_3436599_84303_metadata.xml");
 
         RapidEyeL1MetadataInspector metadataInspector = new RapidEyeL1MetadataInspector();
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(productFile.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(productFile);
         assertNotNull(metadata);
         assertEquals(11829, metadata.getProductWidth());
         assertEquals(7422, metadata.getProductHeight());

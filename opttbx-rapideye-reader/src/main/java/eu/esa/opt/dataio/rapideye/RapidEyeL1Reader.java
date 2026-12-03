@@ -18,15 +18,11 @@
 package eu.esa.opt.dataio.rapideye;
 
 import com.bc.ceres.core.ProgressMonitor;
-import eu.esa.opt.dataio.nitf.GDALNITFReaderWrapper;
-import org.esa.snap.core.util.jai.JAIUtils;
-import org.esa.snap.engine_utilities.commons.FilePathInputStream;
 import eu.esa.opt.dataio.ColorPaletteBand;
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import eu.esa.opt.dataio.nitf.GDALNITFReaderWrapper;
 import eu.esa.opt.dataio.nitf.NITFMetadata;
 import eu.esa.opt.dataio.rapideye.metadata.RapidEyeConstants;
 import eu.esa.opt.dataio.rapideye.metadata.RapidEyeMetadata;
-import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import eu.esa.opt.dataio.readers.MultipleMetadataGeoTiffBasedReader;
 import org.apache.commons.lang3.StringUtils;
 import org.esa.snap.core.dataio.AbstractProductReader;
@@ -46,22 +42,22 @@ import org.esa.snap.core.metadata.XmlMetadata;
 import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
 import org.esa.snap.core.util.TreeNode;
-import org.esa.snap.dataio.ImageRegistryUtils;
+import org.esa.snap.core.util.jai.JAIUtils;
 import org.esa.snap.dataio.geotiff.GeoTiffImageReader;
 import org.esa.snap.dataio.geotiff.GeoTiffProductReader;
+import org.esa.snap.engine_utilities.commons.FilePathInputStream;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import org.esa.snap.engine_utilities.file.AbstractFile;
 import org.xml.sax.SAXException;
 
-import javax.imageio.spi.ImageInputStreamSpi;
 import javax.media.jai.Interpolation;
-import javax.media.jai.JAI;
 import javax.media.jai.RenderedOp;
 import javax.media.jai.operator.ScaleDescriptor;
 import javax.xml.parsers.ParserConfigurationException;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -88,7 +84,6 @@ public class RapidEyeL1Reader extends AbstractProductReader {
     private final Path colorPaletteFilePath;
 
     private VirtualDirEx productDirectory;
-    private ImageInputStreamSpi imageInputStreamSpi;
     private List<GDALNITFReaderWrapper> bandImageReaders;
     private GeoTiffImageReader geoTiffImageReader;
 
@@ -96,7 +91,6 @@ public class RapidEyeL1Reader extends AbstractProductReader {
         super(readerPlugIn);
 
         this.colorPaletteFilePath = colorPaletteFilePath;
-        this.imageInputStreamSpi = ImageRegistryUtils.registerImageInputStreamSpi();
     }
 
     @Override
@@ -143,7 +137,7 @@ public class RapidEyeL1Reader extends AbstractProductReader {
             product.setProductType(metadata.getMetadataProfile());
             product.setStartTime(metadata.getProductStartTime());
             product.setEndTime(metadata.getProductEndTime());
-            product.setFileLocation(productPath.toFile());
+            product.setFileLocation(productPath);
 
             Dimension preferredTileSize = JAIUtils.computePreferredTileSize(product.getSceneRasterWidth(), product.getSceneRasterHeight(), 1);
 
@@ -195,7 +189,7 @@ public class RapidEyeL1Reader extends AbstractProductReader {
             for (int i = 0; i < nitfFiles.length; i++) {
                 String bandName = getBandName(i);
                 if (subsetDef == null || subsetDef.isNodeAccepted(bandName)) {
-                    File localFile = this.productDirectory.getFile(nitfFiles[i]);
+                    final Path localFile = this.productDirectory.getFile(nitfFiles[i]);
                     Band targetBand;
                     final ProductSubsetDef subsetDefNitf;
                     if (subsetDef != null) {
@@ -242,8 +236,8 @@ public class RapidEyeL1Reader extends AbstractProductReader {
             FlagCoding flagCoding = createFlagCoding();
 
             if (subsetDef == null || subsetDef.isNodeAccepted(UNUSABLE_DATA_BAND_NAME)) {
-                File file = this.productDirectory.getFile(maskFileName);
-                this.geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(file.toPath());
+                final Path file = this.productDirectory.getFile(maskFileName);
+                this.geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(file);
 
                 GeoTiffProductReader geoTiffProductReader = new GeoTiffProductReader(getReaderPlugIn());
                 Product udmGeoTiffProduct = geoTiffProductReader.readProduct(this.geoTiffImageReader, null);
@@ -287,23 +281,16 @@ public class RapidEyeL1Reader extends AbstractProductReader {
                 this.geoTiffImageReader = null;
             }
         } finally {
-            try {
-                if (this.imageInputStreamSpi != null) {
-                    ImageRegistryUtils.deregisterImageInputStreamSpi(this.imageInputStreamSpi);
-                    this.imageInputStreamSpi = null;
-                }
-            } finally {
-                if (this.productDirectory != null) {
-                    this.productDirectory.close();
-                    this.productDirectory = null;
-                }
+            if (this.productDirectory != null) {
+                this.productDirectory.close();
+                this.productDirectory = null;
             }
         }
         System.gc();
     }
 
     @Override
-    public TreeNode<File> getProductComponents() {
+    public TreeNode<Path> getProductComponents() {
         if (productDirectory.isCompressed()) {
             return super.getProductComponents();
         } else {
@@ -314,7 +301,7 @@ public class RapidEyeL1Reader extends AbstractProductReader {
                 throw new IllegalStateException(e);
             }
 
-            TreeNode<File> result = super.getProductComponents();
+            TreeNode<Path> result = super.getProductComponents();
             String[] fileNames = getMetadataFileNames(RapidEyeConstants.METADATA_FILE_SUFFIX);
             for (String fileName : fileNames) {
                 try {
@@ -384,9 +371,9 @@ public class RapidEyeL1Reader extends AbstractProductReader {
         return fileNames;
     }
 
-    private void addProductComponentIfNotPresent(String componentId, File componentFile, TreeNode<File> currentComponents) {
-        TreeNode<File> resultComponent = null;
-        for (TreeNode<File> node : currentComponents.getChildren()) {
+    private void addProductComponentIfNotPresent(String componentId, Path componentFile, TreeNode<Path> currentComponents) {
+        TreeNode<Path> resultComponent = null;
+        for (TreeNode<Path> node : currentComponents.getChildren()) {
             if (node.getId().equalsIgnoreCase(componentId.toLowerCase())) {
                 resultComponent = node;
                 break;

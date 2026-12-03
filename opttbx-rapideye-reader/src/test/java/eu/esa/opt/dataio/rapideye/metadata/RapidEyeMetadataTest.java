@@ -17,21 +17,23 @@
 
 package eu.esa.opt.dataio.rapideye.metadata;
 
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.apache.commons.lang3.SystemUtils;
 import org.esa.snap.core.metadata.GenericXmlMetadata;
 import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.TimeZone;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assume.assumeTrue;
 
 /**
@@ -39,7 +41,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class RapidEyeMetadataTest {
     private RapidEyeMetadata metadata;
-    private final String productsFolder = "_rapideye" + File.separator;
+    private final String productsFolder = "_rapideye" + IOHelper.SEPARATOR;
 
     @Before
     public void setUp() {
@@ -185,7 +187,7 @@ public class RapidEyeMetadataTest {
     @Test
     public void testGetPath() {
         String root = System.getProperty(TestUtil.PROPERTYNAME_DATA_DIR);
-        String partialPath = root + (!root.endsWith(File.separator) ? File.separator : "") + productsFolder + "2009-04-16T104920_RE4_1B-NAC_3436599_84303_metadata.xml";
+        String partialPath = root + (!root.endsWith(IOHelper.SEPARATOR) ? IOHelper.SEPARATOR : "") + productsFolder + "2009-04-16T104920_RE4_1B-NAC_3436599_84303_metadata.xml";
         String metadataPath = metadata.getPath().toString();
         if (SystemUtils.IS_OS_LINUX || SystemUtils.IS_OS_MAC || SystemUtils.IS_OS_MAC_OSX) {
             partialPath = partialPath.replaceAll("\\\\", "/");

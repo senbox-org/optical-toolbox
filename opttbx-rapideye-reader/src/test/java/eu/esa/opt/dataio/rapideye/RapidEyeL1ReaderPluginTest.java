@@ -17,17 +17,18 @@
 
 package eu.esa.opt.dataio.rapideye;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.rapideye.metadata.RapidEyeConstants;
-import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.core.dataio.DecodeQualification;
 import org.esa.snap.core.dataio.ProductIOPlugInManager;
 import org.esa.snap.core.dataio.ProductReaderPlugIn;
 import org.esa.snap.core.util.io.SnapFileFilter;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
@@ -35,7 +36,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 /**
@@ -44,7 +48,7 @@ import static org.junit.Assume.assumeTrue;
 public class RapidEyeL1ReaderPluginTest {
 
     private RapidEyeL1ReaderPlugin plugIn;
-    private String productsFolder = "_rapideye" + File.separator;
+    private String productsFolder = "_rapideye" + IOHelper.SEPARATOR;
 
     @Before
     public void setup() {
@@ -95,7 +99,7 @@ public class RapidEyeL1ReaderPluginTest {
         assertNotNull(classes);
         assertEquals(2, classes.length);
         final List<Class> list = Arrays.asList(classes);
-        assertEquals(true, list.contains(File.class));
+        assertEquals(true, list.contains(Path.class));
         assertEquals(true, list.contains(String.class));
     }
 

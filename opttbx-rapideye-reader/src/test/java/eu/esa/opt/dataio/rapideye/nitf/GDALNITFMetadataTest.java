@@ -17,14 +17,14 @@
 
 package eu.esa.opt.dataio.rapideye.nitf;
 
-import eu.esa.opt.dataio.nitf.NITFMetadata;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.nitf.GDALNITFReaderWrapper;
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import eu.esa.opt.dataio.nitf.NITFMetadata;
 import org.esa.snap.core.datamodel.ProductData;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.TimeZone;
@@ -38,7 +38,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class GDALNITFMetadataTest {
     private NITFMetadata metadata;
-    private String productsFolder = "_rapideye" + File.separator;
+    private String productsFolder = "_rapideye" + IOHelper.SEPARATOR;
 
     @Before
     public void setUp() throws Exception {
