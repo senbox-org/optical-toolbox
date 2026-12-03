@@ -20,7 +20,7 @@ package eu.esa.opt.dataio.pleiades;
 
 import com.bc.ceres.binding.ConversionException;
 import com.bc.ceres.core.NullProgressMonitor;
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataio.AbstractProductReader;
 import org.esa.snap.core.dataio.ProductSubsetDef;
 import org.esa.snap.core.datamodel.Band;
@@ -33,18 +33,22 @@ import org.esa.snap.core.subset.PixelSubsetRegion;
 import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.TreeNode;
 import org.esa.snap.core.util.converters.JtsGeometryConverter;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.runtime.LogUtils4Tests;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.locationtech.jts.geom.Geometry;
 
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Calendar;
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 /**
@@ -52,7 +56,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class PleiadesProductReaderTest {
 
-    private static final String PRODUCTS_FOLDER = "_pleiades" + File.separator;
+    private static final String PRODUCTS_FOLDER = "_pleiades" + IOHelper.SEPARATOR;
 
     @BeforeClass
     public static void setup() throws Exception {
@@ -70,7 +74,7 @@ public class PleiadesProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "PL1_OPER_HIR_PMS_3__20151115T113200_N39-883_W007-992_5011.SIP" + File.separator + "TPP1600462598" + File.separator + "VOL_PHR.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "PL1_OPER_HIR_PMS_3__20151115T113200_N39-883_W007-992_5011.SIP" + IOHelper.SEPARATOR + "TPP1600462598" + IOHelper.SEPARATOR + "VOL_PHR.XML");
         assertNotNull(file);
 
         AbstractProductReader reader = buildProductReader();
@@ -94,7 +98,7 @@ public class PleiadesProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "PL1_OPER_HIR_PMS_3__20151115T113200_N39-883_W007-992_5011.SIP" + File.separator + "TPP1600462598" + File.separator + "VOL_PHR.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "PL1_OPER_HIR_PMS_3__20151115T113200_N39-883_W007-992_5011.SIP" + IOHelper.SEPARATOR + "TPP1600462598" + IOHelper.SEPARATOR + "VOL_PHR.XML");
         assertNotNull(file);
 
         Rectangle subsetRegion = new Rectangle(16650, 675, 12601, 3722);
@@ -166,7 +170,7 @@ public class PleiadesProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "PL1_OPER_HIR_PMS_3__20151115T113200_N39-883_W007-992_5011.SIP" + File.separator + "TPP1600462598" + File.separator + "VOL_PHR.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "PL1_OPER_HIR_PMS_3__20151115T113200_N39-883_W007-992_5011.SIP" + IOHelper.SEPARATOR + "TPP1600462598" + IOHelper.SEPARATOR + "VOL_PHR.XML");
         assertNotNull(file);
 
         AbstractProductReader reader = buildProductReader();
@@ -264,7 +268,7 @@ public class PleiadesProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "PL1_OPER_HIR_PMS_3__20151115T113200_N39-883_W007-992_5011.SIP" + File.separator + "TPP1600462598" + File.separator + "VOL_PHR.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "PL1_OPER_HIR_PMS_3__20151115T113200_N39-883_W007-992_5011.SIP" + IOHelper.SEPARATOR + "TPP1600462598" + IOHelper.SEPARATOR + "VOL_PHR.XML");
         assertNotNull(file);
 
         AbstractProductReader reader = buildProductReader();
@@ -288,14 +292,14 @@ public class PleiadesProductReaderTest {
     public void testGetProductComponentsOnFileInput() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "PL1_OPER_HIR_PMS_3__20151115T113200_N39-883_W007-992_5011.SIP" + File.separator + "TPP1600462598" + File.separator + "VOL_PHR.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "PL1_OPER_HIR_PMS_3__20151115T113200_N39-883_W007-992_5011.SIP" + IOHelper.SEPARATOR + "TPP1600462598" + IOHelper.SEPARATOR + "VOL_PHR.XML");
         assertNotNull(file);
 
         AbstractProductReader reader = buildProductReader();
         Product finalProduct = reader.readProductNodes(file, null);
         assertNotNull(finalProduct);
 
-        TreeNode<File> components = reader.getProductComponents();
+        TreeNode<Path> components = reader.getProductComponents();
         assertEquals(1, components.getChildren().length);
         assertEquals("VOL_PHR.XML", components.getChildren()[0].getId());
     }

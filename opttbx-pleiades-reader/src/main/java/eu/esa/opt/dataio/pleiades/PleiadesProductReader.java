@@ -1,16 +1,14 @@
 package eu.esa.opt.dataio.pleiades;
 
 import com.bc.ceres.core.ProgressMonitor;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import com.bc.ceres.multilevel.support.DefaultMultiLevelImage;
 import com.bc.ceres.multilevel.support.DefaultMultiLevelModel;
-import org.esa.snap.engine_utilities.commons.FilePathInputStream;
 import eu.esa.opt.dataio.ColorPaletteBand;
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
 import eu.esa.opt.dataio.pleiades.dimap.Constants;
 import eu.esa.opt.dataio.pleiades.dimap.ImageMetadata;
 import eu.esa.opt.dataio.pleiades.dimap.VolumeComponent;
 import eu.esa.opt.dataio.pleiades.dimap.VolumeMetadata;
-import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import eu.esa.opt.dataio.readers.ColorIterator;
 import eu.esa.opt.dataio.readers.GMLReader;
 import org.apache.commons.lang3.StringUtils;
@@ -34,6 +32,9 @@ import org.esa.snap.core.util.TreeNode;
 import org.esa.snap.dataio.geotiff.GeoTiffImageReader;
 import org.esa.snap.dataio.geotiff.GeoTiffMatrixCell;
 import org.esa.snap.dataio.geotiff.GeoTiffProductReaderPlugIn;
+import org.esa.snap.engine_utilities.commons.FilePathInputStream;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import org.esa.snap.engine_utilities.util.PathUtils;
 import org.esa.snap.jp2.reader.JP2ImageFile;
 import org.esa.snap.jp2.reader.VirtualJP2File;
@@ -53,7 +54,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.awt.geom.AffineTransform;
-import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Files;
@@ -85,30 +85,30 @@ public class PleiadesProductReader extends AbstractProductReader {
     }
 
     @Override
-    public TreeNode<File> getProductComponents() {
-        TreeNode<File> result = super.getProductComponents();
+    public TreeNode<Path> getProductComponents() {
+        TreeNode<Path> result = super.getProductComponents();
 
         if (!this.productDirectory.isCompressed()) {
             // if the volume metadata file is present, but it is not in the list, add it!
             try {
-                File volumeMetadataPhysicalFile = this.productDirectory.getFile(Constants.ROOT_METADATA);
+                final Path volumeMetadataPhysicalFile = this.productDirectory.getFile(Constants.ROOT_METADATA);
                 if (this.metadata != null) {
                     addProductComponentIfNotPresent(Constants.ROOT_METADATA, volumeMetadataPhysicalFile, result);
                     for (VolumeMetadata component : this.metadata.getVolumeMetadataList()) {
                         try {
-                            File fullPathComp = this.productDirectory.getFile(component.getPath().toString());
+                            final Path fullPathComp = this.productDirectory.getFile(component.getPath().toString());
                             addProductComponentIfNotPresent(component.getFileName(), fullPathComp, result);
                             for (VolumeComponent vComponent: component.getComponents()){
                                 if (vComponent.getType().equals(Constants.METADATA_FORMAT)) {
-                                    File fullPathVComp = this.productDirectory.getFile(fullPathComp.getParent() + File.separator + vComponent.getRelativePath());
+                                    final Path fullPathVComp = this.productDirectory.getFile("" + fullPathComp.getParent().resolve(vComponent.getRelativePath()));
                                     addProductComponentIfNotPresent(vComponent.getRelativePath(), fullPathVComp, result);
                                     if(vComponent.getComponentMetadata() != null && vComponent.getComponentMetadata() instanceof ImageMetadata){
                                         ImageMetadata image = (ImageMetadata)vComponent.getComponentMetadata();
                                         for (String raster : image.getRasterFileNames()){
-                                            addProductComponentIfNotPresent(raster, this.productDirectory.getFile(fullPathVComp.getParent() + File.separator + raster), result);
+                                            addProductComponentIfNotPresent(raster, this.productDirectory.getFile("" + fullPathVComp.getParent().resolve(raster)), result);
                                         }
                                         for (ImageMetadata.MaskInfo mask : image.getMasks()){
-                                            addProductComponentIfNotPresent(mask.name, mask.path.toFile(), result);
+                                            addProductComponentIfNotPresent(mask.name, mask.path, result);
                                         }
                                     }
                                 }
@@ -168,7 +168,7 @@ public class PleiadesProductReader extends AbstractProductReader {
             }
 
             Product product = new Product(this.metadata.getInternalReference(), this.metadata.getProductType(), productBounds.width, productBounds.height, this);
-            product.setFileLocation(this.metadata.getPath().toFile());
+            product.setFileLocation(this.metadata.getPath());
             product.setStartTime(maxResImageMetadata.getProductStartTime());
             product.setEndTime(maxResImageMetadata.getProductEndTime());
             product.setDescription(maxResImageMetadata.getProductDescription());
@@ -305,7 +305,7 @@ public class PleiadesProductReader extends AbstractProductReader {
         }
         String readerDirName = "pleiades-reader";//getReaderCacheDir();
         String productName = inputPath.getFileName().toString();
-        Path cacheFolderPath = SystemUtils.getCacheDir().toPath();
+        Path cacheFolderPath = SystemUtils.getCacheDir();
         cacheFolderPath = cacheFolderPath.resolve("s2tbx");
         cacheFolderPath = cacheFolderPath.resolve(readerDirName);
         cacheFolderPath = cacheFolderPath.resolve(md5sum);
@@ -327,10 +327,10 @@ public class PleiadesProductReader extends AbstractProductReader {
         try {
             if (this.localJp2CacheFolder != null) {
                 List<Path> files = PathUtils.listFiles(this.localJp2CacheFolder);
-                this.localJp2CacheFolder.toFile().deleteOnExit();
+                IOHelper.deleteOnExit(this.localJp2CacheFolder);
                 if (files != null) {
                     for (Path file : files) {
-                        file.toFile().deleteOnExit();
+                        IOHelper.deleteOnExit(file);
                     }
                 }
                 this.localJp2CacheFolder = null;
@@ -344,9 +344,9 @@ public class PleiadesProductReader extends AbstractProductReader {
         System.gc();
     }
 
-    private static void addProductComponentIfNotPresent(String componentId, File componentFile, TreeNode<File> currentComponents) {
-        TreeNode<File> resultComponent = null;
-        for (TreeNode<File> node : currentComponents.getChildren()) {
+    private static void addProductComponentIfNotPresent(String componentId, Path componentFile, TreeNode<Path> currentComponents) {
+        TreeNode<Path> resultComponent = null;
+        for (TreeNode<Path> node : currentComponents.getChildren()) {
             if (node.getId().equalsIgnoreCase(componentId)) {
                 resultComponent = node;
                 break;
