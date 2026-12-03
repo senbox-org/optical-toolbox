@@ -1,27 +1,28 @@
 package gov.nasa.gsfc.seadas.dataio;
 
-import com.bc.ceres.core.ProgressMonitor;
 import org.esa.snap.core.dataio.ProductIOException;
 import org.esa.snap.core.dataio.geocoding.ComponentGeoCoding;
 import org.esa.snap.core.dataio.geocoding.GeoCodingFactory;
-import org.esa.snap.core.datamodel.*;
+import org.esa.snap.core.datamodel.Band;
+import org.esa.snap.core.datamodel.CrsGeoCoding;
+import org.esa.snap.core.datamodel.FlagCoding;
+import org.esa.snap.core.datamodel.Mask;
+import org.esa.snap.core.datamodel.MetadataAttribute;
+import org.esa.snap.core.datamodel.MetadataElement;
+import org.esa.snap.core.datamodel.Product;
+import org.esa.snap.core.datamodel.ProductData;
 import org.geotools.referencing.crs.DefaultGeographicCRS;
 import org.opengis.referencing.FactoryException;
 import org.opengis.referencing.operation.TransformException;
 import ucar.ma2.Array;
 import ucar.ma2.Index;
-import ucar.ma2.InvalidRangeException;
 import ucar.nc2.Attribute;
 import ucar.nc2.Group;
 import ucar.nc2.Variable;
 
-import java.awt.*;
+import java.awt.Dimension;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
-import static java.lang.String.format;
 
 /**
  * Reader for "Level 3 SeaDAS Mapped" file formats
@@ -97,7 +98,7 @@ public class Level3_SeadasMappedFileReader extends SeadasFileReader {
             }
         }
 
-        String productName = productReader.getInputFile().getName();
+        String productName = productReader.getProductPath().getFileName().toString();
         try {
             productName = getStringAttribute("Product_Name");
         } catch (Exception ignored) {
@@ -109,7 +110,7 @@ public class Level3_SeadasMappedFileReader extends SeadasFileReader {
         Product product = new Product(productName, productType.toString(), sceneWidth, sceneHeight);
         product.setDescription(productName);
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         setStartTime(product);

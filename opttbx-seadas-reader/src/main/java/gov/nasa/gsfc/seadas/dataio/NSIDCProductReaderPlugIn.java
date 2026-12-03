@@ -26,8 +26,7 @@ import ucar.nc2.iosp.hdf5.H5iosp;
 import ucar.nc2.util.DebugFlags;
 import ucar.nc2.util.DebugFlagsImpl;
 
-import java.io.File;
-import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Locale;
 
 public class NSIDCProductReaderPlugIn implements ProductReaderPlugIn {
@@ -49,7 +48,7 @@ public class NSIDCProductReaderPlugIn implements ProductReaderPlugIn {
      */
     @Override
     public DecodeQualification getDecodeQualification(Object input) {
-        final File inputFile = SeadasHelper.getInputFile(input);
+        final Path inputFile = getProductPath(input);
 
         final DecodeQualification decodeQualification = SeadasHelper.checkInputObject(inputFile);
         if (decodeQualification == DecodeQualification.UNABLE) {
@@ -111,7 +110,7 @@ public class NSIDCProductReaderPlugIn implements ProductReaderPlugIn {
      */
     @Override
     public Class[] getInputTypes() {
-        return new Class[]{String.class, File.class};
+        return new Class[]{String.class, Path.class};
     }
 
     /**

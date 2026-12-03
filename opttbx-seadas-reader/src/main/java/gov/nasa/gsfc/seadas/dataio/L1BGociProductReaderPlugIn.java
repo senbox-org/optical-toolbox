@@ -17,9 +17,7 @@ package gov.nasa.gsfc.seadas.dataio;
 
 import org.esa.snap.core.dataio.DecodeQualification;
 import org.esa.snap.core.dataio.ProductReader;
-import org.esa.snap.core.dataio.ProductReaderPlugIn;
 import org.esa.snap.core.util.io.SnapFileFilter;
-import org.esa.snap.dataio.netcdf.GenericNetCdfReader;
 import org.esa.snap.dataio.netcdf.GenericNetCdfReaderPlugIn;
 import org.esa.snap.dataio.netcdf.util.NetcdfFileOpener;
 import ucar.nc2.Attribute;
@@ -28,8 +26,7 @@ import ucar.nc2.iosp.hdf5.H5iosp;
 import ucar.nc2.util.DebugFlags;
 import ucar.nc2.util.DebugFlagsImpl;
 
-import java.io.File;
-import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Locale;
 
 public class L1BGociProductReaderPlugIn extends GenericNetCdfReaderPlugIn {
@@ -51,7 +48,7 @@ public class L1BGociProductReaderPlugIn extends GenericNetCdfReaderPlugIn {
      */
     @Override
     public DecodeQualification getDecodeQualification(Object input) {
-        final File inputFile = SeadasHelper.getInputFile(input);
+        final Path inputFile = getProductPath(input);
 
         final DecodeQualification decodeQualification = SeadasHelper.checkInputObject(inputFile);
         if (decodeQualification == DecodeQualification.UNABLE) {
@@ -112,7 +109,7 @@ public class L1BGociProductReaderPlugIn extends GenericNetCdfReaderPlugIn {
      */
     @Override
     public Class[] getInputTypes() {
-        return new Class[]{String.class, File.class};
+        return new Class[]{String.class, Path.class};
     }
 
     /**

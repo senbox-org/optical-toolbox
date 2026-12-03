@@ -48,7 +48,7 @@ public class L3BinFileReader extends SeadasFileReader {
         String productName = getStringAttribute("Product_Name");
 
         Product product = new Product(productName, "NASA-OBPG-L3", sceneWidth, sceneHeight, productReader);
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);

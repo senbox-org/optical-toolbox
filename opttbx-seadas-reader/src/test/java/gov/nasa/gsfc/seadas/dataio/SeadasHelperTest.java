@@ -1,52 +1,38 @@
 package gov.nasa.gsfc.seadas.dataio;
 
 import com.bc.ceres.annotation.STTM;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataio.DecodeQualification;
 import org.esa.snap.runtime.EngineConfig;
 import org.junit.Test;
 
-import java.io.File;
-import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class SeadasHelperTest {
 
     @Test
     @STTM("SNAP-3882")
-    public void testCheckInputObject_fileInput() throws IOException {
-        DecodeQualification decodeQualification = SeadasHelper.checkInputObject(new File("out/of/reality/and/not/there"));
+    public void testCheckInputObject_fileInput() {
+        DecodeQualification decodeQualification = SeadasHelper.checkInputObject(Path.of("out/of/reality/and/not/there"));
         assertEquals(DecodeQualification.UNABLE, decodeQualification);
 
-        final File tempFile = File.createTempFile("whatever", "dont_care");
+        final Path tempFile = IOHelper.createTempFile("whatever", "dont_care");
         decodeQualification = SeadasHelper.checkInputObject(tempFile);
         assertEquals(DecodeQualification.SUITABLE, decodeQualification);
     }
 
     @Test
     @STTM("SNAP-3882")
-    public void testCheckInputObject_directoryInput() throws IOException {
-        final File directory = EngineConfig.instance().userDir().toFile();
-        assertTrue(directory.isDirectory());
+    public void testCheckInputObject_directoryInput() {
+        final Path directory = EngineConfig.instance().userDir();
+        assertTrue(Files.isDirectory(directory));
 
         final DecodeQualification decodeQualification = SeadasHelper.checkInputObject(directory);
         assertEquals(DecodeQualification.UNABLE, decodeQualification);
     }
 
-    @Test
-    @STTM("SNAP-3882")
-    public void testGetInputFile() {
-        final File inputFile = new File("nasenmann");
-
-        File fileRetrieved = SeadasHelper.getInputFile(inputFile);
-        assertNotNull(fileRetrieved);
-        assertTrue(fileRetrieved.getAbsolutePath().contains("nasenmann"));
-
-        fileRetrieved = SeadasHelper.getInputFile("heffalump");
-        assertNotNull(fileRetrieved);
-        assertTrue(fileRetrieved.getAbsolutePath().contains("heffalump"));
-
-        fileRetrieved = SeadasHelper.getInputFile(265.0987);
-        assertNull(fileRetrieved);
-    }
 }

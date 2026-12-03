@@ -2,7 +2,8 @@ package gov.nasa.gsfc.seadas.dataio;
 
 import org.esa.snap.core.dataio.DecodeQualification;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class SeadasHelper {
 
@@ -11,11 +12,11 @@ public class SeadasHelper {
     //
     private static final boolean DEBUG = false;
 
-    static DecodeQualification checkInputObject(File inputFile) {
+    static DecodeQualification checkInputObject(Path inputFile) {
         if (inputFile == null) {
             return DecodeQualification.UNABLE;
         }
-        if (!inputFile.isFile()) {
+        if (!Files.isRegularFile(inputFile)) {
             if (DEBUG) {
                 System.out.println("# Not a file: " + inputFile);
             }
@@ -25,15 +26,4 @@ public class SeadasHelper {
         return DecodeQualification.SUITABLE;
     }
 
-    static File getInputFile(Object input) {
-        File inputFile;
-        if (input instanceof File) {
-            inputFile = (File) input;
-        } else if (input instanceof String) {
-            inputFile = new File((String) input);
-        } else {
-            return null;
-        }
-        return inputFile;
-    }
 }

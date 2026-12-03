@@ -5,17 +5,19 @@
  */
 package gov.nasa.gsfc.seadas.dataio;
 
-import java.io.File;
-import java.util.List;
-import org.esa.snap.dataio.netcdf.util.NetcdfFileOpener;
 import org.esa.snap.core.dataio.ProductIOException;
 import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.datamodel.ProductData;
 import org.esa.snap.core.datamodel.TiePointGrid;
+import org.esa.snap.dataio.netcdf.util.NetcdfFileOpener;
 import ucar.ma2.Array;
 import ucar.nc2.Dimension;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 public class L1BViirsFileReader extends SeadasFileReader {
 
@@ -88,7 +90,7 @@ public class L1BViirsFileReader extends SeadasFileReader {
             }
         }
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);
@@ -128,13 +130,13 @@ public class L1BViirsFileReader extends SeadasFileReader {
         float offsetX = 0f;
         float offsetY = 0f;
         try {
-            File inputFile = productReader.getInputFile();
-            String geoFileName = inputFile.getName().replaceAll("L1B", "GEO");
-            String path = inputFile.getParent();
-            File geocheck = new File(path, geoFileName);
-            if (geocheck.exists()) {
+            final Path inputFile = productReader.getProductPath();
+            String geoFileName = inputFile.getFileName().toString().replaceAll("L1B", "GEO");
+            final Path path = inputFile.getParent();
+            final Path geocheck = path.resolve(geoFileName);
+            if (Files.exists(geocheck)) {
                 externalGeo = true;
-                geoNcFile = NetcdfFileOpener.open(geocheck.getPath());
+                geoNcFile = NetcdfFileOpener.open(geocheck.toString());
             
             
                 lats = geoNcFile.findVariable("geolocation_data/latitude");

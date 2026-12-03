@@ -54,7 +54,7 @@ public class L1AOctsFileReader extends SeadasFileReader {
             utcStart = getUTCAttribute("Start_Time");
             utcEnd = getUTCAttribute("End_Time");
         }
-        String productName = productReader.getInputFile().getName();
+        String productName = productReader.getProductPath().getFileName().toString();
 
         SeadasProductReader.ProductType productType = productReader.getProductType();
 
@@ -68,7 +68,7 @@ public class L1AOctsFileReader extends SeadasFileReader {
             product.setEndTime(utcEnd);
         }
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);

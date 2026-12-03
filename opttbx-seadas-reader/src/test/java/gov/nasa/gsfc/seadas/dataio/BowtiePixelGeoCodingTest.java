@@ -16,6 +16,8 @@
 
 package gov.nasa.gsfc.seadas.dataio;
 
+import com.bc.ceres.core.runtime.internal.UrlHelper;
+import com.bc.ceres.test.LongTestRunner;
 import org.esa.snap.core.dataio.ProductFlipper;
 import org.esa.snap.core.dataio.ProductIO;
 import org.esa.snap.core.dataio.ProductSubsetBuilder;
@@ -26,13 +28,12 @@ import org.esa.snap.core.datamodel.PixelPos;
 import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.subset.PixelSubsetRegion;
 import org.esa.snap.core.util.ProductUtils;
-import com.bc.ceres.test.LongTestRunner;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import java.io.File;
 import java.io.IOException;
-import java.net.URISyntaxException;
+import java.net.URL;
+import java.nio.file.Path;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -43,8 +44,11 @@ import static org.junit.Assert.assertTrue;
 public class BowtiePixelGeoCodingTest {
 
     @Test
-    public void testTransferGeoCoding() throws URISyntaxException, IOException {
-        Product product = ProductIO.readProduct(new File(getClass().getResource("bowtiepixelgeocoding_test_product.L2_sub").toURI()));
+    public void testTransferGeoCoding() throws IOException {
+        final URL productUrl = getClass().getResource("bowtiepixelgeocoding_test_product.L2_sub");
+        assertNotNull(productUrl);
+        final Path prductPath = UrlHelper.urlToFile(productUrl);
+        Product product = ProductIO.readProduct(prductPath);
         assertTrue(product.getSceneGeoCoding() instanceof BowtiePixelGeoCoding);
 
         Product targetProduct = new Product("name", "type", product.getSceneRasterWidth(), product.getSceneRasterHeight());
@@ -58,8 +62,11 @@ public class BowtiePixelGeoCodingTest {
 
 
     @Test
-    public void testLatAndLonAreCorrectlySubsetted() throws URISyntaxException, IOException {
-        Product product = ProductIO.readProduct(new File(getClass().getResource("bowtiepixelgeocoding_test_product.L2_sub").toURI()));
+    public void testLatAndLonAreCorrectlySubsetted() throws IOException {
+        final URL productUrl = getClass().getResource("bowtiepixelgeocoding_test_product.L2_sub");
+        assertNotNull(productUrl);
+        final Path prductPath = UrlHelper.urlToFile(productUrl);
+        Product product = ProductIO.readProduct(prductPath);
         GeoCoding sourcceGeoCoding = product.getSceneGeoCoding();
         assertTrue(sourcceGeoCoding instanceof BowtiePixelGeoCoding);
 
@@ -83,8 +90,11 @@ public class BowtiePixelGeoCodingTest {
     }
 
     @Test
-    public void testScanLineOffset() throws URISyntaxException, IOException {
-        Product product = ProductIO.readProduct(new File(getClass().getResource("bowtiepixelgeocoding_test_product.L2_sub").toURI()));
+    public void testScanLineOffset() throws IOException {
+        final URL productUrl = getClass().getResource("bowtiepixelgeocoding_test_product.L2_sub");
+        assertNotNull(productUrl);
+        final Path prductPath = UrlHelper.urlToFile(productUrl);
+        Product product = ProductIO.readProduct(prductPath);
 
         // latitude values increasing
         BowtiePixelGeoCoding bowtiePixelGeoCoding = (BowtiePixelGeoCoding) product.getSceneGeoCoding();

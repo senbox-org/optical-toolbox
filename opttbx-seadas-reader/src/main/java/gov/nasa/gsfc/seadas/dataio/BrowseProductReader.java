@@ -96,7 +96,7 @@ public class BrowseProductReader extends SeadasFileReader {
             }
         }
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);

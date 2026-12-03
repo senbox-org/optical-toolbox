@@ -16,6 +16,7 @@
 
 package gov.nasa.gsfc.seadas.dataio;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataio.ProductIOException;
 import org.esa.snap.core.datamodel.Band;
 import org.esa.snap.core.datamodel.FlagCoding;
@@ -31,12 +32,14 @@ import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
 import java.awt.Color;
-import java.io.File;
-import java.io.FilenameFilter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.DateFormat;
 import java.text.ParseException;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class ViirsXDRFileReader extends SeadasFileReader {
 
@@ -83,7 +86,7 @@ public class ViirsXDRFileReader extends SeadasFileReader {
             int sceneHeight = dims.get(0).getLength();
             int sceneWidth = dims.get(1).getLength();
 
-            String productName = productReader.getInputFile().getName();
+            String productName = productReader.getProductPath().getFileName().toString();
 
             mustFlipX = mustFlipY = mustFlipVIIRS();
             SeadasProductReader.ProductType productType = productReader.getProductType();
@@ -93,7 +96,7 @@ public class ViirsXDRFileReader extends SeadasFileReader {
 
             setStartEndTime(product);
 
-            product.setFileLocation(productReader.getInputFile());
+            product.setFileLocation(productReader.getProductPath());
             product.setProductReader(productReader);
 
             addGlobalAttributeVIIRS();
@@ -191,11 +194,11 @@ public class ViirsXDRFileReader extends SeadasFileReader {
 
     public void addGeocoding(final Product product) throws ProductIOException {
         //todo: refine logic to get correct navGroup
-        File inputFile = productReader.getInputFile();
+        final Path inputFile = productReader.getProductPath();
         NetcdfFile geofile = null;
         String navGroup = "All_Data/VIIRS-MOD-GEO-TC_All";
         String geoFileName = null;
-        int strlen = inputFile.getName().length();
+        int strlen = inputFile.getFileName().toString().length();
         int detectorsInScan;
         Group geocollection = null;
         Group collection = ncFile.getRootGroup().findGroup("Data_Products").getGroups().get(0);
@@ -264,20 +267,14 @@ public class ViirsXDRFileReader extends SeadasFileReader {
 
             try {
 
-                String path = inputFile.getParent();
-                File geocheck = new File(path, geoFileName);
+                final Path path = inputFile.getParent();
+                Path geocheck = path.resolve(geoFileName);
                 // remove the create time segment and try again
-                if (!geocheck.exists() || geoFileName == null) {
-                    File geodir = new File(path);
-                    final String geoFileName_filter = inputFile.getName().substring(5, strlen).split("_c\\d{20}_")[0];
+                if (!Files.exists(geocheck) || geoFileName == null) {
+                    final String geoFileName_filter = inputFile.getFileName().toString().substring(5, strlen).split("_c\\d{20}_")[0];
 
-                    FilenameFilter filter = new FilenameFilter(){
-                        public boolean accept
-                        (File dir, String name) {
-                            return name.contains(geoFileName_filter);
-                        }
-                    };
-                    String[] geofilelist = geodir.list(filter);
+                    final Predicate<Path> filter = dir -> dir.getFileName().toString().contains(geoFileName_filter);
+                    final Collection<String> geofilelist = IOHelper.list(path, filter);
 
                     for (String gf:geofilelist){
 
@@ -292,38 +289,38 @@ public class ViirsXDRFileReader extends SeadasFileReader {
                             }
                         }
                         if (shortName.contains("DNB") && gf.startsWith("GDNBO")){
-                            geocheck = new File(path,  gf);
+                            geocheck = path.resolve( gf);
                             break;
                         } else if (shortName.contains("VIIRS-I")){
                             if ( gf.startsWith("GITCO")){
-                                geocheck = new File(path,  gf);
+                                geocheck = path.resolve( gf);
                                 break;
                             } else if ( gf.startsWith("GIMGO")){
-                                geocheck = new File(path,  gf);
+                                geocheck = path.resolve( gf);
                                 // prefer the GITCO, so keep looking just in case;
                             }
 
                         } else if (shortName.contains("VIIRS-DualGain")){
                             if ( gf.startsWith("ICDBG")){
-                                geocheck = new File(path,  gf);
+                                geocheck = path.resolve( gf);
                                 break;
                             }
                         } else if (dsType.equals("EDR") || shortName.contains("VIIRS-M")){
                             if ( gf.startsWith("GMTCO")){
-                                geocheck = new File(path,  gf);
+                                geocheck = path.resolve( gf);
                                 break;
                             } else if ( gf.startsWith("GMODO")){
-                                geocheck = new File(path,  gf);
+                                geocheck = path.resolve( gf);
                                 //prefer the GMTCO, so keep looking just in case;
                             }
 
                         }
                     }
-                    if (!geocheck.exists()){
+                    if (!Files.exists(geocheck)){
                         return;
                     }
                 }
-                geofile = NetcdfFileOpener.open(geocheck.getPath());
+                geofile = NetcdfFileOpener.open(geocheck.toString());
                 List<Group> navGroups = geofile.findGroup("All_Data").getGroups();
                 for (Group ng : navGroups) {
                     if (ng.getShortName().contains("GEO")){

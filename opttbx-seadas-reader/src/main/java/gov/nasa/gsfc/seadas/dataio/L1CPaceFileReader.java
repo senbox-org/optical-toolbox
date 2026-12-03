@@ -21,19 +21,24 @@ import eu.esa.snap.core.dataio.cache.VariableDescriptor;
 import org.esa.snap.core.dataio.ProductIOException;
 import org.esa.snap.core.dataio.geocoding.ComponentGeoCoding;
 import org.esa.snap.core.dataio.geocoding.GeoCodingFactory;
-import org.esa.snap.core.datamodel.*;
+import org.esa.snap.core.datamodel.Band;
+import org.esa.snap.core.datamodel.MetadataAttribute;
+import org.esa.snap.core.datamodel.MetadataElement;
+import org.esa.snap.core.datamodel.Product;
+import org.esa.snap.core.datamodel.ProductData;
 import org.esa.snap.dataio.netcdf.util.DataTypeUtils;
 import org.esa.snap.runtime.Config;
-import org.jspecify.annotations.NonNull;
 import ucar.ma2.Array;
-import ucar.ma2.DataType;
 import ucar.ma2.InvalidRangeException;
 import ucar.nc2.Attribute;
 import ucar.nc2.Group;
 import ucar.nc2.Variable;
 
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.prefs.Preferences;
 
 import static java.lang.String.format;
@@ -55,7 +60,7 @@ public class L1CPaceFileReader extends SeadasFileReader {
         int sceneWidth = ncFile.findDimension("bins_across_track").getLength();
         boolean correctHarpDim = false;
 
-        String productName = productReader.getInputFile().getName();
+        String productName = productReader.getProductPath().getFileName().toString();
 
 //        mustFlipY = mustFlipX = false;
 
@@ -96,7 +101,7 @@ public class L1CPaceFileReader extends SeadasFileReader {
 //            utcEnd = getUTCAttribute("time_coverage_stop");
 //        }
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);

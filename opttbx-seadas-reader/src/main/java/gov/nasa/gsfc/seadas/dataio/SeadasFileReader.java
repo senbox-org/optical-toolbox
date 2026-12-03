@@ -1621,10 +1621,10 @@ public abstract class SeadasFileReader implements CacheDataProvider {
 //
 //        if (SeadasProductReader.Mission.OCI.toString().equals(sensor)) {
 //
-//            File sensorInfoAuxDir = SystemUtils.getAuxDataPath().resolve(SENSOR_INFO).toFile();
-//            File ociBandPassFile = new File(sensorInfoAuxDir, OCI_BANDPASS_CSV);
+//            Path sensorInfoAuxDir = SystemUtils.getAuxDataPath().resolve(SENSOR_INFO);
+//            Path ociBandPassFile = sensorInfoAuxDir.resolve(OCI_BANDPASS_CSV);
 //
-//            if (ociBandPassFile == null ||  !ociBandPassFile.exists()) {
+//            if (ociBandPassFile == null ||  !Files.exists(ociBandPassFile)) {
 //                try {
 //                    Path auxdataDir = SystemUtils.getAuxDataPath().resolve(SENSOR_INFO);
 //
@@ -1641,11 +1641,11 @@ public abstract class SeadasFileReader implements CacheDataProvider {
 //                }
 //            }
 //
-//            if (sensorInfoAuxDir != null && sensorInfoAuxDir.exists()) {
+//            if (sensorInfoAuxDir != null && Files.exists(sensorInfoAuxDir)) {
 //
-//                if (ociBandPassFile != null && ociBandPassFile.exists()) {
+//                if (ociBandPassFile != null && Files.exists(ociBandPassFile)) {
 //
-//                    try (BufferedReader br = new BufferedReader(new FileReader(ociBandPassFile))) {
+//                    try (BufferedReader br =Files.newBufferedReader(ociBandPassFile)) {
 //                        String line;
 //                        while ((line = br.readLine()) != null) {
 //                            String[] values = line.split(",");

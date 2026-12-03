@@ -16,18 +16,20 @@
 
 package gov.nasa.gsfc.seadas.dataio;
 
-import eu.esa.snap.core.dataio.cache.CacheDataProvider;
 import eu.esa.snap.core.dataio.cache.DataBuffer;
 import eu.esa.snap.core.dataio.cache.VariableDescriptor;
 import org.esa.snap.core.dataio.ProductIOException;
 import org.esa.snap.core.dataio.geocoding.ComponentGeoCoding;
 import org.esa.snap.core.dataio.geocoding.GeoCodingFactory;
-import org.esa.snap.core.datamodel.*;
+import org.esa.snap.core.datamodel.Band;
+import org.esa.snap.core.datamodel.MetadataAttribute;
+import org.esa.snap.core.datamodel.MetadataElement;
+import org.esa.snap.core.datamodel.Product;
+import org.esa.snap.core.datamodel.ProductData;
 import org.esa.snap.dataio.netcdf.util.DataTypeUtils;
 import org.esa.snap.runtime.Config;
 import org.jspecify.annotations.NonNull;
 import ucar.ma2.Array;
-import ucar.ma2.DataType;
 import ucar.ma2.InvalidRangeException;
 import ucar.nc2.Attribute;
 import ucar.nc2.Group;
@@ -90,7 +92,7 @@ public class L1BPaceOciFileReader extends SeadasFileReader {
         try {
             productName = getStringAttribute("product_name");
         } catch (Exception ignored) {
-            productName = productReader.getInputFile().getName();
+            productName = productReader.getProductPath().getFileName().toString();
         }
 
         readWvlVariables();
@@ -113,7 +115,7 @@ public class L1BPaceOciFileReader extends SeadasFileReader {
         Product product = new Product(productName, productType.toString(), sceneWidth, sceneHeight);
         product.setDescription(productName);
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);

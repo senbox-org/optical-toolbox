@@ -29,7 +29,7 @@ import ucar.nc2.Group;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.List;
 
@@ -147,7 +147,7 @@ public class SeadasProductReader extends AbstractProductReader implements CacheD
 
         try {
 //            Product product;
-            final File inFile = SeadasHelper.getInputFile(getInput());
+            final Path inFile = getProductPath();
 
             ncfile = NetcdfFileOpener.open(inFile);
             productType = findProductType();
@@ -255,10 +255,6 @@ public class SeadasProductReader extends AbstractProductReader implements CacheD
             exception.setStackTrace(e.getStackTrace());
             throw exception;
         }
-    }
-
-    public File getInputFile() {
-        return SeadasHelper.getInputFile(getInput());
     }
 
     public NetcdfFile getNcfile() {

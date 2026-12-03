@@ -1,6 +1,7 @@
 package gov.nasa.gsfc.seadas.dataio;
 
 import com.bc.ceres.core.ProgressMonitor;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.merisl3.ISINGrid;
 import org.esa.snap.core.dataio.ProductIOException;
 import org.esa.snap.core.datamodel.Band;
@@ -16,7 +17,6 @@ import ucar.ma2.Section;
 import ucar.nc2.Variable;
 
 import java.awt.Point;
-import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -52,7 +52,7 @@ public class MeasuresL3BinFileReader extends SeadasFileReader {
         sceneWidth = grid.getRowCount() * 2;
         sceneHeight = grid.getRowCount();
 
-        String [] nameparts = ncFile.getLocation().split(File.separator);
+        String [] nameparts = ncFile.getLocation().split(IOHelper.SEPARATOR);
         String productName = nameparts[nameparts.length-1];
         try {
                 productName = getStringAttribute("Product_Name");
@@ -61,7 +61,7 @@ public class MeasuresL3BinFileReader extends SeadasFileReader {
         }
         SeadasProductReader.ProductType productType = productReader.getProductType();
         Product product = new Product(productName, productType.toString(), sceneWidth, sceneHeight, productReader);
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);

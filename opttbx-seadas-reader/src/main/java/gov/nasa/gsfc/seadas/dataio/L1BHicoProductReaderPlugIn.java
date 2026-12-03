@@ -23,11 +23,9 @@ import org.esa.snap.dataio.netcdf.util.NetcdfFileOpener;
 import ucar.nc2.Attribute;
 import ucar.nc2.NetcdfFile;
 
-import java.io.File;
-import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -54,7 +52,7 @@ public class L1BHicoProductReaderPlugIn implements ProductReaderPlugIn {
      */
     @Override
     public DecodeQualification getDecodeQualification(Object input) {
-        final File inputFile = SeadasHelper.getInputFile(input);
+        final Path inputFile = getProductPath(input);
 
         final DecodeQualification decodeQualification = SeadasHelper.checkInputObject(inputFile);
         if (decodeQualification == DecodeQualification.UNABLE) {
@@ -111,7 +109,7 @@ public class L1BHicoProductReaderPlugIn implements ProductReaderPlugIn {
      */
     @Override
     public Class[] getInputTypes() {
-        return new Class[]{String.class, File.class};
+        return new Class[]{String.class, Path.class};
     }
 
     /**

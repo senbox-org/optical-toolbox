@@ -11,7 +11,8 @@ import ucar.nc2.Dimension;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +32,7 @@ public class L1AHawkeyeFileReader extends SeadasFileReader {
     @Override
     public Product createProduct() throws ProductIOException {
 
-        String productName = productReader.getInputFile().getName();
+        String productName = productReader.getProductPath().getFileName().toString();
         numPixels = getDimension("number_of_pixels");
         numScans = getDimension("number_of_scans");
         title = getStringAttribute("title");
@@ -51,7 +52,7 @@ public class L1AHawkeyeFileReader extends SeadasFileReader {
             product.setEndTime(utcEnd);
         }
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);
@@ -89,13 +90,13 @@ public class L1AHawkeyeFileReader extends SeadasFileReader {
         float offsetX = 0f;
         float offsetY = 0f;
         try {
-            File inputFile = productReader.getInputFile();
-            String geoFileName = inputFile.getName().replaceAll("L1A", "GEO");
-            String path = inputFile.getParent();
-            File geocheck = new File(path, geoFileName);
-            if (geocheck.exists()) {
+            final Path inputFile = productReader.getProductPath();
+            String geoFileName = inputFile.getFileName().toString().replace("L1A", "GEO");
+            final Path path = inputFile.getParent();
+            final Path geocheck = path.resolve(geoFileName);
+            if (Files.exists(geocheck)) {
                 externalGeo = true;
-                geoNcFile = NetcdfFileOpener.open(geocheck.getPath());
+                geoNcFile = NetcdfFileOpener.open(geocheck.toString());
 
 
                 lats = geoNcFile.findVariable("geolocation_data/latitude");

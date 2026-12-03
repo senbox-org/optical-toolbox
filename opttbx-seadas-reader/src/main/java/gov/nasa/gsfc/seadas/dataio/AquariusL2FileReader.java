@@ -62,7 +62,7 @@ public class AquariusL2FileReader extends SeadasFileReader {
             product.setEndTime(utcEnd);
         }
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);

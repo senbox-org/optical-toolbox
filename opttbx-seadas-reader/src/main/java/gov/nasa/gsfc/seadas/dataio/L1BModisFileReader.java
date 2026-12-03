@@ -1,8 +1,10 @@
 package gov.nasa.gsfc.seadas.dataio;
 
 import org.esa.snap.core.dataio.ProductIOException;
-import org.esa.snap.core.datamodel.*;
-import org.esa.snap.core.dataop.maptransf.Datum;
+import org.esa.snap.core.datamodel.Band;
+import org.esa.snap.core.datamodel.Product;
+import org.esa.snap.core.datamodel.ProductData;
+import org.esa.snap.core.datamodel.TiePointGrid;
 import org.esa.snap.dataio.netcdf.metadata.profiles.hdfeos.HdfEosUtils;
 import org.esa.snap.dataio.netcdf.util.NetcdfFileOpener;
 import org.jdom2.Element;
@@ -13,8 +15,9 @@ import ucar.nc2.Dimension;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -138,7 +141,7 @@ public class L1BModisFileReader extends SeadasFileReader {
             }
         }
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);
@@ -313,16 +316,16 @@ public class L1BModisFileReader extends SeadasFileReader {
 
         try {
             if (resolution.equals("1km")) {
-                File inputFile = productReader.getInputFile();
+                final Path inputFile = productReader.getProductPath();
                 String geoFileName = getStringAttribute("Geolocation_File");
-                String path = inputFile.getParent();
-                File geocheck = new File(path, geoFileName);
-                if (geocheck.exists()) {
+                final Path path = inputFile.getParent();
+                final Path geocheck = path.resolve(geoFileName);
+                if (Files.exists(geocheck)) {
                     externalGeo = true;
                     subSample = 1;
                     offsetX = 0f;
                     offsetY = 0f;
-                    geoNcFile = NetcdfFileOpener.open(geocheck.getPath());
+                    geoNcFile = NetcdfFileOpener.open(geocheck.toString());
                 }
             }
 

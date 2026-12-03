@@ -24,9 +24,8 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
 
-import static java.lang.String.*;
+import static java.lang.String.format;
 
 /**
  * Reader for "SMI-like" file formats
@@ -80,7 +79,7 @@ public class SMIFileReader extends SeadasFileReader {
             }
         }
 
-        String productName = productReader.getInputFile().getName();
+        String productName = productReader.getProductPath().getFileName().toString();
         try {
             productName = getStringAttribute("Product_Name");
         } catch (Exception ignored) {
@@ -92,7 +91,7 @@ public class SMIFileReader extends SeadasFileReader {
         Product product = new Product(productName, productType.toString(), sceneWidth, sceneHeight);
         product.setDescription(productName);
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         setStartTime(product);

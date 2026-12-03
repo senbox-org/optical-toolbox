@@ -82,7 +82,7 @@ public class L1BOcm2FileReader extends SeadasFileReader {
             }
         }
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);

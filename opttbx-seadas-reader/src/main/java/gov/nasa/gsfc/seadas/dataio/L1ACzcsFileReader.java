@@ -103,7 +103,7 @@ public class L1ACzcsFileReader extends SeadasFileReader {
         }
         String productName = getStringAttribute("Product_Name");
         if (productName == null) {
-            productName = productReader.getInputFile().getName();
+            productName = productReader.getProductPath().getFileName().toString();
         }
         mustFlipX = mustFlipY = getDefaultFlip();
         SeadasProductReader.ProductType productType = productReader.getProductType();
@@ -145,7 +145,7 @@ public class L1ACzcsFileReader extends SeadasFileReader {
             }
         }
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);

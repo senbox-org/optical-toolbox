@@ -57,7 +57,7 @@ public class NSIDCSeaIceFileReader extends SeadasFileReader {
 
 //        int sceneWidth = getIntAttribute("Pixels_per_Scan_Line");
 //        int sceneHeight = getIntAttribute("Number_of_Scan_Lines");
-        String productName = productReader.getInputFile().getName();
+        String productName = productReader.getProductPath().getFileName().toString();
         numPixels = getDimension("x");
         numScans = getDimension("y");
         title = getStringAttribute("title");
@@ -76,7 +76,7 @@ public class NSIDCSeaIceFileReader extends SeadasFileReader {
             product.setEndTime(utcEnd);
         }
 
-        product.setFileLocation(productReader.getInputFile());
+        product.setFileLocation(productReader.getProductPath());
         product.setProductReader(productReader);
 
         addGlobalMetadata(product);

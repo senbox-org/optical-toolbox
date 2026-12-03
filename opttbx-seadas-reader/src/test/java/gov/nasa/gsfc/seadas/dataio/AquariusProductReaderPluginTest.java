@@ -6,7 +6,7 @@ import org.junit.Test;
 import ucar.nc2.Attribute;
 import ucar.nc2.NetcdfFile;
 
-import java.io.File;
+import java.nio.file.Path;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.mock;
@@ -27,7 +27,7 @@ public class AquariusProductReaderPluginTest {
         final Class[] inputTypes = plugIn.getInputTypes();
         assertEquals(2, inputTypes.length);
         assertEquals(String.class, inputTypes[0]);
-        assertEquals(File.class, inputTypes[1]);
+        assertEquals(Path.class, inputTypes[1]);
     }
 
     @Test
