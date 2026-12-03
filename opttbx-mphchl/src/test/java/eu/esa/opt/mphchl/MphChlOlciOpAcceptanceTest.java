@@ -1,28 +1,29 @@
 package eu.esa.opt.mphchl;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import com.bc.ceres.test.LongTestRunner;
 import org.esa.snap.core.dataio.ProductIO;
 import org.esa.snap.core.datamodel.Band;
 import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.gpf.GPF;
 import org.esa.snap.core.gpf.OperatorException;
-import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.fail;
 
 @RunWith(LongTestRunner.class)
 public class MphChlOlciOpAcceptanceTest {
 
-    @Rule
-    public TemporaryFolder tempFolder = new TemporaryFolder();
+    public Path tempFolder = IOHelper.createATempDir();
 
     @Test
     public void testComputeMphChlProduct() throws IOException {
@@ -37,9 +38,9 @@ public class MphChlOlciOpAcceptanceTest {
 
         Product savedProduct = null;
         try {
-            File testOutDirectory = tempFolder.newFolder("ComputeMphChlProduct");
+            final Path testOutDirectory = tempFolder.resolve("ComputeMphChlProduct");
 
-            final String targetProductPath = testOutDirectory.getAbsolutePath() + File.separator + "OLCI_MPHCHL.dim";
+            final String targetProductPath = testOutDirectory.toAbsolutePath().resolve("OLCI_MPHCHL.dim").toString();
             ProductIO.writeProduct(mphChlProduct, targetProductPath, "BEAM-DIMAP");
 
             savedProduct = ProductIO.readProduct(targetProductPath);
@@ -109,9 +110,9 @@ public class MphChlOlciOpAcceptanceTest {
 
         Product savedProduct = null;
         try {
-            File testOutDirectory = tempFolder.newFolder("ComputeMphChlProduct_withMph");
+            final Path testOutDirectory = tempFolder.resolve("ComputeMphChlProduct_withMph");
 
-            final String targetProductPath = testOutDirectory.getAbsolutePath() + File.separator + "OLCI_MPHCHL.dim";
+            final String targetProductPath = testOutDirectory.toAbsolutePath().resolve("OLCI_MPHCHL.dim").toString();
             ProductIO.writeProduct(mphChlProduct, targetProductPath, "BEAM-DIMAP");
 
             savedProduct = ProductIO.readProduct(targetProductPath);
