@@ -3,6 +3,11 @@ Optical Toolbox Release Notes
 
 The release notes are provided on the STEP website at https://step.esa.int/main/public-roadmap-and-changelog/
 
+# New in SNAP 15.0.0
+    [SNAP-4383] Spectral Unmixing does not propagate NoData and footprint validity
+    [SNAP-4324] Add support for FLEX data v 04.02
+    [SNAP-4261] Support for S3C data
+
 # New in SNAP 14.0.3
     [SNAP-1642] MERIS 4th reprocessing products still use old GeoCoding implementation
     [SNAP-1582] NDVI operator does not consider valid pixel expressions
