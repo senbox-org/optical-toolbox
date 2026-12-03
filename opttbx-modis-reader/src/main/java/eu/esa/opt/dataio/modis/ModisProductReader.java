@@ -35,7 +35,7 @@ import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
 import java.awt.Dimension;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.Date;
 
@@ -142,8 +142,8 @@ public class ModisProductReader extends AbstractProductReader {
      */
     @Override
     protected Product readProductNodesImpl() throws IOException {
-        final File inFile = getInputFile();
-        final String inputFilePath = inFile.getPath();
+        final Path inFile = getProductPath();
+        final String inputFilePath = inFile.toString();
 
         netcdfFile = NetcdfFileOpener.open(inFile);
         if (netcdfFile == null) {
@@ -204,19 +204,7 @@ public class ModisProductReader extends AbstractProductReader {
         return new ModisFileReader();
     }
 
-    private File getInputFile() {
-        File inFile;
-        if (getInput() instanceof String) {
-            inFile = new File((String) getInput());
-        } else if (getInput() instanceof File) {
-            inFile = (File) getInput();
-        } else {
-            throw new IllegalArgumentException("unsupported input source: " + getInput());
-        }
-        return inFile;
-    }
-
-    private void readGlobalMetaData(File inFile) throws IOException {
+    private void readGlobalMetaData(Path inFile) throws IOException {
         netCDFAttributes = new NetCDFAttributes();
         netCDFAttributes.add(netcdfFile.getGlobalAttributes());
 

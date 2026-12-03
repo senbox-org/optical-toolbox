@@ -14,7 +14,7 @@ import org.esa.snap.core.util.io.FileUtils;
 import ucar.nc2.Variable;
 
 import java.awt.Dimension;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.Date;
@@ -42,7 +42,7 @@ public class DaacAttributes implements ModisGlobalAttributes {
             throw new ProductIOException("Unknown MODIS format: ECSCore metadata field '" +
                                                  ModisConstants.LOCAL_GRANULEID_KEY + "' missing");
         }
-        return FileUtils.getFilenameWithoutExtension(new File(productName));
+        return FileUtils.getFilenameWithoutExtension(Path.of(productName));
     }
 
     @Override

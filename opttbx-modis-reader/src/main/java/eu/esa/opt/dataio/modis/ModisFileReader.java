@@ -15,6 +15,7 @@
  */
 package eu.esa.opt.dataio.modis;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.modis.attribute.DaacAttributes;
 import eu.esa.opt.dataio.modis.attribute.ImappAttributes;
 import eu.esa.opt.dataio.modis.bandreader.ModisBandReader;
@@ -47,11 +48,12 @@ import ucar.nc2.Dimension;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
-import java.io.File;
-import java.io.FilenameFilter;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 class ModisFileReader {
@@ -461,12 +463,12 @@ class ModisFileReader {
             return null;
         }
 
-        final File qcFileContainerFile = qcFileContainer.getFile();
-        logger.info("MODIS QC file found: " + qcFileContainerFile.getPath());
+        final Path qcFileContainerFile = qcFileContainer.getFile();
+        logger.info("MODIS QC file found: " + qcFileContainerFile.toString());
 
-        qcFile = NetcdfFileOpener.open(qcFileContainerFile.getPath());
+        qcFile = NetcdfFileOpener.open(qcFileContainerFile.toString());
         if (qcFile == null) {
-            throw new IOException("Failed to open file " + qcFileContainerFile.getPath());
+            throw new IOException("Failed to open file " + qcFileContainerFile.toString());
         }
 
         NetCDFAttributes netCDFQCAttributes = new NetCDFAttributes();
@@ -513,16 +515,16 @@ class ModisFileReader {
             return null;
         }
         final String qcProductType = getQcFileType(product, desc);
-        final File productFile = product.getFileLocation();
+        final Path productFile = product.getFileLocation();
         final String qcFileNamePart = getQcFileNamePart(productFile, qcProductType);
 
-        final File productDir = productFile.getParentFile();
+        final Path productDir = productFile.getParent();
         if (productDir != null) {
-            Debug.trace("searching for MODIS QC file: " + new File(productDir, '*' + qcFileNamePart + '*').getPath());
-            File[] qcFileList = productDir.listFiles(new QCFileFilter(qcFileNamePart));
-            if (qcFileList != null && qcFileList.length > 0) {
-                final File qcFile = qcFileList[0];
-                Debug.trace("MODIS QC file found: " + qcFile.getPath());
+            Debug.trace("searching for MODIS QC file: " + productDir.resolve('*' + qcFileNamePart + '*'));
+            final Collection<Path> qcFileList = IOHelper.listFiles(productDir, new QCFileFilter(qcFileNamePart));
+            if (qcFileList != null && !qcFileList.isEmpty()) {
+                final Path qcFile = qcFileList.iterator().next();
+                Debug.trace("MODIS QC file found: " + qcFile.toString());
                 return new FileContainer(qcFile, qcProductType);
             }
         }
@@ -530,8 +532,8 @@ class ModisFileReader {
         return null;
     }
 
-    private static String getQcFileNamePart(File productFile, String qcProductType) {
-        final String fileName = FileUtils.getFilenameWithoutExtension(productFile.getName());
+    private static String getQcFileNamePart(Path productFile, String qcProductType) {
+        final String fileName = FileUtils.getFilenameWithoutExtension(productFile.getFileName());
 
         final int startPos = fileName.indexOf('.');
         final int endPos = fileName.lastIndexOf('.');
@@ -614,7 +616,7 @@ class ModisFileReader {
 //////// INTERNAL CLASSES
 ///////////////////////////////////////////////////////////////////////////
 
-    static class QCFileFilter implements FilenameFilter {
+    static class QCFileFilter implements Predicate<Path> {
 
         private final String _fileNamePart;
 
@@ -626,26 +628,25 @@ class ModisFileReader {
          * Tests if a specified file should be included in a file list.
          *
          * @param dir  the directory in which the file was found.
-         * @param name the name of the file.
          * @return <code>true</code> if and only if the name should be included in the file list; <code>false</code>
          *         otherwise.
          */
-        public boolean accept(File dir, String name) {
-            return name.contains(_fileNamePart);
+        public boolean test(Path dir) {
+            return dir.getFileName().toString().contains(_fileNamePart);
         }
     }
 
     static class FileContainer {
 
         private String _fileType;
-        private File _file;
+        private final Path _file;
 
-        public FileContainer(File file, String type) {
+        public FileContainer(Path file, String type) {
             _file = file;
             _fileType = type;
         }
 
-        public File getFile() {
+        public Path getFile() {
             return _file;
         }
 

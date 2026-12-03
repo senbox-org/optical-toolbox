@@ -17,7 +17,7 @@ import ucar.nc2.Attribute;
 import ucar.nc2.Variable;
 
 import java.awt.Dimension;
-import java.io.File;
+import java.nio.file.Path;
 import java.text.ParseException;
 import java.util.Date;
 import java.util.HashMap;
@@ -26,7 +26,7 @@ import java.util.logging.Logger;
 
 public class ImappAttributes implements ModisGlobalAttributes {
 
-    private final File inputFile;
+    private final Path inputFile;
     private final Logger logger;
     private final NetCDFVariables netCDFVariables;
     private final NetCDFAttributes netCDFAttributes;
@@ -34,7 +34,7 @@ public class ImappAttributes implements ModisGlobalAttributes {
     private Date sensingStart;
     private Date sensingStop;
 
-    public ImappAttributes(File inputFile, NetCDFVariables netCDFVariables, NetCDFAttributes netCDFAttributes) {
+    public ImappAttributes(Path inputFile, NetCDFVariables netCDFVariables, NetCDFAttributes netCDFAttributes) {
         this.inputFile = inputFile;
         this.netCDFVariables = netCDFVariables;
         this.netCDFAttributes = netCDFAttributes;

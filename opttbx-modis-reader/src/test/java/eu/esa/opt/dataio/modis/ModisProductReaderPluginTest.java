@@ -1,21 +1,27 @@
 package eu.esa.opt.dataio.modis;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataio.ProductReader;
+import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.io.SnapFileFilter;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Locale;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class ModisProductReaderPluginTest {
 
     private ModisProductReaderPlugIn plugIn;
-    private File testFile;
+    private Path testFile;
 
     @Test
     public void testInputTypes() {
@@ -23,7 +29,7 @@ public class ModisProductReaderPluginTest {
         assertNotNull(inputTypes);
         assertEquals(2, inputTypes.length);
         assertEquals(String.class, inputTypes[0]);
-        assertEquals(File.class, inputTypes[1]);
+        assertEquals(Path.class, inputTypes[1]);
     }
 
     @Test
@@ -61,31 +67,10 @@ public class ModisProductReaderPluginTest {
     }
 
     @Test
-    public void testGetInputFile_nullInput() {
-        assertNull(ModisProductReaderPlugIn.getInputFile(null));
-    }
-
-    @Test
-    public void testGetInputFile_stringInput() {
-        String testFileName = "test.file";
-        final File file = ModisProductReaderPlugIn.getInputFile(testFileName);
-        assertNotNull(file);
-        assertEquals(testFileName, file.getName());
-    }
-
-    @Test
-    public void testGetInputFile_fileInput() {
-        final File inputFile = new File("I_am_a.file");
-        final File file = ModisProductReaderPlugIn.getInputFile(inputFile);
-        assertNotNull(file);
-        assertEquals(inputFile.getName(), file.getName());
-    }
-
-    @Test
     public void testHasHdfFileExtension() {
         assertFalse(ModisProductReaderPlugIn.hasHdfFileExtension(null));
-        assertFalse(ModisProductReaderPlugIn.hasHdfFileExtension(new File("tonio_und.tom")));
-        assertTrue(ModisProductReaderPlugIn.hasHdfFileExtension(new File("I_am_but.hdf")));
+        assertFalse(ModisProductReaderPlugIn.hasHdfFileExtension(Path.of("tonio_und.tom")));
+        assertTrue(ModisProductReaderPlugIn.hasHdfFileExtension(Path.of("I_am_but.hdf")));
     }
 
     @Test
@@ -105,13 +90,13 @@ public class ModisProductReaderPluginTest {
 
     @Test
     public void testIsValidInputFile_notExistingFile() {
-        assertFalse(ModisProductReaderPlugIn.isValidInputFile(new File("I/don/not/exist.hdf")));
+        assertFalse(ModisProductReaderPlugIn.isValidInputFile(Path.of("I/don/not/exist.hdf")));
     }
 
     @Test
     public void testIsValidInputFile_nonHdfFile() throws IOException {
-        testFile = new File("I_do_exist.txt");
-        if (!testFile.createNewFile()) {
+        testFile = IOHelper.createATempDir().resolve("I_do_exist.txt");
+        if (!IOHelper.createFile(testFile)) {
             fail("unable to create TestFile");
         }
 
@@ -120,8 +105,8 @@ public class ModisProductReaderPluginTest {
 
     @Test
     public void testIsValidInputFile_hdfFile() throws IOException {
-        testFile = new File("I_do_exist.hdf");
-        if (!testFile.createNewFile()) {
+        testFile = IOHelper.createATempDir().resolve("I_do_exist.hdf");
+        if (!IOHelper.createFile(testFile)) {
             fail("unable to create TestFile");
         }
 
@@ -136,7 +121,7 @@ public class ModisProductReaderPluginTest {
     @After
     public void tearDown() {
         if (testFile != null) {
-            if (!testFile.delete()) {
+            if (!IOHelper.delete(testFile)) {
                 fail("unable to delete test file");
             }
         }

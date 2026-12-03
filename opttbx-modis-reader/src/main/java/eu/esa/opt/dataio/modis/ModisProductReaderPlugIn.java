@@ -30,8 +30,9 @@ import org.esa.snap.dataio.netcdf.util.NetcdfFileOpener;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
 
 public class ModisProductReaderPlugIn implements ProductReaderPlugIn {
@@ -45,7 +46,7 @@ public class ModisProductReaderPlugIn implements ProductReaderPlugIn {
      * is capable of decoding the input's content.
      */
     public DecodeQualification getDecodeQualification(Object input) {
-        final File inputFile = getInputFile(input);
+        final Path inputFile = getProductPath(input);
 
         if (!isValidInputFile(inputFile)) {
             return DecodeQualification.UNABLE;
@@ -103,7 +104,7 @@ public class ModisProductReaderPlugIn implements ProductReaderPlugIn {
      * @return an array containing valid input types, never <code>null</code>
      */
     public Class[] getInputTypes() {
-        return new Class[]{String.class, File.class};
+        return new Class[]{String.class, Path.class};
     }
 
     /**
@@ -159,29 +160,19 @@ public class ModisProductReaderPlugIn implements ProductReaderPlugIn {
     }
 
     // package access for testing purpose only tb 2012-05-11
-    static File getInputFile(Object input) {
-        if (input instanceof String) {
-            return new File((String) input);
-        } else if (input instanceof File) {
-            return (File) input;
-        }
-        return null;
-    }
-
-    // package access for testing purpose only tb 2012-05-11
     @SuppressWarnings("SimplifiableIfStatement")
-    static boolean hasHdfFileExtension(File inputFile) {
+    static boolean hasHdfFileExtension(Path inputFile) {
         if (inputFile == null) {
             return false;
         }
 
-        return inputFile.getPath().toLowerCase().endsWith(ModisConstants.DEFAULT_FILE_EXTENSION);
+        return inputFile.toString().toLowerCase().endsWith(ModisConstants.DEFAULT_FILE_EXTENSION);
     }
 
     // package access for testing purpose only tb 2012-05-14
-    static boolean isValidInputFile(File inputFile) {
+    static boolean isValidInputFile(Path inputFile) {
         return inputFile != null &&
-               inputFile.isFile() &&
+               Files.isRegularFile(inputFile) &&
                hasHdfFileExtension(inputFile);
     }
 
