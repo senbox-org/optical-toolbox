@@ -18,15 +18,18 @@
 
 package eu.esa.opt.olci.radiometry.smilecorr;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.olci.radiometry.Sensor;
 import org.junit.Test;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * @author muhammad.bc.
@@ -37,11 +40,11 @@ public class SmileCorrectionAuxdataTest {
     @Test
     public void testAuxDataIsInstall() throws Exception {
         Path auxDataPath = SmileCorrectionAuxdata.installAuxdata();
-        List<Path> collect = Files.list(auxDataPath).collect(Collectors.toList());
+        final Collection<String> collect = IOHelper.list(auxDataPath);
 
         assertTrue(auxDataPath.isAbsolute());
-        assertTrue(collect.stream().anyMatch(path -> path.getFileName().toString().equals("band_info_olci.txt")));
-        assertTrue(collect.stream().anyMatch(path -> path.getFileName().toString().equals("band_value.txt")));
+        assertTrue(collect.contains("band_info_olci.txt"));
+        assertTrue(collect.contains("band_value.txt"));
     }
 
     @Test

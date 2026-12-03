@@ -23,7 +23,7 @@ import org.locationtech.jts.geom.MultiPolygon;
 import org.locationtech.jts.geom.Polygon;
 import org.opengis.feature.simple.SimpleFeature;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.*;
 import java.util.List;
@@ -91,7 +91,7 @@ public class L1cSynOp extends Operator {
     private String slstrRegexp;
 
     @Parameter(label = "Shapefile", description = "Optional file which may be used for selecting subset. This has priority over WKT GeoRegion.")
-    private File shapeFile;
+    private Path shapeFile;
 
     @Parameter(label = "WKT region",
             description = "The subset region in geographical coordinates using WKT-format,\n" +
@@ -274,11 +274,11 @@ public class L1cSynOp extends Operator {
         }
     }
 
-    private String readShapeFile(File shapeFile) {
+    private String readShapeFile(Path shapeFile) {
         try {
             ArrayList<Polygon> polygons = new ArrayList<>();
             GeometryFactory factory = new GeometryFactory();
-            ShapefileDataStore dataStore = new ShapefileDataStore(shapeFile.toURI().toURL());
+            ShapefileDataStore dataStore = new ShapefileDataStore(shapeFile.toUri().toURL());
             ContentFeatureSource featureSource = dataStore.getFeatureSource();
             ContentFeatureCollection featureCollection = featureSource.getFeatures();
             SimpleFeatureIterator iterator = featureCollection.features();

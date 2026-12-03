@@ -1,5 +1,6 @@
 package eu.esa.opt.olci.ppe;
 
+import com.bc.ceres.core.runtime.internal.UrlHelper;
 import com.bc.ceres.multilevel.MultiLevelImage;
 import org.esa.snap.core.dataio.ProductIO;
 import org.esa.snap.core.datamodel.Mask;
@@ -13,11 +14,13 @@ import org.junit.Test;
 import java.awt.Rectangle;
 import java.awt.image.Raster;
 import java.io.IOException;
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 
 public class PpeOpTest {
@@ -28,7 +31,7 @@ public class PpeOpTest {
     @Test
     public void testPpeOp() throws IOException, URISyntaxException {
         Operator ppeOp = new PpeOp();
-        String testFilePath = getTestFilePath(TESTFILENAME);
+        final Path testFilePath = getTestFilePath(TESTFILENAME);
         Product sourceProduct = ProductIO.readProduct(testFilePath);
         ppeOp.setSourceProduct(sourceProduct);
         Product targetProduct = ppeOp.getTargetProduct();
@@ -67,8 +70,8 @@ public class PpeOpTest {
     }
 
     @Test
-    public void getPixelValueTest() throws IOException, URISyntaxException {
-        String testFilePath = getTestFilePath(TESTFILENAME);
+    public void getPixelValueTest() throws IOException {
+        final Path testFilePath = getTestFilePath(TESTFILENAME);
         Product sourceProduct = ProductIO.readProduct(testFilePath);
         RasterDataNode rasterDataNode = sourceProduct.getRasterDataNode("Oa11_radiance");
         Rectangle expectedRect = new Rectangle(0, 0, 20, 20);
@@ -94,8 +97,8 @@ public class PpeOpTest {
     }
 
     @Test
-    public void getPixelListTest() throws IOException, URISyntaxException {
-        String testFilePath = getTestFilePath(TESTFILENAME);
+    public void getPixelListTest() throws IOException {
+        final Path testFilePath = getTestFilePath(TESTFILENAME);
         Product sourceProduct = ProductIO.readProduct(testFilePath);
 
 
@@ -118,9 +121,9 @@ public class PpeOpTest {
 
 
     @Test
-    public void testWithProduct() throws IOException, URISyntaxException {
+    public void testWithProduct() throws IOException {
         Operator ppeOp = new PpeOp();
-        String testFilePath = getTestFilePath(TESTFILENAME);
+        final Path testFilePath = getTestFilePath(TESTFILENAME);
         Product product = ProductIO.readProduct(testFilePath);
         ProductData.UTC startTime = product.getStartTime();
         ProductData.UTC endTime = product.getEndTime();
@@ -156,9 +159,9 @@ public class PpeOpTest {
     }
 
     @Test
-    public void testWithProduct2() throws IOException, URISyntaxException {
+    public void testWithProduct2() throws IOException {
         Operator ppeOp = new PpeOp();
-        String testFilePath = getTestFilePath(TESTFILENAME2);
+        final Path testFilePath = getTestFilePath(TESTFILENAME2);
         Product product = ProductIO.readProduct(testFilePath);
         ppeOp.setSourceProduct(product);
         ppeOp.setParameterDefaultValues();
@@ -181,9 +184,11 @@ public class PpeOpTest {
 
     }
 
-    private String getTestFilePath(String name) throws URISyntaxException {
+    private Path getTestFilePath(String name) {
         URL url = getClass().getResource(name);
-        URI uri = new URI(url.toString());
-        return uri.getPath();
+        assertNotNull(url);
+        final Path testFilePath = UrlHelper.urlToFile(url);
+        assertNotNull(testFilePath);
+        return testFilePath.toAbsolutePath();
     }
 }

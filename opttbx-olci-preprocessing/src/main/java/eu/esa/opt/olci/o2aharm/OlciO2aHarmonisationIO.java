@@ -17,9 +17,8 @@ import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import smile.neighbor.KDTree;
 
-import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -186,7 +185,7 @@ class OlciO2aHarmonisationIO {
         final String jsonFilename = "O2_v4_desmile_lut_" + bandIndex + ".json";
         final Path jsonPath = auxdataPath.resolve(jsonFilename);
         JSONParser jsonParser = new JSONParser();
-        JSONObject jsonObject = (JSONObject) jsonParser.parse(new FileReader(jsonPath.toString()));
+        JSONObject jsonObject = (JSONObject) jsonParser.parse(Files.newBufferedReader(jsonPath));
 
         // parse JSON file...
         final long L = OlciO2aHarmonisationIO.parseJSONInt(jsonObject, "L");
@@ -389,13 +388,12 @@ class OlciO2aHarmonisationIO {
 
         // update JW/RP 202503:
         // this is a band subset of the original temporal_characterisation_olci_[A|B]_20250121.nc provided by RP
-        final Path pathModelFile =
+        final Path filePath =
                 installAuxdata().resolve("subset_0_of_temporal_characterisation_olci_" + platform + "_20250121.nc");
-        File filePath = pathModelFile.toFile();
         try {
-            return ProductIO.readProduct(filePath.getAbsolutePath());
+            return ProductIO.readProduct(filePath.toAbsolutePath());
         } catch (IOException e) {
-            throw new OperatorException("Cannot open O2 spectral model product '" + filePath.getAbsolutePath() + "'.");
+            throw new OperatorException("Cannot open O2 spectral model product '" + filePath.toAbsolutePath() + "'.");
         }
     }
 

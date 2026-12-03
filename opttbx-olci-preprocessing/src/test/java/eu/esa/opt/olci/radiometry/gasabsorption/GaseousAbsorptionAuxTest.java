@@ -18,14 +18,14 @@
 
 package eu.esa.opt.olci.radiometry.gasabsorption;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.junit.Assert;
 import org.junit.Test;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static junit.framework.Assert.assertEquals;
 import static junit.framework.Assert.assertNotNull;
@@ -92,9 +92,9 @@ public class GaseousAbsorptionAuxTest {
         Path auxDataPath = GaseousAbsorptionAux.getInstance().installAuxdata();
         assertNotNull(auxDataPath);
         assertTrue(auxDataPath.isAbsolute());
-        List<Path> collect = Files.list(auxDataPath).collect(Collectors.toList());
-        assertTrue(collect.stream().anyMatch(path -> path.getFileName().toString().equals("OLCIGaseousAbsorption.txt")));
-        assertTrue(collect.stream().anyMatch(path -> path.getFileName().toString().equals("ozone-highres.txt")));
+        final Collection<String> collect = IOHelper.list(auxDataPath);
+        assertTrue(collect.contains("OLCIGaseousAbsorption.txt"));
+        assertTrue(collect.contains("ozone-highres.txt"));
 
     }
 }

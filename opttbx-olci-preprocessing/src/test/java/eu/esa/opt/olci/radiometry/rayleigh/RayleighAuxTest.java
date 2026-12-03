@@ -21,9 +21,14 @@ package eu.esa.opt.olci.radiometry.rayleigh;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 /**
  * @author muhammad.bc.
@@ -108,6 +113,6 @@ public class RayleighAuxTest {
     public void testInstallRayleighAux() throws Exception {
         Path path = RayleighAux.installAuxdata();
         assertNotNull(path);
-        assertTrue(path.toFile().exists());
+        assertTrue(Files.exists(path));
     }
 }

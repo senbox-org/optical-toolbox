@@ -1,21 +1,22 @@
 package eu.esa.opt.olci.l1csyn;
 
 import com.bc.ceres.annotation.STTM;
+import com.bc.ceres.core.runtime.internal.UrlHelper;
 import org.esa.snap.core.dataio.ProductIO;
-import org.esa.snap.core.datamodel.Band;
 import org.esa.snap.core.datamodel.Product;
-import org.esa.snap.core.gpf.Operator;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.net.URL;
+import java.nio.file.Path;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 public class L1cSynOpTest {
 
@@ -35,11 +36,17 @@ public class L1cSynOpTest {
 
     @BeforeClass
     public static void initTestClass() throws IOException {
-        final String slstrFilePath = L1cSynOpTest.class.getResource("S3A_SL_1_RBT____20170313T110343_20170313T110643_20170314T172757_0179_015_208_2520_LN2_O_NT_002.SEN3.nc").getFile();
+        final URL slstrFileURL = L1cSynOpTest.class.getResource("S3A_SL_1_RBT____20170313T110343_20170313T110643_20170314T172757_0179_015_208_2520_LN2_O_NT_002.SEN3.nc");
+        assertNotNull(slstrFileURL);
+        final Path slstrFilePath = UrlHelper.urlToFile(slstrFileURL);
+        assertNotNull(slstrFilePath);
         slstrProduct = ProductIO.readProduct(slstrFilePath);
         slstrProduct.setAutoGrouping(SLSTR_AUTO_GROUPING);
 
-        final String olciFilePath = L1cSynOpTest.class.getResource("S3A_OL_1_EFR____20170313T110342_20170313T110642_20170314T162839_0179_015_208_2520_LN1_O_NT_002.nc").getFile();
+        final URL olciFileURL = L1cSynOpTest.class.getResource("S3A_OL_1_EFR____20170313T110342_20170313T110642_20170314T162839_0179_015_208_2520_LN1_O_NT_002.nc");
+        assertNotNull(olciFileURL);
+        final Path olciFilePath = UrlHelper.urlToFile(olciFileURL);
+        assertNotNull(olciFilePath);
         olciProduct = ProductIO.readProduct(olciFilePath);
         olciProduct.setAutoGrouping(OLCI_AUTO_GROUPING);
     }
