@@ -34,7 +34,7 @@ import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
 import java.awt.Point;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -78,8 +78,8 @@ public class MerisL3ProductReader extends AbstractProductReader {
      */
     @Override
     protected Product readProductNodesImpl() throws IOException {
-        final File productFile = getProductFile();
-        final String path = productFile.getPath();
+        final Path productFile = getProductPath();
+        final String path = productFile.toString();
         _netcdfFile = NetcdfFileOpener.open(productFile);
         if (_netcdfFile == null) {
             throw new IOException("Could not open NetCDF file " + path);

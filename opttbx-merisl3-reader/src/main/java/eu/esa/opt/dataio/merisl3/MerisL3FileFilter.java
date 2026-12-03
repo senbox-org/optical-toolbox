@@ -18,7 +18,8 @@ package eu.esa.opt.dataio.merisl3;
 
 import org.esa.snap.core.util.io.SnapFileFilter;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class MerisL3FileFilter extends SnapFileFilter {
 
@@ -29,12 +30,12 @@ public class MerisL3FileFilter extends SnapFileFilter {
     }
 
     @Override
-    public boolean accept(File file) {
-        if (file.isDirectory()) {
+    public boolean accept(Path file) {
+        if (Files.isDirectory(file)) {
             return true;
         }
         if (super.accept(file)) {
-            return isMerisBinnedL3Name(file.getName());
+            return isMerisBinnedL3Name(file.getFileName().toString());
         }
         return false;
     }

@@ -24,7 +24,7 @@ import org.esa.snap.core.util.io.SnapFileFilter;
 import org.esa.snap.dataio.netcdf.util.NetcdfFileOpener;
 import ucar.nc2.NetcdfFile;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.Locale;
 
@@ -35,7 +35,7 @@ import java.util.Locale;
  *
  * @author Norman Fomferra
  * @version $Revision$ $Date$
- * @see org.esa.snap.dataio.merisl3.MerisL3ProductReader
+ * @see eu.esa.opt.dataio.merisl3.MerisL3ProductReader
  */
 public class MerisL3ProductReaderPlugIn implements ProductReaderPlugIn {
 
@@ -56,10 +56,10 @@ public class MerisL3ProductReaderPlugIn implements ProductReaderPlugIn {
      * has specific attributes.
      * <p/>
      * MERIS Binned Level-3 product reader accepts as input a <code>java.lang.String</code> - a file path or a
-     * <code>java.io.File</code> - an abstract file path.
+     * <code>java.nio.file.Path</code> - an abstract file path.
      * </p>
      *
-     * @param input the input object - must be <code>java.lang.String</code> or a <code>java.io.File</code>
+     * @param input the input object - must be <code>java.lang.String</code> or a <code>java.nio.file.Path</code>
      * @return <code>true</code> if the given input is an object referencing a physical MERIS Binned Level-3
      * data source.
      */
@@ -68,7 +68,7 @@ public class MerisL3ProductReaderPlugIn implements ProductReaderPlugIn {
             return DecodeQualification.UNABLE;
         }
         final String path = input.toString();
-        final String name = new File(path).getName();
+        final String name = Path.of(path).getFileName().toString();
         if (!MerisL3FileFilter.isMerisBinnedL3Name(name)) {
             return DecodeQualification.UNABLE;
         }
@@ -106,7 +106,7 @@ public class MerisL3ProductReaderPlugIn implements ProductReaderPlugIn {
      * @see AbstractProductReader#readProductNodes
      */
     public Class[] getInputTypes() {
-        return new Class[]{String.class, File.class};
+        return new Class[]{String.class, Path.class};
     }
 
     /**
