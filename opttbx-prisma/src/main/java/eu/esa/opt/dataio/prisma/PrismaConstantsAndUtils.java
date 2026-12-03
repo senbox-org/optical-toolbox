@@ -24,7 +24,7 @@ import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.datamodel.ProductData;
 import org.esa.snap.core.datamodel.SampleCoding;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.nio.ByteBuffer;
 import java.nio.file.Paths;
 import java.util.HashMap;
@@ -94,16 +94,16 @@ final class PrismaConstantsAndUtils {
     }};
 
     static final Class<?>[] IO_TYPES = new Class[]{
-            File.class,
+            Path.class,
             String.class
     };
 
     private static final InputConverter[] INPUT_CONVERTERS = new InputConverter[]{
-            output -> (File) output,
-            output -> Paths.get((String) output).toFile()
+            output -> (Path) output,
+            output -> Paths.get((String) output)
     };
 
-    static File convertToFile(final Object object) {
+    static Path convertToFile(final Object object) {
         for (int i = 0; i < IO_TYPES.length; i++) {
             if (IO_TYPES[i].isInstance(object)) {
                 return INPUT_CONVERTERS[i].convertInput(object);
@@ -282,6 +282,6 @@ final class PrismaConstantsAndUtils {
 
     private interface InputConverter {
 
-        File convertInput(Object input);
+        Path convertInput(Object input);
     }
 }

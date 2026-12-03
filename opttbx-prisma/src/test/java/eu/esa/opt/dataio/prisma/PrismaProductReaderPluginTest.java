@@ -6,7 +6,6 @@ import org.esa.snap.core.util.io.SnapFileFilter;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -28,12 +27,12 @@ public class PrismaProductReaderPluginTest {
     @STTM("SNAP-3445")
     @Test
     public void getDecodeQualification() {
-        assertThat(plugin.getDecodeQualification(new Integer(3)), is(DecodeQualification.UNABLE));
+        assertThat(plugin.getDecodeQualification(3), is(DecodeQualification.UNABLE));
         assertThat(plugin.getDecodeQualification("c:/a/path/aFile.name"), is(DecodeQualification.UNABLE));
 
-        // File objects are allowed. See PrismaProductReaderPlugin.getInputTypes()
-        assertThat(plugin.getDecodeQualification(validHe5Path.toFile()), is(DecodeQualification.INTENDED));
-        assertThat(plugin.getDecodeQualification(invalidHdfPath.toFile()), is(DecodeQualification.UNABLE));
+        // Path objects are allowed. See PrismaProductReaderPlugin.getInputTypes()
+        assertThat(plugin.getDecodeQualification(validHe5Path), is(DecodeQualification.INTENDED));
+        assertThat(plugin.getDecodeQualification(invalidHdfPath), is(DecodeQualification.UNABLE));
 
         // String objects are allowed. See PrismaProductReaderPlugin.getInputTypes()
         assertThat(plugin.getDecodeQualification(validHe5Path.toString()), is(DecodeQualification.INTENDED));
@@ -44,7 +43,7 @@ public class PrismaProductReaderPluginTest {
     @Test
     public void getInputTypes() {
         final Class[] inputTypes = plugin.getInputTypes();
-        assertThat(inputTypes, is(equalTo(new Class[]{File.class, String.class})));
+        assertThat(inputTypes, is(equalTo(new Class[]{Path.class, String.class})));
     }
 
     @STTM("SNAP-3445")
@@ -69,10 +68,10 @@ public class PrismaProductReaderPluginTest {
     @Test
     public void getProductFileFilter() {
         final SnapFileFilter pff = plugin.getProductFileFilter();
-        assertThat(pff.accept(validHe5Path.toFile()), is(true) );
-//        assertThat(pff.accept(validZipPath.toFile()), is(true) );
-        assertThat(pff.accept(invalidHdfPath.toFile()), is(false) );
-//        assertThat(pff.accept(invalidZapPath.toFile()), is(false) );
+        assertThat(pff.accept(validHe5Path), is(true) );
+//        assertThat(pff.accept(validZipPath), is(true) );
+        assertThat(pff.accept(invalidHdfPath), is(false) );
+//        assertThat(pff.accept(invalidZapPath), is(false) );
     }
 
     @STTM("SNAP-3445")

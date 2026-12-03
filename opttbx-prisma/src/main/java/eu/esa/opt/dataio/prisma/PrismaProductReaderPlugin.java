@@ -7,7 +7,8 @@ import org.esa.snap.core.datamodel.RGBImageProfile;
 import org.esa.snap.core.datamodel.RGBImageProfileManager;
 import org.esa.snap.core.util.io.SnapFileFilter;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static eu.esa.opt.dataio.prisma.PrismaConstantsAndUtils.DESCRIPTION;
 import static eu.esa.opt.dataio.prisma.PrismaConstantsAndUtils.FORMAT_NAME;
@@ -24,11 +25,11 @@ public class PrismaProductReaderPlugin implements ProductReaderPlugIn {
 
     @java.lang.Override
     public DecodeQualification getDecodeQualification(java.lang.Object input) {
-        final File inputFile = convertToFile(input);
+        final Path inputFile = convertToFile(input);
         if (inputFile == null) {
             return DecodeQualification.UNABLE;
         }
-        final String filename = inputFile.getName();
+        final String filename = inputFile.getFileName().toString();
         if (PRISMA_FILENAME_PATTERN.matcher(filename).matches()) {
             return DecodeQualification.INTENDED;
         }
@@ -59,12 +60,12 @@ public class PrismaProductReaderPlugin implements ProductReaderPlugIn {
     public SnapFileFilter getProductFileFilter() {
         return new SnapFileFilter(FORMAT_NAME, getDefaultFileExtensions(), getDescription(null)) {
             @Override
-            public boolean accept(File file) {
+            public boolean accept(Path file) {
                 // directories are accepted right away
-                if (file.isDirectory()) {
+                if (Files.isDirectory(file)) {
                     return true;
                 }
-                String fileName = file.getName();
+                String fileName = file.getFileName().toString();
                 return PRISMA_FILENAME_PATTERN.matcher(fileName).matches();
             }
         };

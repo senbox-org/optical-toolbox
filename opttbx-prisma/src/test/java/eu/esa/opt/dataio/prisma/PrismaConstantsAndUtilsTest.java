@@ -3,10 +3,8 @@ package eu.esa.opt.dataio.prisma;
 import com.bc.ceres.annotation.STTM;
 import eu.esa.opt.dataio.prisma.PrismaConstantsAndUtils.TypedGetter;
 import eu.esa.opt.dataio.prisma.PrismaConstantsAndUtils.TypedSetter;
-import org.apache.commons.lang3.StringUtils;
 import org.junit.Test;
 
-import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -18,16 +16,16 @@ public class PrismaConstantsAndUtilsTest {
     @STTM("SNAP-3445")
     @Test
     public void convertToPath() {
-        File file;
+        Path file;
         Object o;
 
         o = "Test";
         file = PrismaConstantsAndUtils.convertToFile(o);
-        assertThat(file, is(Paths.get("Test").toFile()));
+        assertThat(file, is(Paths.get("Test")));
 
-        o = new File("test");
+        o = Path.of("test");
         file = PrismaConstantsAndUtils.convertToFile(o);
-        assertThat(file, is(Paths.get("test").toFile()));
+        assertThat(file, is(Paths.get("test")));
     }
 
     @STTM("SNAP-3445")

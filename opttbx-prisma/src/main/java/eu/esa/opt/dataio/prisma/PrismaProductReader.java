@@ -33,7 +33,7 @@ import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
 import java.awt.geom.AffineTransform;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -75,10 +75,10 @@ public class PrismaProductReader extends AbstractProductReader {
 
     @Override
     protected Product readProductNodesImpl() throws IOException {
-        File inputFile = convertToFile(getInput());
+        final Path inputFile = convertToFile(getInput());
         assert inputFile != null;
-        _prefixErrorMessage = "Unable to open '" + inputFile.getAbsolutePath() + ". ";
-        final String fileName = inputFile.getName();
+        _prefixErrorMessage = "Unable to open '" + inputFile.toAbsolutePath() + ". ";
+        final String fileName = inputFile.getFileName().toString();
         if (!PRISMA_FILENAME_PATTERN.matcher(fileName).matches()) {
             throw new ProductIOException(_prefixErrorMessage + "The file name: '" + fileName + "' does not match the regular expression: " + PRISMA_FILENAME_REGEX);
         }
@@ -95,7 +95,7 @@ public class PrismaProductReader extends AbstractProductReader {
         int sceneRasterHeight = _dimsSet.first().array[0];
         final Product product = new Product(productName, "ASI Prisma " + processorName, sceneRasterWidth, sceneRasterHeight);
         product.setProductReader(this);
-        product.setFileLocation(inputFile.getAbsoluteFile());
+        product.setFileLocation(inputFile.toAbsolutePath());
         MetadataReader.readMetadata(_hdfFile, product);
 
         final Group swathsGroup = _hdfFile.findGroup("/HDFEOS/SWATHS");
