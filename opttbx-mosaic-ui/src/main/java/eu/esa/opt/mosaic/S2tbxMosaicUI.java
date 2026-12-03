@@ -7,7 +7,7 @@ import org.esa.snap.graphbuilder.gpf.ui.UIValidation;
 import org.esa.snap.ui.AppContext;
 
 import javax.swing.*;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,12 +33,12 @@ public class S2tbxMosaicUI extends BaseOperatorUI {
     @Override
     public void initParameters() {
         if (!hasSourceProducts()) return;
-        List<File> productFiles = new ArrayList<>();
+        List<Path> productFiles = new ArrayList<>();
         for (Product product : this.sourceProducts) {
             productFiles.add(product.getFileLocation());
         }
         try {
-            this.s2tbxMosaicForm.getFormModel().setSourceProducts(productFiles.toArray(new File[0]));
+            this.s2tbxMosaicForm.getFormModel().setSourceProducts(productFiles.toArray(new Path[0]));
         } catch (IOException e) {
             Logger.getLogger(S2tbxMosaicUI.class.getName()).severe("S2tbxMosaicUI: failed to set source products: " + e.getMessage());
         }

@@ -15,16 +15,7 @@
  */
 package eu.esa.opt.mosaic.io;
 
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.GridBagConstraints;
-import javax.swing.JButton;
-import javax.swing.JComponent;
-import javax.swing.JFileChooser;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
+import org.apache.commons.lang3.stream.Streams;
 import org.esa.snap.core.dataio.ProductIOPlugInManager;
 import org.esa.snap.core.dataio.ProductReaderPlugIn;
 import org.esa.snap.core.util.Guardian;
@@ -34,9 +25,19 @@ import org.esa.snap.ui.SnapFileChooser;
 import org.esa.snap.ui.UIUtils;
 import org.esa.snap.ui.tool.ToolButtonFactory;
 
-import java.io.File;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JFileChooser;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 
@@ -54,8 +55,8 @@ public class S2tbxFileArrayEditor {
     private JFileChooser fileDialog;
     private FileArrayEditorListener listener;
 
-    private final JList<File> listComponent;
-    private final List<File> fileList;
+    private final JList<Path> listComponent;
+    private final List<Path> fileList;
     private final EditorParent parent;
     private final String label;
 
@@ -94,22 +95,22 @@ public class S2tbxFileArrayEditor {
     /**
      * Sets the list of files to be edited. The list currently held is overwritten.
      *
-     * @param files {@code List} of {@code File}s to be set
+     * @param files {@code List} of {@code Path}s to be set
      */
-    public void setFiles(final List<File> files) {
+    public void setFiles(final List<Path> files) {
         Guardian.assertNotNull("files", files);
         fileList.clear();
         fileList.addAll(files);
-        listComponent.setListData(fileList.toArray(new File[fileList.size()]));
+        listComponent.setListData(fileList.toArray(new Path[0]));
         notifyListener();
     }
 
     /**
      * Retrieves the list of files currently edited
      *
-     * @return a {@code List} of currently edited {@code File}s
+     * @return a {@code List} of currently edited {@code Path}s
      */
-    public List<File> getFiles() {
+    public List<Path> getFiles() {
         return fileList;
     }
 
@@ -183,12 +184,14 @@ public class S2tbxFileArrayEditor {
         moveUpButton.addActionListener(e -> onMoveUpButton());
         return moveUpButton;
     }
+
     public JButton createMoveDownFileButton() {
         final JButton moveDownButton = (JButton) ToolButtonFactory.createButton(UIUtils.loadImageIcon("icons/MoveDown24.gif"), false);
         setName(moveDownButton, "moveDownProductButton");
         moveDownButton.addActionListener(e -> onMoveDownButton());
         return moveDownButton;
     }
+
     public JButton createRemoveFileButton() {
         final JButton removeButton = (JButton) ToolButtonFactory.createButton(UIUtils.loadImageIcon("icons/Minus24.gif"), false);
         setName(removeButton, "removeButton");
@@ -220,20 +223,20 @@ public class S2tbxFileArrayEditor {
 
     private void onAddButton() {
         fileDialog = getFileDialogSafe();
-        final File userInputDir = parent.getUserInputDir();
+        final Path userInputDir = parent.getUserInputDir();
         final int retVal;
 
-        fileDialog.setCurrentDirectory(userInputDir);
+        fileDialog.setCurrentDirectory(userInputDir.toFile());
         retVal = fileDialog.showOpenDialog(basePanel);
 
         if (retVal == JFileChooser.APPROVE_OPTION) {
-            File[] selected = fileDialog.getSelectedFiles();
+            final Collection<Path> selected = Streams.of(fileDialog.getSelectedFiles()).map(java.io.File::toPath).toList();
 
-            fileList.addAll(Arrays.asList(selected));
+            fileList.addAll(selected);
 
-            listComponent.setListData(fileList.toArray(new File[fileList.size()]));
+            listComponent.setListData(fileList.toArray(new Path[0]));
             notifyListener();
-            parent.setUserInputDir(fileDialog.getCurrentDirectory());
+            parent.setUserInputDir(fileDialog.getCurrentDirectory().toPath());
         }
     }
 
@@ -242,9 +245,9 @@ public class S2tbxFileArrayEditor {
      */
 
     private void onRemoveButton() {
-        final List<File> selectedFiles = listComponent.getSelectedValuesList();
+        final List<Path> selectedFiles = listComponent.getSelectedValuesList();
         selectedFiles.forEach(fileList::remove);
-        listComponent.setListData(fileList.toArray(new File[fileList.size()]));
+        listComponent.setListData(fileList.toArray(new Path[0]));
         notifyListener();
     }
 
@@ -253,15 +256,14 @@ public class S2tbxFileArrayEditor {
      */
 
     private void onMoveUpButton() {
-        final List<File> selectedFiles = listComponent.getSelectedValuesList();
-        if(selectedFiles.size() > 0) {
+        final List<Path> selectedFiles = listComponent.getSelectedValuesList();
+        if (!selectedFiles.isEmpty()) {
             final int index = fileList.indexOf(selectedFiles.get(0));
             if (index > 0) {
-                List<File> copyOfSelectedFiles = new ArrayList<>();
-                copyOfSelectedFiles.addAll(selectedFiles);
+                List<Path> copyOfSelectedFiles = new ArrayList<>(selectedFiles);
                 selectedFiles.forEach(fileList::remove);
                 fileList.addAll(index - 1, copyOfSelectedFiles);
-                listComponent.setListData(fileList.toArray(new File[fileList.size()]));
+                listComponent.setListData(fileList.toArray(new Path[0]));
                 notifyListener();
             }
         }
@@ -272,15 +274,14 @@ public class S2tbxFileArrayEditor {
      */
 
     private void onMoveDownButton() {
-        final List<File> selectedFiles = listComponent.getSelectedValuesList();
-        if(selectedFiles.size() > 0) {
+        final List<Path> selectedFiles = listComponent.getSelectedValuesList();
+        if (!selectedFiles.isEmpty()) {
             final int index = fileList.indexOf(selectedFiles.get(selectedFiles.size() - 1));
             if (index < fileList.size() - 1) {
-                List<File> copyOfSelectedFiles = new ArrayList<>();
-                copyOfSelectedFiles.addAll(selectedFiles);
+                List<Path> copyOfSelectedFiles = new ArrayList<>(selectedFiles);
                 selectedFiles.forEach(fileList::remove);
                 fileList.addAll(index + 1, copyOfSelectedFiles);
-                listComponent.setListData(fileList.toArray(new File[fileList.size()]));
+                listComponent.setListData(fileList.toArray(new Path[0]));
                 notifyListener();
             }
         }
@@ -318,19 +319,19 @@ public class S2tbxFileArrayEditor {
 
     private void notifyListener() {
         if ((listener != null)) {
-            listener.updatedList(fileList.toArray(new File[fileList.size()]));
+            listener.updatedList(fileList.toArray(new Path[0]));
         }
     }
 
     public interface EditorParent {
 
-        File getUserInputDir();
+        Path getUserInputDir();
 
-        void setUserInputDir(File newDir);
+        void setUserInputDir(Path newDir);
     }
 
     public interface FileArrayEditorListener {
 
-        void updatedList(File[] files);
+        void updatedList(Path[] files);
     }
 }

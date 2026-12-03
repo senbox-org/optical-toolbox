@@ -21,7 +21,6 @@ import com.bc.ceres.swing.TableLayout;
 import com.bc.ceres.swing.binding.BindingContext;
 import com.bc.ceres.swing.selection.AbstractSelectionChangeListener;
 import com.bc.ceres.swing.selection.SelectionChangeEvent;
-import eu.esa.opt.mosaic.S2tbxMosaicOp;
 import eu.esa.opt.mosaic.io.S2tbxFileArrayEditor;
 import org.esa.snap.core.dataio.ProductIO;
 import org.esa.snap.core.dataio.ProductIOPlugInManager;
@@ -38,21 +37,22 @@ import org.esa.snap.core.util.SystemUtils;
 import org.esa.snap.core.util.io.FileUtils;
 import org.esa.snap.rcp.actions.file.SaveProductAsAction;
 import org.esa.snap.ui.AppContext;
-import javax.swing.JPanel;
+
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.SwingWorker;
-import javax.swing.JFileChooser;
-import javax.swing.JComponent;
 import javax.swing.JCheckBox;
-import java.awt.FlowLayout;
-import java.awt.Insets;
+import javax.swing.JComponent;
+import javax.swing.JFileChooser;
+import javax.swing.JPanel;
+import javax.swing.SwingWorker;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.FlowLayout;
+import java.awt.Insets;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -291,8 +291,8 @@ class S2tbxMosaicIOPanel extends JPanel {
 
     private void prepareShowTargetProductSelector() {
         try {
-            final List<File> files = sourceFileEditor.getFiles();
-            mosaicModel.setSourceProducts(files.toArray(new File[files.size()]));
+            final List<Path> files = sourceFileEditor.getFiles();
+            mosaicModel.setSourceProducts(files.toArray(new Path[0]));
         } catch (IOException ignore) {
         }
     }
@@ -308,7 +308,7 @@ class S2tbxMosaicIOPanel extends JPanel {
 
     private void prepareHideTargetProductSelector() {
         try {
-            mosaicModel.setSourceProducts(new File[0]);
+            mosaicModel.setSourceProducts(new Path[0]);
         } catch (IOException ignore) {
         }
     }
@@ -323,25 +323,25 @@ class S2tbxMosaicIOPanel extends JPanel {
         }
 
         @Override
-        public File getUserInputDir() {
+        public Path getUserInputDir() {
             return getInputProductDir();
         }
 
         @Override
-        public void setUserInputDir(File newDir) {
+        public void setUserInputDir(Path newDir) {
             setInputProductDir(newDir);
         }
 
-        private void setInputProductDir(final File currentDirectory) {
+        private void setInputProductDir(final Path currentDirectory) {
             applicationContext.getPreferences().setPropertyString(INPUT_PRODUCT_DIR_KEY,
-                                                                  currentDirectory.getAbsolutePath());
+                                                                  currentDirectory.toAbsolutePath().toString());
         }
 
-        private File getInputProductDir() {
+        private Path getInputProductDir() {
             final String path = applicationContext.getPreferences().getPropertyString(INPUT_PRODUCT_DIR_KEY);
-            final File inputProductDir;
+            final Path inputProductDir;
             if (path != null) {
-                inputProductDir = new File(path);
+                inputProductDir = Path.of(path);
             } else {
                 inputProductDir = null;
             }
@@ -366,18 +366,18 @@ class S2tbxMosaicIOPanel extends JPanel {
                     final String iseMsg = String.format("No product writer found for format '%s'", formatName);
                     appContext.handleError(errMsg, new IllegalStateException(iseMsg));
                 }
-                final File fileLocation = product.getFileLocation();
+                final Path fileLocation = product.getFileLocation();
                 final String fileName = FileUtils.getFilenameWithoutExtension(fileLocation);
-                final File fileDir = fileLocation.getParentFile();
+                final Path fileDir = fileLocation.getParent();
                 selectorModel.setProductName(fileName);
                 selectorModel.setProductDir(fileDir);
             } else {
                 selectorModel.setFormatName(ProductIO.DEFAULT_FORMAT_NAME);
                 selectorModel.setProductName("Multi-size Mosaic");
-                String homeDirPath = SystemUtils.getUserHomeDir().getPath();
+                String homeDirPath = SystemUtils.getUserHomeDir().toString();
                 final PropertyMap prefs = appContext.getPreferences();
-                String saveDir = prefs.getPropertyString(SaveProductAsAction.PREFERENCES_KEY_LAST_PRODUCT_DIR, homeDirPath);
-                selectorModel.setProductDir(new File(saveDir));
+                final Path saveDir = Path.of(prefs.getPropertyString(SaveProductAsAction.PREFERENCES_KEY_LAST_PRODUCT_DIR, homeDirPath));
+                selectorModel.setProductDir(saveDir);
             }
         }
     }
