@@ -51,7 +51,7 @@ import java.awt.Dimension;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
-import java.io.File;
+import java.nio.file.Path;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.util.*;
@@ -381,12 +381,12 @@ public final class S2tbxMosaicOp extends Operator {
                     final String newIndex = String.valueOf(sourcesElement.getNumAttributes() + i + 1);
                     final Product sourceProduct = this.sourceProducts[i];
                     final String attributeName = getSourceProductId(sourceProduct).replaceFirst(oldIndex, newIndex);
-                    final File location = sourceProduct.getFileLocation();
+                    final Path location = sourceProduct.getFileLocation();
                     final ProductData attributeValue;
                     if (location == null) {
                         attributeValue = ProductData.createInstance(product.toString());
                     } else {
-                        attributeValue = ProductData.createInstance(location.getPath());
+                        attributeValue = ProductData.createInstance(location.toString());
                     }
                     final MetadataAttribute attribute = new MetadataAttribute(attributeName, attributeValue, true);
                     sourcesElement.addAttribute(attribute);
