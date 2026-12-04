@@ -62,7 +62,7 @@ public class EnmapProductReaderPlugIn implements ProductReaderPlugIn {
                 return DecodeQualification.UNABLE;
             }
 
-            final Collection<Path> filePaths = new ArrayList<>();
+            Collection<Path> filePaths = new ArrayList<>();
             if (TarUtils.isTar(path)) {
                 // we do not want to extract the whole tar, so just check for naming convention of entries
                 if (isValidTar(path)) {
