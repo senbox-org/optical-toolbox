@@ -10,7 +10,7 @@ import org.esa.snap.core.gpf.GPF;
 import org.esa.snap.core.gpf.Operator;
 import org.junit.Test;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -26,7 +26,7 @@ public class SpectralAngleMapperOpTest  extends AbstractOpTest{
     public void testSpectralAngleMapperOp() throws Exception {
         ProductReaderPlugIn productReaderPlugIn = buildDimapProductReaderPlugIn();
 
-        File currentProductFile = this.SpectralAngleMapperTestsFolderPath.resolve("S2A_R093_T35UMP_20170628T092026.dim").toFile();
+        final Path currentProductFile = this.SpectralAngleMapperTestsFolderPath.resolve("S2A_R093_T35UMP_20170628T092026.dim");
         Product sourceProduct = productReaderPlugIn.createReaderInstance().readProductNodes(currentProductFile, null);
 
         SpectrumInput[] spectrumInput = new SpectrumInput[3];

@@ -4,14 +4,14 @@ import org.esa.snap.core.util.PropertyMap;
 import org.esa.snap.core.util.io.CsvReader;
 import org.esa.snap.core.util.io.SnapFileFilter;
 import org.esa.snap.ui.SnapFileChooser;
+
 import javax.swing.JOptionPane;
 import java.awt.Component;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -71,10 +71,10 @@ public class SpectrumCsvIO {
                                                String title,
                                                SnapFileFilter[] fileFilters,
                                                PropertyMap preferences) {
-        File selectedFile = selectGraphFile(parentComponent, title, fileFilters, preferences, true);
+        final Path selectedFile = selectGraphFile(parentComponent, title, fileFilters, preferences, true);
         if (selectedFile != null) {
             try {
-                try (FileReader fileReader = new FileReader(selectedFile)) {
+                try (Reader fileReader = Files.newBufferedReader(selectedFile)) {
                     return readSpectrum(fileReader);
                 }
             } catch (IOException e) {
@@ -109,13 +109,13 @@ public class SpectrumCsvIO {
         dataRecords.clear();
     }
 
-    private static File selectGraphFile(Component parentComponent,
+    private static Path selectGraphFile(Component parentComponent,
                                         String title,
                                         SnapFileFilter[] fileFilters,
                                         PropertyMap preferences,
                                         boolean open) {
         String lastDirPath = preferences.getPropertyString(DIAGRAM_GRAPH_IO_LAST_DIR_KEY, ".");
-        SnapFileChooser fileChooser = new SnapFileChooser(new File(lastDirPath));
+        SnapFileChooser fileChooser = new SnapFileChooser(Path.of(lastDirPath));
         fileChooser.setAcceptAllFileFilterUsed(true);
         fileChooser.setDialogTitle(title);
         for (SnapFileFilter fileFilter : fileFilters) {
@@ -127,12 +127,12 @@ public class SpectrumCsvIO {
         } else {
             fileChooser.setDialogType(SnapFileChooser.SAVE_DIALOG);
         }
-        File selectedFile;
+        Path selectedFile;
         while (true) {
             int i = fileChooser.showDialog(parentComponent, null);
             if (i == SnapFileChooser.APPROVE_OPTION) {
-                selectedFile = fileChooser.getSelectedFile();
-                if (open || !selectedFile.exists()) {
+                selectedFile = fileChooser.getSelectedFile().toPath();
+                if (open || !Files.exists(selectedFile)) {
                     break;
                 }
                 i = JOptionPane.showConfirmDialog(parentComponent,
@@ -153,7 +153,7 @@ public class SpectrumCsvIO {
             }
         }
         if (selectedFile != null) {
-            preferences.setPropertyString(DIAGRAM_GRAPH_IO_LAST_DIR_KEY, selectedFile.getParent());
+            preferences.setPropertyString(DIAGRAM_GRAPH_IO_LAST_DIR_KEY, selectedFile.getParent().toString());
         }
         return selectedFile;
     }
@@ -167,10 +167,10 @@ public class SpectrumCsvIO {
             JOptionPane.showMessageDialog(parentComponent, "Nothing to save.");
             return;
         }
-        File selectedFile = selectGraphFile(parentComponent, title, fileFilters, preferences, false);
+        final Path selectedFile = selectGraphFile(parentComponent, title, fileFilters, preferences, false);
         if (selectedFile != null) {
             try {
-                try (FileWriter fileWriter = new FileWriter(selectedFile)) {
+                try (Writer fileWriter = Files.newBufferedWriter(selectedFile)) {
                     writeSpectrumList(spectrumInputs, fileWriter);
                 }
             } catch (IOException e) {

@@ -8,7 +8,7 @@ import org.esa.snap.core.dataio.ProductReaderPlugIn;
 import org.esa.snap.core.datamodel.Product;
 import org.junit.Test;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -31,7 +31,7 @@ public class SpectrumComputingTest extends AbstractOpTest
 
         ProductReaderPlugIn productReaderPlugIn = buildDimapProductReaderPlugIn();
 
-        File currentProductFile = this.SpectralAngleMapperTestsFolderPath.resolve("S2A_R093_T35UMP_20170628T092026.dim").toFile();
+        final Path currentProductFile = this.SpectralAngleMapperTestsFolderPath.resolve("S2A_R093_T35UMP_20170628T092026.dim");
         Product sourceProduct = productReaderPlugIn.createReaderInstance().readProductNodes(currentProductFile, null);
 
         this.specPixelsContainer = new SpectrumClassReferencePixelsContainer();
