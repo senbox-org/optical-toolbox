@@ -19,6 +19,7 @@ import com.bc.ceres.binding.Property;
 import com.bc.ceres.binding.PropertyContainer;
 import com.bc.ceres.binding.PropertySet;
 import com.bc.ceres.core.VirtualDir;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.apache.commons.io.FilenameUtils;
 import org.esa.snap.core.dataio.DecodeQualification;
 import org.esa.snap.core.dataio.ProductReader;
@@ -28,7 +29,12 @@ import org.esa.snap.core.datamodel.RGBImageProfileManager;
 import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.io.SnapFileFilter;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collection;
 import java.util.Locale;
 
 public class SpotVgtProductReaderPlugIn implements ProductReaderPlugIn {
@@ -47,7 +53,7 @@ public class SpotVgtProductReaderPlugIn implements ProductReaderPlugIn {
      */
     @Override
     public DecodeQualification getDecodeQualification(Object input) {
-        File file = getFileInput(input);
+        final Path file = getFileInput(input);
         if (file == null) {
             return DecodeQualification.UNABLE;
         }
@@ -78,7 +84,7 @@ public class SpotVgtProductReaderPlugIn implements ProductReaderPlugIn {
                 // can be a directory or a zip file, e.g. V220140304096 or V220140304096.zip:
                 // contains files <dirname>_*.hdf, <dirname>_LOG.txt, <dirname>_RIG.txt
                 // --> check if <dirname>_LOG.txt and all <dirname>_*.hdf exist:
-                final String productName = FilenameUtils.getBaseName(file.getName());
+                final String productName = FilenameUtils.getBaseName(file.getFileName().toString());
                 try {
                     // is directory?
                     virtualDir.getReader(productName + "_LOG.TXT");
@@ -92,9 +98,10 @@ public class SpotVgtProductReaderPlugIn implements ProductReaderPlugIn {
                 }
 
                 String[] filesInProduct;
-                if (file.list() != null) {
+                final Collection<String> files = IOHelper.list(file);
+                if (files != null) {
                     // dir
-                    filesInProduct = file.list();
+                    filesInProduct = files.toArray(new String[0]);
                 } else {
                     // zip
                     try {
@@ -141,7 +148,7 @@ public class SpotVgtProductReaderPlugIn implements ProductReaderPlugIn {
      */
     @Override
     public Class[] getInputTypes() {
-        return new Class[]{String.class, File.class};
+        return new Class[]{String.class, Path.class};
     }
 
     /**
@@ -211,7 +218,7 @@ public class SpotVgtProductReaderPlugIn implements ProductReaderPlugIn {
         return name.substring(p1 == -1 ? 0 : p1 + 1, p2);
     }
 
-    static PropertySet readPhysVolDescriptor(File inputFile) throws IOException {
+    static PropertySet readPhysVolDescriptor(Path inputFile) throws IOException {
         return readKeyValuePairs(inputFile);
     }
 
@@ -236,27 +243,27 @@ public class SpotVgtProductReaderPlugIn implements ProductReaderPlugIn {
         }
     }
 
-    static File getFileInput(Object input) {
+    static Path getFileInput(Object input) {
         if (input instanceof String) {
-            return getFileInput(new File((String) input));
-        } else if (input instanceof File) {
-            return getFileInput((File) input);
+            return getFileInput(Path.of((String) input));
+        } else if (input instanceof Path) {
+            return getFileInput((Path) input);
         }
         return null;
     }
 
-    static File getFileInput(File file) {
-        if (file.isDirectory()) {
+    static Path getFileInput(Path file) {
+        if (Files.isDirectory(file)) {
             return file;
-        } else if (file.getName().endsWith(".zip") || file.getName().endsWith(".ZIP")) {
+        } else if (file.getFileName().toString().endsWith(".zip") || file.getFileName().toString().endsWith(".ZIP")) {
             return file;
-        } else if (file.getName().endsWith(".txt") || file.getName().endsWith(".TXT")) {
-            return file.getParentFile();
+        } else if (file.getFileName().toString().endsWith(".txt") || file.getFileName().toString().endsWith(".TXT")) {
+            return file.getParent();
         }
         return null;
     }
 
-    private static PropertySet readKeyValuePairs(File inputFile) throws IOException {
-        return readKeyValuePairs(new FileReader(inputFile));
+    private static PropertySet readKeyValuePairs(Path inputFile) throws IOException {
+        return readKeyValuePairs(Files.newBufferedReader(inputFile));
     }
 }

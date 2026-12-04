@@ -19,6 +19,7 @@ import com.bc.ceres.binding.Property;
 import com.bc.ceres.core.Assert;
 import com.bc.ceres.core.ProgressMonitor;
 import com.bc.ceres.core.VirtualDir;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.apache.commons.io.FilenameUtils;
 import org.esa.snap.core.dataio.AbstractProductReader;
 import org.esa.snap.core.datamodel.Band;
@@ -51,18 +52,20 @@ import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.RenderedImage;
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.MessageFormat;
 import java.util.Calendar;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
+import java.util.stream.Stream;
 
 import static eu.esa.opt.dataio.spot.SpotVgtProductReaderPlugIn.getBandName;
-import static eu.esa.opt.dataio.spot.SpotVgtProductReaderPlugIn.getFileInput;
 
 /**
  * Reader for SPOT VGT P products from Collection 2 and Collection 3.
@@ -102,7 +105,7 @@ public class SpotVgtProductReader extends AbstractProductReader {
 
     @Override
     protected Product readProductNodesImpl() throws IOException {
-        File inputFile = getProductFile();
+        final Path inputFile = getProductPath();
         virtualDir = ProductUtils.getProductVirtualDir(inputFile);
         fileVars = new HashMap<>(33);
 
@@ -129,7 +132,7 @@ public class SpotVgtProductReader extends AbstractProductReader {
 
             if (logVolFileName.endsWith(".hdf") || logVolFileName.endsWith(".HDF")) {
 
-                File hdfFile = virtualDir.getFile(physVolDescriptor.getLogVolDirName() + "/" + logVolFileName);
+                final Path hdfFile = virtualDir.getFile(physVolDescriptor.getLogVolDirName() + "/" + logVolFileName);
                 NetcdfFile netcdfFile = NetcdfFileOpener.open(hdfFile);
                 setProductRasterData(targetWidth, targetHeight, product, logVolFileName, hdfFile, netcdfFile);
             }
@@ -141,16 +144,16 @@ public class SpotVgtProductReader extends AbstractProductReader {
         return product;
     }
 
-    private Product createVgtPCollection3Product(File inputFile) throws IOException {
-        final boolean isZipFile = inputFile.getName().toUpperCase().endsWith("ZIP");
-        final String productName = FilenameUtils.getBaseName(inputFile.getName());
+    private Product createVgtPCollection3Product(Path inputFile) throws IOException {
+        final boolean isZipFile = inputFile.getFileName().toString().toUpperCase().endsWith("ZIP");
+        final String productName = FilenameUtils.getBaseName(inputFile.getFileName().toString());
 
         PhysVolDescriptor physVolDescriptor = null;
         LogVolDescriptor logVolDescriptor;
         if (isZipFile) {
             logVolDescriptor = new LogVolDescriptor(virtualDir.getReader(productName + "/" + productName + "_LOG.TXT"));
         } else {
-            logVolDescriptor = new LogVolDescriptor(virtualDir.getReader(inputFile.getName() + "_LOG.TXT"));
+            logVolDescriptor = new LogVolDescriptor(virtualDir.getReader(inputFile.getFileName() + "_LOG.TXT"));
         }
 
         Rectangle imageBounds = logVolDescriptor.getImageBounds();
@@ -166,15 +169,20 @@ public class SpotVgtProductReader extends AbstractProductReader {
         if (isZipFile) {
             productFileNames = virtualDir.list(productName);
         } else {
-            productFileNames = inputFile.list();
+            final Collection<String> files = IOHelper.list(inputFile, Files::isRegularFile);
+            if (files != null) {
+                productFileNames = files.toArray(new String[0]);
+            } else {
+                productFileNames = new String[0];
+            }
         }
 
         for (String productFileName : productFileNames) {
             if (productFileName.toUpperCase().endsWith(".HDF")) {
 
                 final String hdfFilePathInProduct = isZipFile ? productName + "/" + productFileName : productFileName;
-                File hdfFile = virtualDir.getFile(hdfFilePathInProduct);
-                NetcdfFile netcdfFile = NetcdfFileOpener.open(hdfFile.getPath());
+                final Path hdfFile = virtualDir.getFile(hdfFilePathInProduct);
+                NetcdfFile netcdfFile = NetcdfFileOpener.open(hdfFile.toString());
                 setProductRasterData(targetWidth, targetHeight, product, productFileName, hdfFile, netcdfFile);
             }
         }
@@ -201,15 +209,15 @@ public class SpotVgtProductReader extends AbstractProductReader {
         addGeoCoding(product, logVolDescriptor);
         addTimeCoding(product, logVolDescriptor);
         addMetadata(product, physVolDescriptor, logVolDescriptor);
-        product.setFileLocation(new File(virtualDir.getBasePath()));
+        product.setFileLocation(Path.of(virtualDir.getBasePath()));
 
         return product;
     }
 
     private void setProductRasterData(int targetWidth, int targetHeight, Product product,
-                                      String hdfFileName, File hdfFile, NetcdfFile netcdfFile) throws IOException {
+                                      String hdfFileName, Path hdfFile, NetcdfFile netcdfFile) throws IOException {
         if (netcdfFile == null) {
-            throw new IOException("Failed to open file " + hdfFile.getPath());
+            throw new IOException("Failed to open file " + hdfFile.toString());
         }
 
         Variable variable = findPixelDataVariable(netcdfFile);

@@ -21,21 +21,22 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.awt.Rectangle;
-import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
-import java.text.ParseException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 @RunWith(TestDirRunner.class)
 public class LogVolDescriptorTest {
     @Test
-    public void testIt() throws IOException, ParseException {
-        File dir = TestDataDir.get();
-        File file = new File(dir, "decode_qual_intended/0001/0001_LOG.TXT");
-        FileReader reader = new FileReader(file);
-        try {
+    public void testIt() throws IOException {
+        final Path dir = TestDataDir.get();
+        assertNotNull(dir);
+        final Path file = dir.resolve("decode_qual_intended/0001/0001_LOG.TXT");
+        try (Reader reader = Files.newBufferedReader(file)) {
             LogVolDescriptor descriptor = new LogVolDescriptor(reader);
             assertEquals("V2KRNS10__20060721E", descriptor.getProductId());
             assertNotNull(descriptor.getGeoCoding());
@@ -47,17 +48,15 @@ public class LogVolDescriptorTest {
             assertEquals(0, bounds.y);
             assertEquals(8177, bounds.width);
             assertEquals(5601, bounds.height);
-        } finally {
-            reader.close();
         }
     }
 
     @Test
-    public void testItForCollection3() throws IOException, ParseException {
-        File dir = TestDataDir.get();
-        File file = new File(dir, "decode_qual_intended_collection3/V220050513179/V220050513179_LOG.TXT");
-        FileReader reader = new FileReader(file);
-        try {
+    public void testItForCollection3() throws IOException {
+        final Path dir = TestDataDir.get();
+        assertNotNull(dir);
+        final Path file = dir.resolve("decode_qual_intended_collection3/V220050513179/V220050513179_LOG.TXT");
+        try (Reader reader = Files.newBufferedReader(file)) {
             LogVolDescriptor descriptor = new LogVolDescriptor(reader);
             assertEquals("V2KRNP____20050513F179", descriptor.getProductId());
             assertNotNull(descriptor.getGeoCoding());
@@ -69,8 +68,6 @@ public class LogVolDescriptorTest {
             assertEquals(0, bounds.y);
             assertEquals(3300, bounds.width);
             assertEquals(3550, bounds.height);
-        } finally {
-            reader.close();
         }
     }
 }

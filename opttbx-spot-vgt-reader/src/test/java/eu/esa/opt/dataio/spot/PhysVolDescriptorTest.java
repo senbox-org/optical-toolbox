@@ -16,31 +16,31 @@
 
 package eu.esa.opt.dataio.spot;
 
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 
 @RunWith(TestDirRunner.class)
 public class PhysVolDescriptorTest {
     @Test
     public void testIt() throws IOException {
-        File dir = TestDataDir.get();
-        File file = new File(dir, "decode_qual_intended/PHYS_VOL.TXT");
-        FileReader reader = new FileReader(file);
-        try {
+        final Path dir = TestDataDir.get();
+        Assert.assertNotNull(dir);
+        final Path file = dir.resolve("decode_qual_intended/PHYS_VOL.TXT");
+        try (Reader reader = Files.newBufferedReader(file)) {
             PhysVolDescriptor descriptor = new PhysVolDescriptor(reader);
             assertEquals("0001", descriptor.getLogVolDirName());
             assertEquals("0001/0001_LOG.TXT", descriptor.getLogVolDescriptorFileName());
             assertEquals(1, descriptor.getPhysVolNumber());
             assertEquals("V2KRNS10__20060721E", descriptor.getProductId());
             assertEquals("VGT PRODUCT FORMAT V1.5", descriptor.getFormatReference());
-        } finally {
-            reader.close();
         }
     }
 }

@@ -16,25 +16,31 @@
 
 package eu.esa.opt.dataio.spot;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class TestDataDir {
     public static boolean available() {
         return get() != null;
     }
 
-    public static File get() {
-        File dir = new File("./src/test/data/");
-        if (!dir.exists()) {
-            dir = new File("./opttbx/opttbx-spot-vgt-reader/src/test/data/");
-            if (!dir.exists()) {
+    public static Path get() {
+        Path dir = Path.of("./src/test/data/");
+        if (!Files.exists(dir)) {
+            dir = Path.of("./opttbx/opttbx-spot-vgt-reader/src/test/data/");
+            if (!Files.exists(dir)) {
                 return null;
             }
         }
         return dir;
     }
 
-    public static File get(String path) {
-        return new File(get(), path);
+    public static Path get(String path) {
+        final Path dir = get();
+        if (dir != null) {
+            return dir.resolve(path);
+        } else {
+            return Path.of(path);
+        }
     }
 }

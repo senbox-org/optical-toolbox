@@ -18,10 +18,10 @@ package eu.esa.opt.dataio.spot;
 
 import com.bc.ceres.binding.PropertySet;
 
-import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 final class PhysVolDescriptor {
     private final PropertySet propertySet;
@@ -31,12 +31,9 @@ final class PhysVolDescriptor {
     private final String logVolDirName;
     private String logVolDescrFileName;
 
-    public static PhysVolDescriptor create(File file) throws IOException {
-        FileReader reader = new FileReader(file);
-        try {
+    public static PhysVolDescriptor create(Path file) throws IOException {
+        try (Reader reader = Files.newBufferedReader(file)) {
             return new PhysVolDescriptor(reader);
-        } finally {
-            reader.close();
         }
     }
 

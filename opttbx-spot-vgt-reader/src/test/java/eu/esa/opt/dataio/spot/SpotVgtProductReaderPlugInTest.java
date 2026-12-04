@@ -25,7 +25,7 @@ import org.esa.snap.core.datamodel.Product;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 
 import static org.junit.Assert.*;
@@ -44,8 +44,9 @@ public class SpotVgtProductReaderPlugInTest {
 
     @Test
     public void testPhysVolumeDescriptor() throws IOException {
-        File dir = TestDataDir.get();
-        File file = new File(dir, "decode_qual_intended/PHYS_VOL.TXT");
+        final Path dir = TestDataDir.get();
+        assertNotNull(dir);
+        final Path file = dir.resolve("decode_qual_intended/PHYS_VOL.TXT");
 
         PropertySet physVolDescriptor = SpotVgtProductReaderPlugIn.readPhysVolDescriptor(file);
         assertNotNull(physVolDescriptor);
@@ -62,72 +63,73 @@ public class SpotVgtProductReaderPlugInTest {
 
         assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(null));
 
-        File dir = TestDataDir.get();
-        File file;
+        final Path dir = TestDataDir.get();
+        Path file;
 
-        file = new File(dir, "decode_qual_intended.zip");
+        assertNotNull(dir);
+        file = dir.resolve("decode_qual_intended.zip");
         assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file.toString()));
 
-        file = new File(dir, "decode_qual_intended");
+        file = dir.resolve("decode_qual_intended");
         assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file.toString()));
 
-        file = new File(dir, "decode_qual_intended/PHYS_VOL.TXT");
+        file = dir.resolve("decode_qual_intended/PHYS_VOL.TXT");
         assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file.toString()));
 
-        file = new File(dir, "decode_qual_unable_1");
+        file = dir.resolve("decode_qual_unable_1");
         assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.toString()));
 
-        file = new File(dir, "decode_qual_unable_1/PHYS_VOL.TXT");
+        file = dir.resolve("decode_qual_unable_1/PHYS_VOL.TXT");
         assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.toString()));
 
-        file = new File(dir, "decode_qual_unable_2");
+        file = dir.resolve("decode_qual_unable_2");
         assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.toString()));
 
-        file = new File(dir, "decode_qual_unable_2/PHYS_VOL.TXT");
+        file = dir.resolve("decode_qual_unable_2/PHYS_VOL.TXT");
         assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.toString()));
 
-        file = new File(dir, "decode_qual_unable_3");
+        file = dir.resolve("decode_qual_unable_3");
         assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.toString()));
 
-        file = new File(dir, "decode_qual_unable_3/TEST.TXT");
+        file = dir.resolve("decode_qual_unable_3/TEST.TXT");
         assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.toString()));
 
-        file = new File(dir, "decode_qual_unable_3/NON_EXISTENT");
+        file = dir.resolve("decode_qual_unable_3/NON_EXISTENT");
         assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.toString()));
 
         // new for VGT 1P Collection3 products:
-        file = new File(dir, "decode_qual_intended_collection3/zip/V220050513179.zip");
+        file = dir.resolve("decode_qual_intended_collection3/zip/V220050513179.zip");
         assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file.toString()));
 
-        file = new File(dir, "decode_qual_intended_collection3/V220050513179");
+        file = dir.resolve("decode_qual_intended_collection3/V220050513179");
         assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.INTENDED, plugIn.getDecodeQualification(file.toString()));
 
-        file = new File(dir, "decode_qual_unable_1_missing_bands_collection3/V220050513179");
+        file = dir.resolve("decode_qual_unable_1_missing_bands_collection3/V220050513179");
         assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.toString()));
 
-        file = new File(dir, "decode_qual_unable_2_missing_logdescr_collection3/V220050513179");
+        file = dir.resolve("decode_qual_unable_2_missing_logdescr_collection3/V220050513179");
         assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file));
-        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.getPath()));
+        assertEquals(DecodeQualification.UNABLE, plugIn.getDecodeQualification(file.toString()));
     }
 
     public static void main(String[] args) throws IOException {
 //        final NetcdfFile netcdfFile = SimpleNetcdfFile.openNetcdf("C:\\Users\\Norman\\EOData\\SPOT-VGT\\V2KRNS10__20060721_RADIO_Europe\\0001\\V220050513179_B3.HDF");
 //        netcdfFile.writeCDL(System.out, false);
 
-        Product product = ProductIO.readProduct(new File(args[0]));
+        Product product = ProductIO.readProduct(Path.of(args[0]));
         System.out.println("product = " + product);
         Band[] bands = product.getBands();
         for (int i = 0; i < bands.length; i++) {
