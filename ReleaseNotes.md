@@ -4,6 +4,7 @@ Optical Toolbox Release Notes
 The release notes are provided on the STEP website at https://step.esa.int/main/public-roadmap-and-changelog/
 
 # New in SNAP 15.0.0
+    [SNAP-4400] OLCI Tiepoint Geocoding not read properly from cacheReader
     [SNAP-4383] Spectral Unmixing does not propagate NoData and footprint validity
     [SNAP-4324] Add support for FLEX data v 04.02
     [SNAP-4261] Support for S3C data
