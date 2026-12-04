@@ -8,6 +8,7 @@ import org.esa.snap.core.datamodel.ProductData;
 import org.junit.Test;
 
 import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
 import static org.mockito.AdditionalMatchers.aryEq;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -112,5 +113,48 @@ public class S3CachedGeoDataUtilTest {
 
         assertArrayEquals(new double[]{5.0, 11.0}, result, 1.0e-8);
         verify(cacheReader).readCacheData(eq("latitude_channel_2"), aryEq(new int[]{0, 0}), aryEq(new int[]{1, 2}), any(DataBuffer.class));
+    }
+
+
+    @Test
+    @STTM("SNAP-4104,SNAP-4400")
+    public void test_readCachedScaledDataAsDouble_usesRawSourceTypeAndScaling() throws Exception {
+        S3CacheDataReader cacheReader = mock(S3CacheDataReader.class);
+
+        doAnswer(invocation -> {
+            DataBuffer buffer = invocation.getArgument(3);
+            ProductData data = buffer.getData();
+            assertEquals(ProductData.TYPE_INT32, data.getType());
+            data.setElemIntAt(0, -86_986_625);
+            data.setElemIntAt(1, 27_557_635);
+            return null;
+        }).when(cacheReader).readCacheData(eq("TP_longitude"), any(int[].class), any(int[].class), any(DataBuffer.class));
+
+        double[] result = S3CachedGeoDataUtil.readCachedScaledDataAsDouble(
+                cacheReader, "TP_longitude", 2, 1, ProductData.TYPE_INT32, 1.0e-6, 0.0
+        );
+
+        assertArrayEquals(new double[]{-86.986625, 27.557635}, result, 1.0e-8);
+        verify(cacheReader).readCacheData(eq("TP_longitude"), aryEq(new int[]{0, 0}), aryEq(new int[]{1, 2}), any(DataBuffer.class));
+    }
+
+    @Test
+    @STTM("SNAP-4400")
+    public void test_readCachedScaledDataAsDouble_returnsRawData_whenScalingIsNotRequired() throws Exception {
+        S3CacheDataReader cacheReader = mock(S3CacheDataReader.class);
+
+        doAnswer(invocation -> {
+            ProductData data = invocation.<DataBuffer>getArgument(3).getData();
+            data.setElemIntAt(0, -42);
+            data.setElemIntAt(1, 7);
+            return null;
+        }).when(cacheReader).readCacheData(eq("TP_latitude"), any(int[].class), any(int[].class), any(DataBuffer.class));
+
+        double[] result = S3CachedGeoDataUtil.readCachedScaledDataAsDouble(
+                cacheReader, "TP_latitude", 2, 1, ProductData.TYPE_INT32, 1.0, 0.0
+        );
+
+        assertArrayEquals(new double[]{-42.0, 7.0}, result, 1.0e-8);
+        verify(cacheReader).readCacheData(eq("TP_latitude"), aryEq(new int[]{0, 0}), aryEq(new int[]{1, 2}), any(DataBuffer.class));
     }
 }
