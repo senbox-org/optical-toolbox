@@ -9,7 +9,8 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
@@ -24,7 +25,7 @@ public class ValidatorTest {
 
     @Test
     public void testValidate() throws URISyntaxException {
-        final File[] slstrFiles = TestUtils.getSlstrFiles();
+        final Path[] slstrFiles = TestUtils.getSlstrFiles();
         try {
             Validator.validate(slstrFiles);
         } catch (IOException e) {
@@ -33,11 +34,11 @@ public class ValidatorTest {
     }
 
     @Test
-    public void testValidateOrbitReference_DifferentOrbitReference() throws ParserConfigurationException, IOException, SAXException, URISyntaxException {
-        final File[] slstrFiles = TestUtils.getSlstrFiles();
+    public void testValidateOrbitReference_DifferentOrbitReference() throws ParserConfigurationException, IOException, SAXException {
+        final Path[] slstrFiles = TestUtils.getSlstrFiles();
         Document[] manifests = new Document[slstrFiles.length + 1];
         for (int i = 0; i < slstrFiles.length; i++) {
-            manifests[i] = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(slstrFiles[i]);
+            manifests[i] = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(Files.newInputStream(slstrFiles[i]));
         }
         String orbitRef =
                 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
@@ -121,11 +122,11 @@ public class ValidatorTest {
 
     @Test
     public void testAdjacency_notAdjacent() throws ParserConfigurationException, IOException, SAXException, URISyntaxException {
-        final File firstSlstrFile = TestUtils.getFirstSlstrFile();
-        final File thirdSlstrFile = TestUtils.getThirdSlstrFile();
+        final Path firstSlstrFile = TestUtils.getFirstSlstrFile();
+        final Path thirdSlstrFile = TestUtils.getThirdSlstrFile();
         Document[] manifests = new Document[2];
-        manifests[0] = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(firstSlstrFile);
-        manifests[1] = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(thirdSlstrFile);
+        manifests[0] = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(Files.newInputStream(firstSlstrFile));
+        manifests[1] = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(Files.newInputStream(thirdSlstrFile));
 
         try {
             Validator.validateAdjacency(manifests);

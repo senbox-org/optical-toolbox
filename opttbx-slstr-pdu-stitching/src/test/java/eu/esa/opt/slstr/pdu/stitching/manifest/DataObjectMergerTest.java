@@ -1,5 +1,6 @@
 package eu.esa.opt.slstr.pdu.stitching.manifest;
 
+import com.bc.ceres.core.runtime.internal.UrlHelper;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.w3c.dom.Document;
@@ -8,7 +9,8 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
-import java.io.File;
+import java.net.URL;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,7 +56,10 @@ public class DataObjectMergerTest {
         manifestElement.setAttribute("ID", "test");
         manifest.appendChild(manifestElement);
 
-        final DataObjectMerger dataObjectMerger = new DataObjectMerger(DataObjectMergerTest.class.getResource("/testing/manifest").getFile());
+        final URL url = DataObjectMergerTest.class.getResource("/testing/manifest");
+        assertNotNull(url);
+        final Path path = UrlHelper.urlToFile(url);
+        final DataObjectMerger dataObjectMerger = new DataObjectMerger(path);
         dataObjectMerger.mergeNodes(fromParents, manifestElement, manifest);
 
         final NodeList manifestChilds = manifestElement.getChildNodes();
@@ -96,7 +101,9 @@ public class DataObjectMergerTest {
 
     @Test
     public void testGetChecksum() {
-        File file = new File(DataObjectMergerTest.class.getResource("/testing/manifest/justSomeDummyFileForCreatingAChecksum").getFile());
+        final URL url = DataObjectMergerTest.class.getResource("/testing/manifest/justSomeDummyFileForCreatingAChecksum");
+        assertNotNull(url);
+        final Path file = UrlHelper.urlToFile(url);
 
         final String checksum = DataObjectMerger.getChecksum(file);
 
@@ -106,7 +113,9 @@ public class DataObjectMergerTest {
     @Test
     @Ignore("Speed test - Not running by default")
     public void testGetChecksum_speedTest() {
-        File file = new File(DataObjectMergerTest.class.getResource("/testing/manifest/justSomeDummyFileForCreatingAChecksum").getFile());
+        final  URL url = DataObjectMergerTest.class.getResource("/testing/manifest/justSomeDummyFileForCreatingAChecksum");
+        assertNotNull(url);
+        final Path file = UrlHelper.urlToFile(url);
 
         long total = 0;
         long start;
@@ -122,7 +131,7 @@ public class DataObjectMergerTest {
 
     @Test
     public void testGetChecksum_NotWorking() {
-        final String checksum = DataObjectMerger.getChecksum(new File(""));
+        final String checksum = DataObjectMerger.getChecksum(Path.of(""));
         assertEquals("", checksum);
 
     }

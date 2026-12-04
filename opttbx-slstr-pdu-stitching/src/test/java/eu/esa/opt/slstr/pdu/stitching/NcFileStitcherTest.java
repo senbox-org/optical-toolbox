@@ -1,6 +1,8 @@
 package eu.esa.opt.slstr.pdu.stitching;
 
 import com.bc.ceres.binding.converters.DateFormatConverter;
+import com.bc.ceres.core.runtime.internal.IOHelper;
+import com.bc.ceres.core.runtime.internal.UrlHelper;
 import org.esa.snap.dataio.netcdf.NetCdfActivator;
 import org.esa.snap.dataio.netcdf.nc.NFileWriteable;
 import org.esa.snap.dataio.netcdf.nc.NVariable;
@@ -9,9 +11,7 @@ import org.esa.snap.dataio.netcdf.util.NetcdfFileOpener;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import ucar.ma2.Array;
 import ucar.ma2.ArrayByte;
 import ucar.ma2.ArrayLong;
@@ -23,11 +23,11 @@ import ucar.nc2.Dimension;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
-import java.io.File;
 import java.io.IOException;
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -37,7 +37,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 /**
  * @author Tonio Fincke
@@ -48,8 +52,7 @@ public class NcFileStitcherTest {
         NetCdfActivator.activate();
     }
 
-    @Rule
-    public TemporaryFolder tempFolder = new TemporaryFolder();
+    public Path tempFolder = IOHelper.createATempDir();
     private NetcdfFile netcdfFile;
 
     @Before
@@ -74,15 +77,16 @@ public class NcFileStitcherTest {
         imageSizes[1] = new ImageSize("xx", 0, 0, 0, 0);
         imageSizes[2] = new ImageSize("xx", 0, 0, 0, 0);
         final Date now = Calendar.getInstance().getTime();
-        final File[] ncFiles = getNcFiles(ncFileName);
+        final Path[] ncFiles = getNcFiles(ncFileName);
 
-        File targetDirectory = tempFolder.newFolder("StitchViscal");
-        final File stitchedFile = NcFileStitcher.stitchNcFiles(ncFileName, targetDirectory, now, ncFiles,
+        final Path targetDirectory = tempFolder.resolve("StitchViscal");
+        IOHelper.createDirectories(targetDirectory);
+        final Path stitchedFile = NcFileStitcher.stitchNcFiles(ncFileName, targetDirectory, now, ncFiles,
                 targetImageSize, imageSizes);
 
         Assert.assertNotNull(stitchedFile);
-        assertTrue(stitchedFile.exists());
-        assertEquals(ncFileName, stitchedFile.getName());
+        assertTrue(Files.exists(stitchedFile));
+        assertEquals(ncFileName, stitchedFile.getFileName().toString());
         netcdfFile = NetcdfFileOpener.open(stitchedFile);
         assertNotNull(netcdfFile);
         final List<Variable> variables = netcdfFile.getVariables();
@@ -102,15 +106,16 @@ public class NcFileStitcherTest {
         imageSizes[1] = new ImageSize("in", 23687, 64, 2000, 130);
         imageSizes[2] = new ImageSize("in", 25687, 64, 2000, 130);
         final Date now = Calendar.getInstance().getTime();
-        final File[] ncFiles = getNcFiles(ncFileName);
+        final Path[] ncFiles = getNcFiles(ncFileName);
 
-        File targetDirectory = tempFolder.newFolder("StitchMet_tx");
-        final File stitchedFile = NcFileStitcher.stitchNcFiles(ncFileName, targetDirectory, now, ncFiles,
+        final Path targetDirectory = tempFolder.resolve("StitchMet_tx");
+        IOHelper.createDirectories(targetDirectory);
+        final Path stitchedFile = NcFileStitcher.stitchNcFiles(ncFileName, targetDirectory, now, ncFiles,
                 targetImageSize, imageSizes);
 
         assert (stitchedFile != null);
-        assert (stitchedFile.exists());
-        assertEquals(ncFileName, stitchedFile.getName());
+        assert (Files.exists(stitchedFile));
+        assertEquals(ncFileName, stitchedFile.getFileName().toString());
         netcdfFile = NetcdfFileOpener.open(stitchedFile);
         assertNotNull(netcdfFile);
         final List<Variable> variables = netcdfFile.getVariables();
@@ -179,15 +184,16 @@ public class NcFileStitcherTest {
         final ImageSize[] imageSizes = new ImageSize[1];
         imageSizes[0] = new ImageSize("io", 23687, 450, 2000, 900);
         final Date now = Calendar.getInstance().getTime();
-        final File[] ncFiles = new File[]{getSecondNcFile(ncFileName)};
+        final Path[] ncFiles = new Path[]{getSecondNcFile(ncFileName)};
 
-        File targetDirectory = tempFolder.newFolder("StitchF1_BT_io");
-        final File stitchedFile = NcFileStitcher.stitchNcFiles(ncFileName, targetDirectory, now, ncFiles,
+        final Path targetDirectory = tempFolder.resolve("StitchF1_BT_io");
+        IOHelper.createDirectories(targetDirectory);
+        final Path stitchedFile = NcFileStitcher.stitchNcFiles(ncFileName, targetDirectory, now, ncFiles,
                 targetImageSize, imageSizes);
 
         assert (stitchedFile != null);
-        assert (stitchedFile.exists());
-        assertEquals(ncFileName, stitchedFile.getName());
+        assert (Files.exists(stitchedFile));
+        assertEquals(ncFileName, stitchedFile.getFileName().toString());
         netcdfFile = NetcdfFileOpener.open(stitchedFile);
         assertNotNull(netcdfFile);
         final List<Variable> variables = netcdfFile.getVariables();
@@ -266,9 +272,10 @@ public class NcFileStitcherTest {
 
     @Test
     public void testSetGlobalAttributes() throws IOException {
-        File targetDirectory = tempFolder.newFolder("SetGlobalAttributes");
-        final File file = new File(targetDirectory, "something.nc");
-        SlstrNFileWritable netcdfWriteable = new SlstrNFileWritable(file.getAbsolutePath());
+        final Path targetDirectory = tempFolder.resolve("SetGlobalAttributes");
+        IOHelper.createDirectories(targetDirectory);
+        final Path file = targetDirectory.resolve("something.nc");
+        SlstrNFileWritable netcdfWriteable = new SlstrNFileWritable(file.toAbsolutePath().toString());
         List<Attribute>[] attributeLists = new List[2];
         attributeLists[0] = new ArrayList<>();
         attributeLists[0].add(new Attribute("xyz", "yz"));
@@ -288,7 +295,7 @@ public class NcFileStitcherTest {
 
         final Date now = Calendar.getInstance().getTime();
         final String nowAsString = globalAttributesDateFormatConverter.format(now);
-        NcFileStitcher.setGlobalAttributes(netcdfWriteable, attributeLists, targetDirectory.getName(), now);
+        NcFileStitcher.setGlobalAttributes(netcdfWriteable, attributeLists, targetDirectory.getFileName().toString(), now);
         netcdfWriteable.create();
         netcdfWriteable.close();
         netcdfFile = NetcdfFileOpener.open(file);
@@ -307,9 +314,10 @@ public class NcFileStitcherTest {
         List<Dimension>[] dimensionLists = new ArrayList[2];
         List<Variable>[] variableLists = new ArrayList[2];
 
-        File targetDirectory = tempFolder.newFolder("SetDimensions");
-        final File inputFile1 = new File(targetDirectory, "input_1.nc");
-        SlstrNFileWritable inputWriteable1 = new SlstrNFileWritable(inputFile1.getAbsolutePath());
+        final Path targetDirectory = tempFolder.resolve("SetDimensions");
+        IOHelper.createDirectories(targetDirectory);
+        final Path inputFile1 = targetDirectory.resolve("input_1.nc");
+        SlstrNFileWritable inputWriteable1 = new SlstrNFileWritable(inputFile1.toAbsolutePath().toString());
         inputWriteable1.addDimension("rows", 5);
         inputWriteable1.addDimension("columns", 7);
         inputWriteable1.addDimension("the_twilight_zone", 12);
@@ -325,8 +333,8 @@ public class NcFileStitcherTest {
         variableLists[0] = inputnc1.getVariables();
         inputnc1.close();
 
-        final File inputFile2 = new File(targetDirectory, "input_2.nc");
-        final NFileWriteable inputWriteable2 = NWritableFactory.create(inputFile2.getAbsolutePath(), "netcdf4");
+        final Path inputFile2 = targetDirectory.resolve("input_2.nc");
+        final NFileWriteable inputWriteable2 = NWritableFactory.create(inputFile2.toAbsolutePath().toString(), "netcdf4");
         inputWriteable2.addDimension("rows", 5);
         inputWriteable2.addDimension("columns", 7);
         inputWriteable2.addDimension("outer_limits", 25);
@@ -342,8 +350,8 @@ public class NcFileStitcherTest {
         variableLists[1] = inputnc2.getVariables();
         inputnc2.close();
 
-        final File file = new File(targetDirectory, "something.nc");
-        SlstrNFileWritable netcdfWriteable = new SlstrNFileWritable(file.getAbsolutePath());
+        final Path file = targetDirectory.resolve("something.nc");
+        SlstrNFileWritable netcdfWriteable = new SlstrNFileWritable(file.toAbsolutePath().toString());
         ImageSize targetImageSize = new ImageSize("id", 10, 20, 10, 20);
         NcFileStitcher.setDimensions(netcdfWriteable, dimensionLists, targetImageSize, variableLists);
         netcdfWriteable.create();
@@ -368,9 +376,10 @@ public class NcFileStitcherTest {
         List<Dimension>[] dimensionLists = new ArrayList[2];
         List<Variable>[] variableLists = new ArrayList[2];
 
-        File targetDirectory = tempFolder.newFolder("SetDimensions_VaryingDimensionLengths");
-        final File inputFile1 = new File(targetDirectory, "input_1.nc");
-        final NFileWriteable inputWriteable1 = NWritableFactory.create(inputFile1.getAbsolutePath(), "netcdf4");
+        final Path targetDirectory = tempFolder.resolve("SetDimensions_VaryingDimensionLengths");
+        IOHelper.createDirectories(targetDirectory);
+        final Path inputFile1 = targetDirectory.resolve("input_1.nc");
+        final NFileWriteable inputWriteable1 = NWritableFactory.create(inputFile1.toAbsolutePath().toString(), "netcdf4");
         inputWriteable1.addDimension("rows", 5);
         inputWriteable1.addDimension("columns", 7);
         inputWriteable1.addDimension("the_twilight_zone", 12);
@@ -386,8 +395,8 @@ public class NcFileStitcherTest {
         variableLists[0] = inputnc1.getVariables();
         inputnc1.close();
 
-        final File inputFile2 = new File(targetDirectory, "input_2.nc");
-        final NFileWriteable inputWriteable2 = NWritableFactory.create(inputFile2.getAbsolutePath(), "netcdf4");
+        final Path inputFile2 = targetDirectory.resolve("input_2.nc");
+        final NFileWriteable inputWriteable2 = NWritableFactory.create(inputFile2.toAbsolutePath().toString(), "netcdf4");
         inputWriteable2.addDimension("rows", 5);
         inputWriteable2.addDimension("columns", 7);
         inputWriteable2.addDimension("the_twilight_zone", 25);
@@ -403,8 +412,8 @@ public class NcFileStitcherTest {
         variableLists[1] = inputnc2.getVariables();
         inputnc2.close();
 
-        final File file = new File(targetDirectory, "something.nc");
-        SlstrNFileWritable netcdfWriteable = new SlstrNFileWritable(file.getAbsolutePath());
+        final Path file = targetDirectory.resolve("something.nc");
+        SlstrNFileWritable netcdfWriteable = new SlstrNFileWritable(file.toAbsolutePath().toString());
         ImageSize targetImageSize = new ImageSize("id", 10, 20, 10, 20);
         try {
             NcFileStitcher.setDimensions(netcdfWriteable, dimensionLists, targetImageSize, variableLists);
@@ -422,9 +431,10 @@ public class NcFileStitcherTest {
         List<Dimension>[] dimensionLists = new ArrayList[2];
         List<Variable>[] variableLists = new ArrayList[2];
 
-        File targetDirectory = tempFolder.newFolder("SetDimensions_VaryingValues");
-        final File inputFile1 = new File(targetDirectory, "input_1.nc");
-        final NFileWriteable inputWriteable1 = NWritableFactory.create(inputFile1.getAbsolutePath(), "netcdf4");
+        final Path targetDirectory = tempFolder.resolve("SetDimensions_VaryingValues");
+        IOHelper.createDirectories(targetDirectory);
+        final Path inputFile1 = targetDirectory.resolve("input_1.nc");
+        final NFileWriteable inputWriteable1 = NWritableFactory.create(inputFile1.toAbsolutePath().toString(), "netcdf4");
         inputWriteable1.addDimension("rows", 5);
         inputWriteable1.addDimension("columns", 7);
         inputWriteable1.addDimension("cd", 12);
@@ -439,8 +449,8 @@ public class NcFileStitcherTest {
         dimensionLists[0] = inputnc1.getDimensions();
         variableLists[0] = inputnc1.getVariables();
 
-        final File inputFile2 = new File(targetDirectory, "input_2.nc");
-        final NFileWriteable inputWriteable2 = NWritableFactory.create(inputFile2.getAbsolutePath(), "netcdf4");
+        final Path inputFile2 = targetDirectory.resolve("input_2.nc");
+        final NFileWriteable inputWriteable2 = NWritableFactory.create(inputFile2.toAbsolutePath().toString(), "netcdf4");
         inputWriteable2.addDimension("rows", 5);
         inputWriteable2.addDimension("columns", 7);
         inputWriteable2.addDimension("cd", 12);
@@ -457,8 +467,8 @@ public class NcFileStitcherTest {
         dimensionLists[1] = inputnc2.getDimensions();
         variableLists[1] = inputnc2.getVariables();
 
-        final File file = new File(targetDirectory, "something.nc");
-        SlstrNFileWritable netcdfWriteable = new SlstrNFileWritable(file.getAbsolutePath());
+        final Path file = targetDirectory.resolve("something.nc");
+        SlstrNFileWritable netcdfWriteable = new SlstrNFileWritable(file.toAbsolutePath().toString());
         ImageSize targetImageSize = new ImageSize("id", 10, 20, 10, 20);
         try {
             NcFileStitcher.setDimensions(netcdfWriteable, dimensionLists, targetImageSize, variableLists);
@@ -545,15 +555,15 @@ public class NcFileStitcherTest {
     }
 
     @Test
-    public void testDetermineSourceOffsets() throws IOException, URISyntaxException {
-        final File f1_BT_io_file = getSecondNcFile("F1_BT_io.nc");
+    public void testDetermineSourceOffsets() throws IOException {
+        final Path f1_BT_io_file = getSecondNcFile("F1_BT_io.nc");
         final NetcdfFile f1_BT_io_netcdfFile = NetcdfFileOpener.open(f1_BT_io_file);
         assertNotNull(f1_BT_io_netcdfFile);
         final Variable f1_BT_io_variable = f1_BT_io_netcdfFile.getVariables().get(0);
 
         assertArrayEquals(new int[]{0}, NcFileStitcher.determineSourceOffsets(1800000, f1_BT_io_variable));
 
-        final File met_tx_file = getFirstNcFile("met_tx.nc");
+        final Path met_tx_file = getFirstNcFile("met_tx.nc");
         final NetcdfFile met_tx_netcdfFile = NetcdfFileOpener.open(met_tx_file);
         assertNotNull(met_tx_netcdfFile);
         final Variable u_wind_tx_variable = met_tx_netcdfFile.getVariables().get(11);
@@ -563,15 +573,15 @@ public class NcFileStitcherTest {
     }
 
     @Test
-    public void testDetermineSectionSize() throws IOException, URISyntaxException {
-        final File f1_BT_io_file = getSecondNcFile("F1_BT_io.nc");
+    public void testDetermineSectionSize() throws IOException {
+        final Path f1_BT_io_file = getSecondNcFile("F1_BT_io.nc");
         final NetcdfFile f1_BT_io_netcdfFile = NetcdfFileOpener.open(f1_BT_io_file);
         assertNotNull(f1_BT_io_netcdfFile);
         final Variable f1_BT_io_variable = f1_BT_io_netcdfFile.getVariables().get(0);
 
         assertEquals(1800000, NcFileStitcher.determineSectionSize(0, f1_BT_io_variable));
 
-        final File met_tx_file = getFirstNcFile("met_tx.nc");
+        final Path met_tx_file = getFirstNcFile("met_tx.nc");
         final NetcdfFile met_tx_netcdfFile = NetcdfFileOpener.open(met_tx_file);
         assertNotNull(met_tx_netcdfFile);
         final Variable u_wind_tx_variable = met_tx_netcdfFile.getVariables().get(11);
@@ -579,27 +589,27 @@ public class NcFileStitcherTest {
         assertEquals(260000, NcFileStitcher.determineSectionSize(2, u_wind_tx_variable));
     }
 
-    static File[] getNcFiles(String fileName) throws URISyntaxException {
-        return new File[]{getFirstNcFile(fileName), getSecondNcFile(fileName), getThirdNcFile(fileName)};
+    static Path[] getNcFiles(String fileName) {
+        return new Path[]{getFirstNcFile(fileName), getSecondNcFile(fileName), getThirdNcFile(fileName)};
     }
 
-    private static File getFirstNcFile(String fileName) throws URISyntaxException {
+    private static Path getFirstNcFile(String fileName) {
         return getNcFile(TestUtils.FIRST_FILE_NAME, fileName);
     }
 
-    static File getSecondNcFile(String fileName) throws URISyntaxException {
+    static Path getSecondNcFile(String fileName) {
         return getNcFile(TestUtils.SECOND_FILE_NAME, fileName);
     }
 
-    private static File getThirdNcFile(String fileName) throws URISyntaxException {
+    private static Path getThirdNcFile(String fileName) {
         return getNcFile(TestUtils.THIRD_FILE_NAME, fileName);
     }
 
-    private static File getNcFile(String fileName, String name) throws URISyntaxException {
+    private static Path getNcFile(String fileName, String name) {
         final String fullFileName = "/testing/" + fileName + "/" + name;
         final URL resource = NcFileStitcherTest.class.getResource(fullFileName);
-        URI uri = new URI(resource.toString());
-        return new File(uri.getPath());
+        assertNotNull(resource);
+        return UrlHelper.urlToFile(resource);
     }
 
 }

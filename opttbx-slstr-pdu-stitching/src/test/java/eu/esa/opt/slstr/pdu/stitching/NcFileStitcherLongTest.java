@@ -1,10 +1,9 @@
 package eu.esa.opt.slstr.pdu.stitching;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.dataio.netcdf.NetCdfActivator;
 import org.esa.snap.dataio.netcdf.util.NetcdfFileOpener;
-import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import ucar.ma2.Array;
 import ucar.ma2.DataType;
 import ucar.ma2.InvalidRangeException;
@@ -13,15 +12,19 @@ import ucar.nc2.Dimension;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
-import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * @author Tonio Fincke
@@ -31,26 +34,26 @@ public class NcFileStitcherLongTest {
         NetCdfActivator.activate();
     }
 
-    @Rule
-    public TemporaryFolder tempFolder = new TemporaryFolder();
+    public Path tempFolder = IOHelper.createATempDir();
 
     @Test
     public void testStitchF1_BT_io() throws Exception {
-        File targetDirectory = tempFolder.newFolder("StitchF1_BT_io");
+        final Path targetDirectory = tempFolder.resolve("StitchF1_BT_io");
+        IOHelper.createDirectory(targetDirectory);
 
         final String ncFileName = "F1_BT_io.nc";
         final ImageSize targetImageSize = new ImageSize("io", 21687, 450, 6000, 900);
         final ImageSize[] imageSizes = new ImageSize[1];
         imageSizes[0] = new ImageSize("io", 23687, 450, 2000, 900);
         final Date now = Calendar.getInstance().getTime();
-        final File[] ncFiles = new File[]{NcFileStitcherTest.getSecondNcFile(ncFileName)};
+        final Path[] ncFiles = new Path[]{NcFileStitcherTest.getSecondNcFile(ncFileName)};
 
-        final File stitchedFile = NcFileStitcher.stitchNcFiles(ncFileName, targetDirectory, now, ncFiles,
+        final Path stitchedFile = NcFileStitcher.stitchNcFiles(ncFileName, targetDirectory, now, ncFiles,
                 targetImageSize, imageSizes);
 
         assertNotNull(stitchedFile);
-        assertTrue(stitchedFile.exists());
-        assertEquals(ncFileName, stitchedFile.getName());
+        assertTrue(Files.exists(stitchedFile));
+        assertEquals(ncFileName, stitchedFile.getFileName().toString());
         try (NetcdfFile netcdfFile = NetcdfFileOpener.open(stitchedFile)) {
             assertNotNull(netcdfFile);
             final List<Variable> variables = netcdfFile.getVariables();
@@ -130,7 +133,8 @@ public class NcFileStitcherLongTest {
 
     @Test
     public void testStitchMet_tx() throws IOException, PDUStitchingException, InvalidRangeException, URISyntaxException {
-        File targetDirectory = tempFolder.newFolder("StitchMet_tx");
+        final Path targetDirectory = tempFolder.resolve("StitchMet_tx");
+        IOHelper.createDirectory(targetDirectory);
 
         final String ncFileName = "met_tx.nc";
         final ImageSize targetImageSize = new ImageSize("in", 21687, 64, 6000, 130);
@@ -139,14 +143,14 @@ public class NcFileStitcherLongTest {
         imageSizes[1] = new ImageSize("in", 23687, 64, 2000, 130);
         imageSizes[2] = new ImageSize("in", 25687, 64, 2000, 130);
         final Date now = Calendar.getInstance().getTime();
-        final File[] ncFiles = NcFileStitcherTest.getNcFiles(ncFileName);
+        final Path[] ncFiles = NcFileStitcherTest.getNcFiles(ncFileName);
 
-        final File stitchedFile = NcFileStitcher.stitchNcFiles(ncFileName, targetDirectory, now, ncFiles,
+        final Path stitchedFile = NcFileStitcher.stitchNcFiles(ncFileName, targetDirectory, now, ncFiles,
                 targetImageSize, imageSizes);
 
         assertNotNull(stitchedFile);
-        assertTrue(stitchedFile.exists());
-        assertEquals(ncFileName, stitchedFile.getName());
+        assertTrue(Files.exists(stitchedFile));
+        assertEquals(ncFileName, stitchedFile.getFileName().toString());
         try (NetcdfFile netcdfFile = NetcdfFileOpener.open(stitchedFile)) {
             assertNotNull(netcdfFile);
             final List<Variable> variables = netcdfFile.getVariables();

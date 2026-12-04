@@ -12,8 +12,9 @@ import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
 import javax.swing.text.NumberFormatter;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.ParseException;
@@ -28,11 +29,11 @@ class FootprintMerger extends AbstractElementMerger {
     private static final String NAME_OF_LAT_VARIABLE = "latitude_tx";
     private static final String NAME_OF_LON_VARIABLE = "longitude_tx";
 
-    private final File productDir;
+    private final Path productDir;
     private final NumberFormatter numberFormatter;
     private StringBuilder footprintBuilder;
 
-    FootprintMerger(File productDir) {
+    FootprintMerger(Path productDir) {
         this.productDir = productDir;
         final DecimalFormat format = new DecimalFormat("###0.0000");
         final DecimalFormatSymbols newSymbols = new DecimalFormatSymbols();
@@ -53,8 +54,8 @@ class FootprintMerger extends AbstractElementMerger {
     private String createFootprint(List<Node> fromParents) {
         NetcdfFile geodeticNcFile;
         try {
-            final File file = new File(productDir + File.separator + NAME_OF_GEODETIC_NC_FILE);
-            if (!file.exists()) {
+            final Path file = productDir.resolve(NAME_OF_GEODETIC_NC_FILE);
+            if (!Files.exists(file)) {
                 return createFootprintWithoutNcFile(fromParents);
             }
             geodeticNcFile = NetcdfFileOpener.open(file);

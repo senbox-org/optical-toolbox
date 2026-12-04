@@ -1,42 +1,43 @@
 package eu.esa.opt.slstr.pdu.stitching;
 
 import com.bc.ceres.core.ProgressMonitor;
-import org.junit.Rule;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collection;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.fail;
 
 /**
  * @author Tonio Fincke
  */
 public class SlstrPduStitcherTest {
 
-    @Rule
-    public TemporaryFolder tempFolder = new TemporaryFolder();
+    public Path tempFolder = IOHelper.createATempDir();
 
     @Test
     public void testStitchPDUs_NotEmpty() throws IOException {
-        File targetDirectory = tempFolder.newFolder("StitchPDUs_NotEmpty");
+        final Path targetDirectory = tempFolder.resolve("StitchPDUs_NotEmpty");
 
         try {
-            SlstrPduStitcher.createStitchedSlstrL1BFile(targetDirectory, new File[0], null, ProgressMonitor.NULL);
+            SlstrPduStitcher.createStitchedSlstrL1BFile(targetDirectory, new Path[0], null, ProgressMonitor.NULL);
             fail("Exception expected");
         } catch (Exception e) {
             assertEquals("No product files provided", e.getMessage());
@@ -45,22 +46,23 @@ public class SlstrPduStitcherTest {
 
     @Test
     public void testStitchPDUs_OnlyOneSlstrL1BProductFile() throws Exception {
-        File targetDirectory = tempFolder.newFolder("StitchPDUs_OnlyOneSlstrL1BProductFile");
+        final Path targetDirectory = tempFolder.resolve("StitchPDUs_OnlyOneSlstrL1BProductFile");
+        IOHelper.createDirectories(targetDirectory);
 
-        final File firstSlstrFile = TestUtils.getFirstSlstrFile();
+        final Path firstSlstrFile = TestUtils.getFirstSlstrFile();
 
-        final File stitchedProductFile = SlstrPduStitcher.createStitchedSlstrL1BFile(targetDirectory,
-                new File[]{firstSlstrFile}, null, ProgressMonitor.NULL);
+        final Path stitchedProductFile = SlstrPduStitcher.createStitchedSlstrL1BFile(targetDirectory,
+                new Path[]{firstSlstrFile}, null, ProgressMonitor.NULL);
 
-        final File slstrFileParentDirectory = firstSlstrFile.getParentFile();
+        final Path slstrFileParentDirectory = firstSlstrFile.getParent();
         assertNotNull(stitchedProductFile);
-        final File stitchedProductFileParentDirectory = stitchedProductFile.getParentFile();
-        assertEquals(slstrFileParentDirectory.getName(), stitchedProductFileParentDirectory.getName());
-        assertEquals(targetDirectory, stitchedProductFileParentDirectory.getParentFile());
-        final File[] files = slstrFileParentDirectory.listFiles();
+        final Path stitchedProductFileParentDirectory = stitchedProductFile.getParent();
+        assertEquals(slstrFileParentDirectory.getFileName(), stitchedProductFileParentDirectory.getFileName());
+        assertEquals(targetDirectory, stitchedProductFileParentDirectory.getParent());
+        final Collection<Path> files = IOHelper.listFiles(slstrFileParentDirectory);
         assertNotNull(files);
-        for (File slstrFile : files) {
-            assert (new File(stitchedProductFileParentDirectory, slstrFile.getName()).exists());
+        for (Path slstrFile : files) {
+            assert (Files.exists(stitchedProductFileParentDirectory.resolve(slstrFile.getFileName())));
         }
     }
 
@@ -102,9 +104,9 @@ public class SlstrPduStitcherTest {
     @Test
     public void testCollectFiles() throws IOException, URISyntaxException {
         List<String> ncFiles = new ArrayList<>();
-        final File[] slstrFiles = TestUtils.getSlstrFiles();
-        for (File slstrFile : slstrFiles) {
-            SlstrPduStitcher.collectFiles(ncFiles, createXmlDocument(Files.newInputStream(slstrFile.toPath())));
+        final Path[] slstrFiles = TestUtils.getSlstrFiles();
+        for (Path slstrFile : slstrFiles) {
+            SlstrPduStitcher.collectFiles(ncFiles, createXmlDocument(Files.newInputStream(slstrFile)));
         }
 
         assertEquals(3, ncFiles.size());

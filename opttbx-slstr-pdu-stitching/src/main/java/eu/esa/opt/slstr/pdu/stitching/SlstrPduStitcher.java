@@ -4,6 +4,7 @@ import com.bc.ceres.binding.ConversionException;
 import com.bc.ceres.binding.converters.DateFormatConverter;
 import com.bc.ceres.core.Assert;
 import com.bc.ceres.core.ProgressMonitor;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.slstr.pdu.stitching.manifest.ManifestMerger;
 import org.esa.snap.runtime.EngineConfig;
 import org.w3c.dom.Document;
@@ -13,16 +14,16 @@ import org.xml.sax.SAXException;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.TransformerException;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Collection;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -40,7 +41,7 @@ public class SlstrPduStitcher {
             new DateFormatConverter(new SimpleDateFormat("yyyyMMdd'T'HHmmss"));
     private static final ImageSize NULL_IMAGE_SIZE = new ImageSize("null", 0, 0, 0, 0);
 
-    public static File createStitchedSlstrL1BFile(File targetDirectory, File[] slstrProductFiles, String productName,
+    public static Path createStitchedSlstrL1BFile(Path targetDirectory, Path[] slstrProductFiles, String productName,
                                                   ProgressMonitor pm)
             throws IllegalArgumentException, IOException, PDUStitchingException,
             ParserConfigurationException,  TransformerException {
@@ -50,25 +51,25 @@ public class SlstrPduStitcher {
 
         final Date now = Calendar.getInstance().getTime();
         if (slstrProductFiles.length == 1) {
-            final File originalParentDirectory = slstrProductFiles[0].getParentFile();
-            final String parentDirectoryName = originalParentDirectory.getName();
-            File stitchedParentDirectory;
+            final Path originalParentDirectory = slstrProductFiles[0].getParent();
+            final String parentDirectoryName = originalParentDirectory.getFileName().toString();
+            final Path stitchedParentDirectory;
             if (productName == null) {
-                stitchedParentDirectory = new File(targetDirectory, parentDirectoryName);
+                stitchedParentDirectory = targetDirectory.resolve(parentDirectoryName);
             } else {
-                stitchedParentDirectory = new File(targetDirectory, productName);
+                stitchedParentDirectory = targetDirectory.resolve(productName);
             }
-            if (stitchedParentDirectory.exists()) {
+            if (Files.exists(stitchedParentDirectory)) {
                 throw new PDUStitchingException("Target file directory already exists");
             }
-            Files.copy(originalParentDirectory.getParentFile().toPath(), stitchedParentDirectory.toPath());
-            final File[] files = originalParentDirectory.listFiles();
+            Files.copy(originalParentDirectory.getParent(), stitchedParentDirectory);
+            final Collection<Path> files = IOHelper.listFiles(originalParentDirectory);
             long productSize = 0;
             if (files != null) {
-                for (File originalFile : files) {
-                    final File newFile = new File(stitchedParentDirectory, originalFile.getName());
-                    Files.copy(originalFile.toPath(), newFile.toPath());
-                    productSize += newFile.length();
+                for (Path originalFile : files) {
+                    final Path newFile = stitchedParentDirectory.resolve(originalFile.getFileName());
+                    Files.copy(originalFile, newFile);
+                    productSize += Files.size(newFile);
                 }
             }
             return createManifestFile(slstrProductFiles, stitchedParentDirectory, now, productSize);
@@ -78,8 +79,8 @@ public class SlstrPduStitcher {
         List<String> ncFileNames = new ArrayList<>();
         Map<String, ImageSize[]> idToImageSizes = new HashMap<>();
         for (int i = 0; i < slstrProductFiles.length; i++) {
-            slstrNameDecompositions[i] = decomposeSlstrName(slstrProductFiles[i].getParentFile().getName());
-            manifestDocuments[i] = createXmlDocument(new FileInputStream(slstrProductFiles[i]));
+            slstrNameDecompositions[i] = decomposeSlstrName(slstrProductFiles[i].getParent().getFileName().toString());
+            manifestDocuments[i] = createXmlDocument(Files.newInputStream(slstrProductFiles[i]));
             final ImageSize[] imageSizes = ImageSizeHandler.extractImageSizes(manifestDocuments[i]);
             for (ImageSize imageSize : imageSizes) {
                 if (idToImageSizes.containsKey(imageSize.getIdentifier())) {
@@ -98,11 +99,11 @@ public class SlstrPduStitcher {
         if (stitchedProductFileName == null) {
             stitchedProductFileName = createParentDirectoryNameOfStitchedFile(slstrNameDecompositions, now);
         }
-        File stitchedProductFileParentDirectory = new File(targetDirectory, stitchedProductFileName);
-        if (stitchedProductFileParentDirectory.exists()) {
+        final Path stitchedProductFileParentDirectory = targetDirectory.resolve(stitchedProductFileName);
+        if (Files.exists(stitchedProductFileParentDirectory)) {
             throw new PDUStitchingException("Target file directory already exists");
         }
-        if (!stitchedProductFileParentDirectory.mkdirs()) {
+        if (!IOHelper.createDirectories(stitchedProductFileParentDirectory)) {
             throw new PDUStitchingException("Could not create product directory");
         }
         Map<String, ImageSize> idToTargetImageSize = new HashMap<>();
@@ -110,7 +111,7 @@ public class SlstrPduStitcher {
             idToTargetImageSize.put(id, ImageSizeHandler.createTargetImageSize(idToImageSizes.get(id)));
         }
         long productSize = 0;
-        File manifestFile;
+        Path manifestFile;
         pm.beginTask("Stitching SLSTR L1B Product Dissemination Units", ncFileNames.size() + 1);
         try {
             for (int i = 0; i < ncFileNames.size(); i++) {
@@ -118,7 +119,7 @@ public class SlstrPduStitcher {
                 String[] splitFileName = ncFileName.split("/");
                 final String displayFileName = splitFileName[splitFileName.length - 1];
                 pm.setSubTaskName(MessageFormat.format("Stitching ''{0}''", displayFileName));
-                List<File> ncFiles = new ArrayList<>();
+                List<Path> ncFiles = new ArrayList<>();
                 List<ImageSize> imageSizeList = new ArrayList<>();
                 String id = ncFileName.substring(ncFileName.length() - 5, ncFileName.length() - 3);
                 if (id.equals("tx")) {
@@ -134,20 +135,20 @@ public class SlstrPduStitcher {
                     Arrays.fill(imageSizes, NULL_IMAGE_SIZE);
                 }
                 for (int j = 0; j < slstrProductFiles.length; j++) {
-                    File slstrProductFile = slstrProductFiles[j];
-                    File ncFile = new File(slstrProductFile.getParentFile(), ncFileName);
-                    if (ncFile.exists()) {
+                    final Path slstrProductFile = slstrProductFiles[j];
+                    final Path ncFile = slstrProductFile.getParent().resolve(ncFileName);
+                    if (Files.exists(ncFile)) {
                         ncFiles.add(ncFile);
                         imageSizeList.add(imageSizes[j]);
                     }
                 }
                 if (ncFiles.size() > 0) {
-                    final File[] ncFilesArray = ncFiles.toArray(new File[ncFiles.size()]);
+                    final Path[] ncFilesArray = ncFiles.toArray(new Path[0]);
                     final ImageSize[] imageSizeArray = imageSizeList.toArray(new ImageSize[imageSizeList.size()]);
                     logger.log(Level.INFO, "Stitch " + displayFileName);
                     NcFileStitcher.stitchNcFiles(ncFileName, stitchedProductFileParentDirectory, now,
                             ncFilesArray, targetImageSize, imageSizeArray);
-                    productSize += new File(stitchedProductFileParentDirectory, ncFileName).length();
+                    productSize += Files.size(stitchedProductFileParentDirectory.resolve(ncFileName));
                 }
                 if (pm.isCanceled()) {
                     return null;
@@ -164,7 +165,7 @@ public class SlstrPduStitcher {
         return manifestFile;
     }
 
-    private static File createManifestFile(File[] manifestFiles, File stitchedParentDirectory, Date now, long productSize)
+    private static Path createManifestFile(Path[] manifestFiles, Path stitchedParentDirectory, Date now, long productSize)
             throws ParserConfigurationException, PDUStitchingException, IOException, TransformerException {
         return new ManifestMerger().createMergedManifest(manifestFiles, now, stitchedParentDirectory, productSize);
     }

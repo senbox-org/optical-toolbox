@@ -10,7 +10,7 @@ import ucar.nc2.Dimension;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -28,8 +28,8 @@ class NcFileStitcher {
     private static final String PRODUCT_NAME = "product_name";
     private static final String CREATION_TIME = "creation_time";
 
-    static File stitchNcFiles(String fileName, File targetDirectory, Date creationDate,
-                              File[] ncFiles, ImageSize targetImageSize, ImageSize[] imageSizes) throws IOException, PDUStitchingException {
+    static Path stitchNcFiles(String fileName, Path targetDirectory, Date creationDate,
+                              Path[] ncFiles, ImageSize targetImageSize, ImageSize[] imageSizes) throws IOException, PDUStitchingException {
         NetcdfFile[] inputFiles = new NetcdfFile[ncFiles.length];
         List<Attribute>[] globalAttributes = new ArrayList[ncFiles.length];
         List<Dimension>[] dimensions = new List[ncFiles.length];
@@ -40,9 +40,9 @@ class NcFileStitcher {
             dimensions[i] = inputFiles[i].getDimensions();
             variables[i] = inputFiles[i].getVariables();
         }
-        final File file = new File(targetDirectory, fileName);
-        final SlstrNFileWritable netcdfWriteable = new SlstrNFileWritable(file.getAbsolutePath());
-        setGlobalAttributes(netcdfWriteable, globalAttributes, targetDirectory.getName(), creationDate);
+        final Path file = targetDirectory.resolve(fileName);
+        final SlstrNFileWritable netcdfWriteable = new SlstrNFileWritable(file.toAbsolutePath().toString());
+        setGlobalAttributes(netcdfWriteable, globalAttributes, targetDirectory.getFileName().toString(), creationDate);
         setDimensions(netcdfWriteable, dimensions, targetImageSize, variables);
         final Map<String, Array> variableToArrayMap =
                 defineVariables(netcdfWriteable, variables, targetImageSize, imageSizes);

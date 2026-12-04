@@ -1,5 +1,6 @@
 package eu.esa.opt.slstr.pdu.stitching.manifest;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.slstr.pdu.stitching.PDUStitchingException;
 import org.esa.snap.core.util.StringUtils;
 import org.w3c.dom.Document;
@@ -8,11 +9,11 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.nio.channels.FileChannel;
+import java.nio.channels.ByteChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
@@ -22,17 +23,17 @@ import java.util.List;
  */
 class DataObjectMerger extends AbstractElementMerger {
 
-    private final String fileLocation;
+    private final Path fileLocation;
 
-    DataObjectMerger(String fileLocation) {
+    DataObjectMerger(Path fileLocation) {
         this.fileLocation = fileLocation;
     }
 
     @Override
     public void mergeNodes(List<Node> fromParents, Element toParent, Document toDocument) throws PDUStitchingException {
         final String fileName = getFileName(fromParents, toParent);
-        final File file = getFile(fileName, toParent);
-        final long size = file.length();
+        final Path file = getFile(fileName, toParent);
+        final long size = IOHelper.size(file);
         final Element byteStreamElement = toDocument.createElement("byteStream");
         toParent.appendChild(byteStreamElement);
         byteStreamElement.setAttribute("mimeType", "application/x-netcdf");
@@ -52,13 +53,13 @@ class DataObjectMerger extends AbstractElementMerger {
         addTextToNode(checksumElement, checksum, toDocument);
     }
 
-    private File getFile(String fileName, Element toParent) throws PDUStitchingException {
+    private Path getFile(String fileName, Element toParent) throws PDUStitchingException {
         if (StringUtils.isNullOrEmpty(fileName)) {
             throw new PDUStitchingException(
                     "No href attribute given for dataObject with ID " + toParent.getAttribute("ID"));
         }
-        final File file = new File(fileLocation, fileName);
-        if (!file.exists()) {
+        final Path file = fileLocation.resolve(fileName);
+        if (!Files.exists(file)) {
             throw new PDUStitchingException(
                     "Invalid href attribute given for dataObject with ID " + toParent.getAttribute("ID"));
         }
@@ -100,12 +101,9 @@ class DataObjectMerger extends AbstractElementMerger {
     }
 
     //package local for testing
-    static String getChecksum(File file) {
-        FileInputStream inputStream = null;
-        try {
-            inputStream = new FileInputStream(file);
+    static String getChecksum(Path file) {
+        try (ByteChannel channel = Files.newByteChannel(file)) {
             MessageDigest md = MessageDigest.getInstance("MD5");
-            FileChannel channel = inputStream.getChannel();
             ByteBuffer buff = ByteBuffer.allocate(2048);
             while (channel.read(buff) != -1) {
                 buff.flip();
@@ -120,14 +118,6 @@ class DataObjectMerger extends AbstractElementMerger {
             return digestResult.toString();
         } catch (NoSuchAlgorithmException | IOException e) {
             return "";
-        } finally {
-            if (inputStream != null) {
-                try {
-                    inputStream.close();
-                } catch (IOException e) {
-
-                }
-            }
         }
     }
 

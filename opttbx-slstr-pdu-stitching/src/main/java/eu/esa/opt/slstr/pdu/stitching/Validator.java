@@ -7,7 +7,8 @@ import org.xml.sax.SAXException;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.text.MessageFormat;
 import java.util.Arrays;
@@ -20,12 +21,12 @@ public class Validator {
 
     private static final String SLSTR_L1B_NAME_PATTERN = "S3.?_SL_1_RBT_.*(.SEN3)?";
 
-    public static void validate(File[] manifestFiles) throws IOException {
+    public static void validate(Path[] manifestFiles) throws IOException {
         final String msg = "Cannot create document from manifest XML file";
         Document[] manifests = new Document[manifestFiles.length];
         try {
             for (int i = 0; i < manifestFiles.length; i++) {
-                manifests[i] = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifestFiles[i]);
+                manifests[i] = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(Files.newInputStream(manifestFiles[i]));
             }
         } catch (SAXException | ParserConfigurationException e) {
             throw new IOException(MessageFormat.format("{0}: {1}", msg, e.getMessage()));
@@ -38,7 +39,7 @@ public class Validator {
         }
     }
 
-    static void validateSlstrProductFiles(File[] slstrProductFiles) throws PDUStitchingException {
+    static void validateSlstrProductFiles(Path[] slstrProductFiles) throws PDUStitchingException {
         if (slstrProductFiles.length == 0) {
             throw new IllegalArgumentException("No product files provided");
         }
@@ -48,12 +49,12 @@ public class Validator {
             if (slstrProductFiles[i] == null) {
                 throw new PDUStitchingException("File must not be null");
             }
-            if (!slstrProductFiles[i].getName().equals("xfdumanifest.xml")) {
-                slstrProductFiles[i] = new File(slstrProductFiles[i], "xfdumanifest.xml");
+            if (!slstrProductFiles[i].getFileName().toString().equals("xfdumanifest.xml")) {
+                slstrProductFiles[i] = slstrProductFiles[i].resolve("xfdumanifest.xml");
             }
-            if (!slstrProductFiles[i].getName().equals("xfdumanifest.xml") ||
-                    slstrProductFiles[i].getParentFile() == null ||
-                    !slstrNamePattern.matcher(slstrProductFiles[i].getParentFile().getName()).matches()) {
+            if (!slstrProductFiles[i].getFileName().toString().equals("xfdumanifest.xml") ||
+                    slstrProductFiles[i].getParent() == null ||
+                    !slstrNamePattern.matcher(slstrProductFiles[i].getParent().getFileName().toString()).matches()) {
                 throw new IllegalArgumentException("The PDU Stitcher only supports SLSTR L1B products");
             }
         }

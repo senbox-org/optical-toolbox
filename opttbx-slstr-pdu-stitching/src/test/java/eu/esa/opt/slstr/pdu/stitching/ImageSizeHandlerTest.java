@@ -1,5 +1,6 @@
 package eu.esa.opt.slstr.pdu.stitching;
 
+import com.bc.ceres.core.runtime.internal.UrlHelper;
 import org.junit.Assert;
 import org.junit.Test;
 import org.w3c.dom.Document;
@@ -7,13 +8,11 @@ import org.xml.sax.SAXException;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static junit.framework.TestCase.assertEquals;
 
@@ -23,22 +22,22 @@ import static junit.framework.TestCase.assertEquals;
 public class ImageSizeHandlerTest {
 
     @Test
-    public void testExtractImageSizes() throws IOException, URISyntaxException {
+    public void testExtractImageSizes() throws IOException {
         final ImageSize[] imageSizes1 =
-                ImageSizeHandler.extractImageSizes(createXmlDocument(Files.newInputStream(getFirstSlstrFile().toPath())));
+                ImageSizeHandler.extractImageSizes(createXmlDocument(Files.newInputStream(getFirstSlstrFile())));
         assertEquals(2, imageSizes1.length);
         assertEquals(new ImageSize("tn", 21687, 64, 2000, 130), imageSizes1[0]);
         assertEquals(new ImageSize("to", 21687, 64, 2000, 130), imageSizes1[1]);
 
         final ImageSize[] imageSizes2 =
-                ImageSizeHandler.extractImageSizes(createXmlDocument(Files.newInputStream(getSecondSlstrFile().toPath())));
+                ImageSizeHandler.extractImageSizes(createXmlDocument(Files.newInputStream(getSecondSlstrFile())));
         assertEquals(3, imageSizes2.length);
         assertEquals(new ImageSize("tn", 23687, 64, 2000, 130), imageSizes2[0]);
         assertEquals(new ImageSize("io", 23687, 450, 2000, 900), imageSizes2[1]);
         assertEquals(new ImageSize("to", 23687, 64, 2000, 130), imageSizes2[2]);
 
         final ImageSize[] imageSizes3 =
-                ImageSizeHandler.extractImageSizes(createXmlDocument(Files.newInputStream(getThirdSlstrFile().toPath())));
+                ImageSizeHandler.extractImageSizes(createXmlDocument(Files.newInputStream(getThirdSlstrFile())));
         assertEquals(2, imageSizes3.length);
         assertEquals(new ImageSize("tn", 25687, 64, 2000, 130), imageSizes3[0]);
         assertEquals(new ImageSize("to", 25687, 64, 2000, 130), imageSizes3[1]);
@@ -70,23 +69,23 @@ public class ImageSizeHandlerTest {
         }
     }
 
-    private static File getFirstSlstrFile() throws URISyntaxException {
+    private static Path getFirstSlstrFile() {
         return getResource(TestUtils.FIRST_FILE_NAME);
     }
 
-    private static File getSecondSlstrFile() throws URISyntaxException {
+    private static Path getSecondSlstrFile() {
         return getResource(TestUtils.SECOND_FILE_NAME);
     }
 
-    private static File getThirdSlstrFile() throws URISyntaxException {
+    private static Path getThirdSlstrFile() {
         return getResource(TestUtils.THIRD_FILE_NAME);
     }
 
-    private static File getResource(String fileName) throws URISyntaxException {
+    private static Path getResource(String fileName) {
         final String fullFileName = "/testing/" + fileName + "/xfdumanifest.xml";
         final URL resource = ImageSizeHandlerTest.class.getResource(fullFileName);
-        URI uri = new URI(resource.toString());
-        return new File(uri.getPath());
+        Assert.assertNotNull(resource);
+        return UrlHelper.urlToFile(resource);
     }
 
 }

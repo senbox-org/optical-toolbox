@@ -1,5 +1,6 @@
 package eu.esa.opt.slstr.pdu.stitching.manifest;
 
+import com.bc.ceres.core.runtime.internal.UrlHelper;
 import eu.esa.opt.slstr.pdu.stitching.PDUStitchingException;
 import org.junit.Test;
 import org.w3c.dom.Document;
@@ -9,12 +10,14 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 import javax.xml.parsers.ParserConfigurationException;
-import java.io.File;
 import java.io.IOException;
+import java.net.URL;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 
 /**
@@ -45,7 +48,10 @@ public class FootprintMergerTest {
         final Element manifestElement = manifest.createElement("sentinel-safe:footprint");
         manifest.appendChild(manifestElement);
 
-        new FootprintMerger(new File(FootprintMergerTest.class.getResource("/testing/manifest").getFile())).mergeNodes(fromParents, manifestElement, manifest);
+        final URL url = DataObjectMergerTest.class.getResource("/testing/manifest");
+        assertNotNull(url);
+        final Path path = UrlHelper.urlToFile(url);
+        new FootprintMerger(path).mergeNodes(fromParents, manifestElement, manifest);
 
         final NodeList manifestElementChildNodes = manifestElement.getChildNodes();
         assertEquals(1, manifestElementChildNodes.getLength());
@@ -86,7 +92,10 @@ public class FootprintMergerTest {
         final Element manifestElement = manifest.createElement("sentinel-safe:footprint");
         manifest.appendChild(manifestElement);
 
-        new FootprintMerger(new File(FootprintMergerTest.class.getResource("../").getFile())).mergeNodes(fromParents, manifestElement, manifest);
+        final URL url = FootprintMergerTest.class.getResource("../");
+        assertNotNull(url);
+        final Path path = UrlHelper.urlToFile(url);
+        new FootprintMerger(path).mergeNodes(fromParents, manifestElement, manifest);
 
         final NodeList manifestElementChildNodes = manifestElement.getChildNodes();
         assertEquals(1, manifestElementChildNodes.getLength());

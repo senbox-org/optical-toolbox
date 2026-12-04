@@ -22,7 +22,7 @@ import org.esa.snap.core.util.io.WildcardMatcher;
 import org.w3c.dom.Document;
 import org.w3c.dom.NodeList;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.text.ParseException;
@@ -67,9 +67,9 @@ public class PDUStitchingOp extends Operator {
     @Parameter(description = "The directory to which the stitched product shall be written.\n" +
             "Within this directory, a folder of the SLSTR L1B naming format will be created.\n" +
             "If no target directory is given, the product will be written to the user directory.")
-    private File targetDir;
+    private Path targetDir;
 
-    private File[] files;
+    private Path[] files;
 
     @Override
     public void initialize() throws OperatorException {
@@ -77,15 +77,15 @@ public class PDUStitchingOp extends Operator {
                 (sourceProductPaths == null || sourceProductPaths.length == 0)) {
             throw new OperatorException("Either 'sourceProducts' pr 'sourceProductPaths' must be set");
         }
-        final Set<File> filesByProduct = getSourceProductsFileSet(sourceProducts);
-        final Set<File> filesByPath = getSourceProductsPathFileSet(sourceProductPaths, getLogger());
+        final Set<Path> filesByProduct = getSourceProductsFileSet(sourceProducts);
+        final Set<Path> filesByPath = getSourceProductsPathFileSet(sourceProductPaths, getLogger());
         filesByPath.addAll(filesByProduct);
-        files = filesByPath.toArray(new File[0]);
+        files = filesByPath.toArray(new Path[0]);
         if (files.length == 0) {
             throw new OperatorException("No PDUs to be stitched could be found.");
         }
-        if (targetDir == null || StringUtils.isNullOrEmpty(targetDir.getAbsolutePath())) {
-            targetDir = new File(SystemUtils.getUserHomeDir().getPath());
+        if (targetDir == null || StringUtils.isNullOrEmpty(targetDir.toAbsolutePath().toString())) {
+            targetDir = Path.of(SystemUtils.getUserHomeDir().toString());
         }
         try {
             setTargetProduct(createTargetProduct(files));
@@ -94,7 +94,7 @@ public class PDUStitchingOp extends Operator {
         }
     }
 
-    private Product createTargetProduct(File[] slstrProductFiles) throws PDUStitchingException, IOException {
+    private Product createTargetProduct(Path[] slstrProductFiles) throws PDUStitchingException, IOException {
         Validator.validateSlstrProductFiles(slstrProductFiles);
         SlstrPduStitcher.SlstrNameDecomposition[] slstrNameDecompositions =
                 new SlstrPduStitcher.SlstrNameDecomposition[slstrProductFiles.length];
@@ -106,8 +106,8 @@ public class PDUStitchingOp extends Operator {
         List<ProductData.UTC> stopTimes = new ArrayList<>();
         for (int i = 0; i < slstrProductFiles.length; i++) {
             slstrNameDecompositions[i] =
-                    SlstrPduStitcher.decomposeSlstrName(slstrProductFiles[i].getParentFile().getName());
-            manifestDocuments[i] = SlstrPduStitcher.createXmlDocument(Files.newInputStream(slstrProductFiles[i].toPath()));
+                    SlstrPduStitcher.decomposeSlstrName(slstrProductFiles[i].getParent().getFileName().toString());
+            manifestDocuments[i] = SlstrPduStitcher.createXmlDocument(Files.newInputStream(slstrProductFiles[i]));
             final ImageSize[] imageSizes = ImageSizeHandler.extractImageSizes(manifestDocuments[i]);
             for (ImageSize imageSize : imageSizes) {
                 if (idToImageSizes.containsKey(imageSize.getIdentifier())) {
@@ -274,7 +274,7 @@ public class PDUStitchingOp extends Operator {
             Product targetProduct = getTargetProduct();
             int workload = targetProduct.getNumBands() + targetProduct.getNumTiePointGrids();
             pm.beginTask("Stitching SLSTR L1B Product Dissemination Units", 4 * workload);
-            File stitchedSlstrL1BFile = SlstrPduStitcher.createStitchedSlstrL1BFile(targetDir, files,
+            final Path stitchedSlstrL1BFile = SlstrPduStitcher.createStitchedSlstrL1BFile(targetDir, files,
                     targetProduct.getName(), new SubProgressMonitor(pm, 3 * workload));
             if (stitchedSlstrL1BFile == null) {
                 throw new OperatorException("SLSTR L1B manifest file is missing");
@@ -320,8 +320,8 @@ public class PDUStitchingOp extends Operator {
         }
     }
 
-    private static Set<File> getSourceProductsFileSet(Product[] sourceProducts) {
-        Set<File> sourceProductFileSet = new TreeSet<>();
+    private static Set<Path> getSourceProductsFileSet(Product[] sourceProducts) {
+        Set<Path> sourceProductFileSet = new TreeSet<>();
         if (sourceProducts != null) {
             for (Product sourceProduct : sourceProducts) {
                 sourceProductFileSet.add(sourceProduct.getFileLocation());
@@ -330,8 +330,8 @@ public class PDUStitchingOp extends Operator {
         return sourceProductFileSet;
     }
 
-    public static Set<File> getSourceProductsPathFileSet(String[] sourceProductPaths, Logger logger) {
-        Set<File> sourceProductFileSet = new TreeSet<>();
+    public static Set<Path> getSourceProductsPathFileSet(String[] sourceProductPaths, Logger logger) {
+        Set<Path> sourceProductFileSet = new TreeSet<>();
         String[] paths = trimSourceProductPaths(sourceProductPaths);
         if (paths != null && paths.length != 0) {
             for (String path : paths) {

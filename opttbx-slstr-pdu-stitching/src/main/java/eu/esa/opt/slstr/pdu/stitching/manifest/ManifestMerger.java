@@ -3,7 +3,12 @@ package eu.esa.opt.slstr.pdu.stitching.manifest;
 import eu.esa.opt.slstr.pdu.stitching.ImageSize;
 import eu.esa.opt.slstr.pdu.stitching.ImageSizeHandler;
 import eu.esa.opt.slstr.pdu.stitching.PDUStitchingException;
-import org.w3c.dom.*;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+import org.w3c.dom.Text;
 import org.xml.sax.SAXException;
 
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -14,7 +19,12 @@ import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.StringWriter;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -26,16 +36,16 @@ public class ManifestMerger {
 
     private Date creationTime;
     private static DefaultMerger defaultMerger;
-    private File productDir;
+    private Path productDir;
     private long productSize;
 
     private ImageSize[][] imageSizes;
     private static final String[] discerningAttributesNames = {"ID", "name", "grid", "view", "element", "type", "role"};
 
-    public File createMergedManifest(File[] manifestFiles, Date creationTime, File productDir, long productSize)
+    public Path createMergedManifest(Path[] manifestFiles, Date creationTime, Path productDir, long productSize)
             throws IOException, TransformerException, PDUStitchingException, ParserConfigurationException {
         final Document document = mergeManifests(manifestFiles, creationTime, productDir, productSize);
-        final File manifestFile = new File(productDir, "xfdumanifest.xml");
+        final Path manifestFile = productDir.resolve("xfdumanifest.xml");
         final TransformerFactory transformerFactory = TransformerFactory.newInstance();
         transformerFactory.setAttribute("indent-number", 2);
         final Transformer transformer = transformerFactory.newTransformer();
@@ -49,13 +59,13 @@ public class ManifestMerger {
         transformer.transform(domSource, streamResult);
         String docAsString = stringWriter.toString();
         docAsString = docAsString.replace(" standalone=\"no\"", "");
-        final FileWriter fileWriter = new FileWriter(manifestFile);
+        final Writer fileWriter = Files.newBufferedWriter(manifestFile);
         fileWriter.write(docAsString);
         fileWriter.close();
         return manifestFile;
     }
 
-    private Document mergeManifests(File[] manifestFiles, Date creationTime, File productDir, long productSize) throws IOException, PDUStitchingException, ParserConfigurationException {
+    private Document mergeManifests(Path[] manifestFiles, Date creationTime, Path productDir, long productSize) throws IOException, PDUStitchingException, ParserConfigurationException {
         this.creationTime = creationTime;
         this.productDir = productDir;
         this.productSize = productSize;
@@ -63,7 +73,7 @@ public class ManifestMerger {
         final List<Node> manifestList = new ArrayList<>();
         imageSizes = new ImageSize[manifestFiles.length][];
         for (int i = 0; i < manifestFiles.length; i++) {
-            final FileInputStream inputStream = new FileInputStream(manifestFiles[i]);
+            final InputStream inputStream = Files.newInputStream(manifestFiles[i]);
             final Document xmlDocument = createXmlDocument(inputStream);
             imageSizes[i] = ImageSizeHandler.extractImageSizes(xmlDocument);
             manifestList.add(xmlDocument);
@@ -87,7 +97,7 @@ public class ManifestMerger {
     private ElementMerger getElementMerger(String elementName) {
         switch (elementName) {
             case "dataObject":
-                return new DataObjectMerger(productDir.getAbsolutePath());
+                return new DataObjectMerger(productDir.toAbsolutePath());
             case "slstr:nadirImageSize":
             case "slstr:obliqueImageSize":
                 return new ImageSizesMerger();
@@ -106,7 +116,7 @@ public class ManifestMerger {
             case "sentinel3:creationTime":
                 return new CreationTimeMerger(creationTime);
             case "sentinel3:productName":
-                return new ProductNameMerger(productDir.getName());
+                return new ProductNameMerger(productDir.getFileName().toString());
             case "sentinel3:productSize":
                 return new ProductSizeMerger(productSize);
             case "slstr:min":
