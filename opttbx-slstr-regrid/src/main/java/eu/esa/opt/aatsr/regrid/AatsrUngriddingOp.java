@@ -20,7 +20,7 @@ import org.esa.snap.core.gpf.pointop.SourceSampleConfigurer;
 import org.esa.snap.core.gpf.pointop.TargetSampleConfigurer;
 import org.esa.snap.core.gpf.pointop.WritableSample;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +45,7 @@ public class AatsrUngriddingOp extends PixelOperator {
 
     // notNull does not work - test is applied in dialog after processing has occurred?
     @Parameter(notNull = false, description = "L1B characterisation file is needed to specify first forward pixel and first nadir pixel")
-    private File L1BCharacterisationFile;
+    private Path L1BCharacterisationFile;
 
     @Parameter(label = "Use pixel corner as reference", defaultValue = "true", description = "Choose the pixel coordinate reference point for use in the output file. \nCheck for Corner (default), un-check for Centre.")
     private boolean cornerReferenceFlag = true;
@@ -60,7 +60,7 @@ public class AatsrUngriddingOp extends PixelOperator {
     private boolean enableFOV = false;
 
     //@Parameter ( description = "AATSR FOV calibration measurement file")
-    private File FOVMeasurementFile;
+    private Path FOVMeasurementFile;
 
     //@Parameter (label = "Extent of IFOV to report", defaultValue = "0.4", description = "Extent of IFOV to report as distance in pixel projection")
     private double pixelIFOVReportingExtent = 0.4;
@@ -251,7 +251,7 @@ public class AatsrUngriddingOp extends PixelOperator {
         //1	<l1b-characterisation-file> 	"./CH1_Files/ATS_CH1_AX"	L1B characterisation file
         if (L1BCharacterisationFile != null) {
             try {
-                parameters.parseCharacterisationFile(this.L1BCharacterisationFile.getPath(), getLogger());
+                parameters.parseCharacterisationFile(this.L1BCharacterisationFile.toString(), getLogger());
             } catch (IOException e) {
                 throw new OperatorException(e.getMessage());
             }
@@ -267,7 +267,7 @@ public class AatsrUngriddingOp extends PixelOperator {
         //2	<fov-measurement-file> 	"./FOV_measurements/10310845.SFV"	AATSR FOV calibration measurement file
         if (enableFOV) {
             try {
-                parameters.parseRawIFOV(this.FOVMeasurementFile.getPath(), getLogger());
+                parameters.parseRawIFOV(this.FOVMeasurementFile, getLogger());
             } catch (IOException e) {
                 throw new OperatorException("Could not open raw FOV data, check input filename", e.getCause());
             }

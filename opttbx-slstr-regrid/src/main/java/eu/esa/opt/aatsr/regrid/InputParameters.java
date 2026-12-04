@@ -23,12 +23,13 @@ package eu.esa.opt.aatsr.regrid;
 import org.esa.snap.core.gpf.OperatorException;
 
 import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.Reader;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
@@ -65,12 +66,12 @@ public class InputParameters {
 
     void parseCharacterisationFile(String L1BCharacterisationFileLocation, Logger logger) throws IOException {
         // This method reads the first nadir & forward pixel numbers from the L1B characterisation file
-        File binaryFile = new File(L1BCharacterisationFileLocation);
-        if (!binaryFile.exists()) {
+        final Path binaryFile = Path.of(L1BCharacterisationFileLocation);
+        if (!Files.exists(binaryFile)) {
             throw new RuntimeException();
         }
         // Read all the data as bytes into an array
-        FileInputStream input = new FileInputStream(binaryFile);
+        final InputStream input = Files.newInputStream(binaryFile);
         byte[] data = new byte[1800];
         int read = input.read(data, 0, 1800);
         if (read <= 0) {
@@ -99,13 +100,13 @@ public class InputParameters {
         return bb.getInt();
     }
 
-    void parseRawIFOV(String FOVMeasurementFileLocation, Logger logger) throws IOException {
+    void parseRawIFOV(Path FOVMeasurementFileLocation, Logger logger) throws IOException {
         // This function extracts the raw FOV from AATSR calibration measurements following the methodology established by Dave Smith (RAL)
         /* This code has been translated from IDL code provided by RAL */
         // Read all the lines from the file and place in an array for convenience
         List<String> lines = new ArrayList<>();
         String line;
-        FileReader fileReader = new FileReader(FOVMeasurementFileLocation);
+        final Reader fileReader = Files.newBufferedReader(FOVMeasurementFileLocation);
         BufferedReader bufferedReader = new BufferedReader(fileReader);
         while ((line = bufferedReader.readLine()) != null) {
             lines.add(line);
