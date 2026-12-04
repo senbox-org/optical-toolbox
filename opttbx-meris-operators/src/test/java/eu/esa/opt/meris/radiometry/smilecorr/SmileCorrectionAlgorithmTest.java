@@ -21,6 +21,7 @@ package eu.esa.opt.meris.radiometry.smilecorr;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 /**
  * @author muhammad.bc.
@@ -33,5 +34,9 @@ public class SmileCorrectionAlgorithmTest {
         SmileCorrectionAlgorithm algorithm = new SmileCorrectionAlgorithm(auxdata);
         double correct = algorithm.correct(0, 1, new double[]{412.691, 412.891}, true);
         assertEquals(412.691988282132,correct,1e-8);
+
+        // check subset which from SNAP 12 has a 'Derived...' product type:
+        auxdata = SmileCorrectionAuxdata.loadAuxdata("Derived from (MER_F)");
+        assertNotNull(auxdata);
     }
 }
