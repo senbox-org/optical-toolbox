@@ -14,7 +14,7 @@ import org.esa.snap.core.datamodel.*;
 import org.esa.snap.core.util.StringUtils;
 import org.esa.snap.runtime.Config;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -301,7 +301,7 @@ public abstract class OlciProductFactory extends AbstractProductFactory {
 
     @Override
     protected Product readProduct(String fileName, Manifest manifest, VirtualDir virtualDir) throws IOException {
-        final File file = getFileFromVirtualDir(fileName, virtualDir);
+        final Path file = getFileFromVirtualDir(fileName, virtualDir);
 
         final S3NetcdfReader reader = S3NetcdfReaderFactory.createS3NetcdfProduct(file);
         addSeparatingDimensions(reader.getSuffixesForSeparatingDimensions());

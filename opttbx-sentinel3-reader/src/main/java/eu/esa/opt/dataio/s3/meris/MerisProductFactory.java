@@ -2,8 +2,8 @@ package eu.esa.opt.dataio.s3.meris;
 
 import com.bc.ceres.core.VirtualDir;
 import eu.esa.opt.dataio.s3.AbstractProductFactory;
-import eu.esa.opt.dataio.s3.manifest.Manifest;
 import eu.esa.opt.dataio.s3.Sentinel3ProductReader;
+import eu.esa.opt.dataio.s3.manifest.Manifest;
 import eu.esa.opt.dataio.s3.util.S3NetcdfReader;
 import eu.esa.opt.dataio.s3.util.S3NetcdfReaderFactory;
 import org.esa.snap.core.dataio.geocoding.GeoCodingFactory;
@@ -14,8 +14,9 @@ import org.esa.snap.core.datamodel.RasterDataNode;
 import org.esa.snap.core.datamodel.TiePointGeoCoding;
 import org.esa.snap.runtime.Config;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -163,8 +164,8 @@ public class MerisProductFactory extends AbstractProductFactory {
 
     @Override
     protected Product readProduct(String fileName, Manifest manifest, VirtualDir virtualDir) throws IOException {
-        final File file = getFileFromVirtualDir(fileName, virtualDir);
-        if (!file.exists()) {
+        final Path file = getFileFromVirtualDir(fileName, virtualDir);
+        if (file == null || !Files.exists(file)) {
             return null;
         }
         final S3NetcdfReader reader = S3NetcdfReaderFactory.createS3NetcdfProduct(file);

@@ -16,8 +16,8 @@ package eu.esa.opt.dataio.s3.synergy;/*
 
 import com.bc.ceres.core.VirtualDir;
 import eu.esa.opt.dataio.s3.AbstractProductFactory;
-import eu.esa.opt.dataio.s3.manifest.Manifest;
 import eu.esa.opt.dataio.s3.Sentinel3ProductReader;
+import eu.esa.opt.dataio.s3.manifest.Manifest;
 import eu.esa.opt.dataio.s3.util.S3CachedGeoDataUtil;
 import eu.esa.opt.dataio.s3.util.S3NetcdfReader;
 import eu.esa.opt.dataio.s3.util.S3Util;
@@ -33,8 +33,9 @@ import org.esa.snap.core.datamodel.MetadataElement;
 import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.datamodel.RasterDataNode;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import static eu.esa.opt.dataio.s3.util.S3Util.getFileFromVirtualDir;
@@ -126,7 +127,7 @@ public class SynLevel2ProductFactory extends AbstractProductFactory {
 //    }
 
 //    private NcFile openNcFile(String fileName) throws IOException {
-//        return NcFile.open(new File(getInputFileParentDirectory(), fileName));
+//        return NcFile.open(getInputFileParentDirectory().resolve(fileName)));
 //    }
 //
 //    private MultiLevelImage createTiePointImage(MultiLevelImage lonImage,
@@ -204,8 +205,8 @@ public class SynLevel2ProductFactory extends AbstractProductFactory {
 
     @Override
     protected Product readProduct(String fileName, Manifest manifest, VirtualDir virtualDir) throws IOException {
-        final File file = getFileFromVirtualDir(fileName, virtualDir);
-        if (!file.exists()) {
+        final Path file = getFileFromVirtualDir(fileName, virtualDir);
+        if (file == null || !Files.exists(file)) {
             return null;
         }
         final S3NetcdfReader reader = new S3NetcdfReader();

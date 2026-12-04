@@ -4,7 +4,7 @@ import com.bc.ceres.core.VirtualDir;
 import eu.esa.opt.dataio.s3.Sentinel3ProductReader;
 import org.esa.snap.core.datamodel.Product;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 
 /**
@@ -18,12 +18,12 @@ public class MerisLevel1ProductReader extends Sentinel3ProductReader {
 
     @Override
     protected Product readProductNodesImpl() throws IOException {
-        final File inputFile = getInputFile();
+        final Path inputFile = getInputFile();
         ensureVirtualDir(inputFile);
         final VirtualDir virtualDir = getVirtualDir();
 
-        File baseFile = virtualDir.getBaseFile();
-        String baseFileName = baseFile.getName();
+        final Path baseFile = virtualDir.getBaseFile();
+        String baseFileName = baseFile.getFileName().toString();
         final MerisLevel1ProductPlugIn readerPlugIn = (MerisLevel1ProductPlugIn) getReaderPlugIn();
         final String sourcePattern = readerPlugIn.getSourcePattern();
         if (baseFileName.matches(sourcePattern)) {

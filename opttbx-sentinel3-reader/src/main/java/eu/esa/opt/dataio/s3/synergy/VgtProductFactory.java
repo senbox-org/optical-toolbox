@@ -26,7 +26,7 @@ import javax.media.jai.BorderExtender;
 import javax.media.jai.Interpolation;
 import javax.media.jai.JAI;
 import java.awt.*;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.List;
 
@@ -86,7 +86,7 @@ public class VgtProductFactory extends AbstractProductFactory {
 
     @Override
     protected Product readProduct(String fileName, Manifest manifest, VirtualDir virtualDir) throws IOException {
-        final File file = getFileFromVirtualDir(fileName, virtualDir);
+        final Path file = getFileFromVirtualDir(fileName, virtualDir);
         return new VgtReader().readProductNodes(file, null);
     }
 }

@@ -1,14 +1,15 @@
 package eu.esa.opt.dataio.s3.slstr;
 
 import com.bc.ceres.annotation.STTM;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.util.io.SnapFileFilter;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
-
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 public class SlstrLevel1B1kmProductReaderPlugInTest {
 
@@ -56,7 +57,7 @@ public class SlstrLevel1B1kmProductReaderPlugInTest {
     @Test
     @STTM("SNAP-3666")
     public void testIsValidInput() {
-        final String sep = File.separator;
+        final String sep = IOHelper.SEPARATOR;
 
         assertTrue(plugIn.isInputValid("S3A_SL_1_RBT____20130707T153752_20130707T154252_20150217T183530_0299_158_182______SVL_O_NR_001.SEN3" + sep + "xfdumanifest.xml"));
         assertTrue(plugIn.isInputValid("S3A_SL_1_RBT____20130707T153752_20130707T154252_20150217T183530_0299_158_182______SVL_O_NR_001.SEN3" + sep + "L1c_Manifest.xml"));

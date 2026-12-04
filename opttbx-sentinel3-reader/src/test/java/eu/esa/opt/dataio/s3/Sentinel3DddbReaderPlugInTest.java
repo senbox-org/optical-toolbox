@@ -1,6 +1,7 @@
 package eu.esa.opt.dataio.s3;
 
 import com.bc.ceres.annotation.STTM;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataio.DecodeQualification;
 import org.esa.snap.core.dataio.ProductIOPlugInManager;
 import org.esa.snap.core.dataio.ProductReader;
@@ -9,12 +10,15 @@ import org.esa.snap.core.util.io.SnapFileFilter;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.util.Iterator;
 
 import static eu.esa.opt.dataio.s3.S3ReaderPlugInTest.createManifestFilePath;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertTrue;
 
 public class Sentinel3DddbReaderPlugInTest {
 
@@ -127,7 +131,7 @@ public class Sentinel3DddbReaderPlugInTest {
         final Class[] inputTypes = plugIn.getInputTypes();
         assertEquals(2, inputTypes.length);
         assertEquals(String.class, inputTypes[0]);
-        assertEquals(File.class, inputTypes[1]);
+        assertEquals(Path.class, inputTypes[1]);
     }
 
     @Test
@@ -200,7 +204,7 @@ public class Sentinel3DddbReaderPlugInTest {
     @Test
     @STTM("SNAP-1696,SNAP-3711,SNAP-4152")
     public void testIsValidInput() {
-        final String sep = File.separator;
+        final String sep = IOHelper.SEPARATOR;
 
         assertTrue(plugIn.isInputValid("S3A_OL_1_EFR____20240526T155849_20240526T160149_20240526T174356_0179_112_382_2700_PS1_O_NR_004.SEN3"));
         assertTrue(plugIn.isInputValid("S3A_OL_2_LFR____20240526T204947_20240526T205247_20240526T225409_0179_112_385_1980_PS1_O_NR_002.SEN3" + sep + "xfdumanifest.xml"));

@@ -24,7 +24,18 @@ import eu.esa.opt.dataio.s3.util.S3Util;
 import eu.esa.snap.core.dataio.cache.DataBuffer;
 import org.esa.snap.core.dataio.ProductIO;
 import org.esa.snap.core.dataio.ProductReader;
-import org.esa.snap.core.datamodel.*;
+import org.esa.snap.core.datamodel.Band;
+import org.esa.snap.core.datamodel.ColorPaletteDef;
+import org.esa.snap.core.datamodel.CrsGeoCoding;
+import org.esa.snap.core.datamodel.ImageInfo;
+import org.esa.snap.core.datamodel.Mask;
+import org.esa.snap.core.datamodel.MetadataElement;
+import org.esa.snap.core.datamodel.Product;
+import org.esa.snap.core.datamodel.ProductData;
+import org.esa.snap.core.datamodel.ProductNodeGroup;
+import org.esa.snap.core.datamodel.RasterDataNode;
+import org.esa.snap.core.datamodel.SampleCoding;
+import org.esa.snap.core.datamodel.TiePointGrid;
 import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.dataio.netcdf.util.NetcdfFileOpener;
 import org.w3c.dom.Document;
@@ -35,13 +46,17 @@ import ucar.nc2.Variable;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import java.awt.*;
-import java.io.File;
+import java.awt.Color;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.MessageFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -415,8 +430,8 @@ public abstract class AbstractProductFactory implements ProductFactory {
     }
 
     protected Product readProduct(String fileName, Manifest manifest, VirtualDir virtualDir) throws IOException {
-        final File file = getFileFromVirtualDir(fileName, virtualDir);
-        if (!file.exists()) {
+        final Path file = getFileFromVirtualDir(fileName, virtualDir);
+        if (file == null || !Files.exists(file)) {
             return null;
         }
 
@@ -437,11 +452,11 @@ public abstract class AbstractProductFactory implements ProductFactory {
         return product;
     }
 
-    private File getInputFile() {
+    private Path getInputFile() {
         return productReader.getInputFile();
     }
 
-    protected final File getInputFileParentDirectory() {
+    protected final Path getInputFileParentDirectory() {
         return productReader.getInputFileParentDirectory();
     }
 
@@ -460,20 +475,20 @@ public abstract class AbstractProductFactory implements ProductFactory {
     protected abstract List<String> getFileNames(Manifest manifest);
 
     protected void setTimeCoding(Product targetProduct, VirtualDir virtualDir, String timeDataFileName, String timeVariableName) throws IOException {
-        final File file = getFileFromVirtualDir(timeDataFileName, virtualDir);
-        if (!file.exists()) {
+        final Path file = getFileFromVirtualDir(timeDataFileName, virtualDir);
+        if (file == null || !Files.exists(file)) {
             throw new IOException("Time coordinates file not found: " + timeDataFileName);
         }
 
         try (NetcdfFile netcdfFile = NetcdfFileOpener.open(file)) {
             if (netcdfFile == null) {
-                throw new IOException("Unable to open file: " + file.getAbsolutePath());
+                throw new IOException("Unable to open file: " + file);
             }
 
 
             final Variable variable = netcdfFile.findVariable(timeVariableName);
             if (variable == null) {
-                throw new IOException("Unable to read variable '" + timeVariableName + "': " + file.getAbsolutePath());
+                throw new IOException("Unable to read variable '" + timeVariableName + "': " + file);
             }
 
             final Array timeStampArray = variable.read();
@@ -568,7 +583,7 @@ public abstract class AbstractProductFactory implements ProductFactory {
         }
         // TODO (mp/16.09.2016) - probably not needed anymore
         // according to the documentation SYN L1C should also have a xfdumanifest file
-        //if (file.getName().equals(EarthExplorerManifest.L1C_MANIFEST_FILE_NAME)) {
+        //if (file.getFileName().equals(EarthExplorerManifest.L1C_MANIFEST_FILE_NAME)) {
         //    return EarthExplorerManifest.createManifest(xmlDocument);
         //}
         return XfduManifest.createManifest(xmlDocument);

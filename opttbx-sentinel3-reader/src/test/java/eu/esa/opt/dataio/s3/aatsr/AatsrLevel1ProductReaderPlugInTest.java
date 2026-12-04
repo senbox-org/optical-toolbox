@@ -1,17 +1,17 @@
 package eu.esa.opt.dataio.s3.aatsr;
 
 import com.bc.ceres.annotation.STTM;
-import eu.esa.opt.dataio.s3.aatsr.AatsrLevel1ProductReader;
-import eu.esa.opt.dataio.s3.aatsr.AatsrLevel1ProductReaderPlugIn;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.util.io.SnapFileFilter;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
-import java.util.regex.Pattern;
+import java.nio.file.Path;
 
-import static eu.esa.opt.dataio.s3.aatsr.AatsrLevel1ProductReaderPlugIn.DIRECTORY_NAME_PATTERN;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 public class AatsrLevel1ProductReaderPlugInTest {
 
@@ -32,7 +32,7 @@ public class AatsrLevel1ProductReaderPlugInTest {
     public void testGetInputTypes() {
         assertEquals(2, plugIn.getInputTypes().length);
         assertEquals(String.class, plugIn.getInputTypes()[0]);
-        assertEquals(File.class, plugIn.getInputTypes()[1]);
+        assertEquals(Path.class, plugIn.getInputTypes()[1]);
     }
 
     @Test
@@ -93,7 +93,7 @@ public class AatsrLevel1ProductReaderPlugInTest {
     @Test
     @STTM("SNAP-3666")
     public void testIsValidInput() {
-        final String sep = File.separator;
+        final String sep = IOHelper.SEPARATOR;
 
         assertTrue(plugIn.isInputValid("ENV_AT_1_RBT____20120316T160758_20120316T175312_20210818T165348_6313_112_370______DSI_R_NT_004.SEN3.ZIP" + sep + "xfdumanifest.xml"));
         assertTrue(plugIn.isInputValid("ENV_AT_1_RBT____20120316T160758_20120316T175312_20210818T165348_6313_112_370______DSI_R_NT_004.SEN3.ZIP"));

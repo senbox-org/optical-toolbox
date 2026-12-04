@@ -45,7 +45,7 @@ import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.NoninvertibleTransformException;
 import java.awt.image.RenderedImage;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -511,8 +511,8 @@ public class SlstrLevel1ProductFactory extends SlstrProductFactory {
     }
 
     private void loadOrphanPixelBands(Product targetProduct, final Product sourceProduct) throws IOException {
-        File file = sourceProduct.getFileLocation();
-        NetcdfFile netcdfFile = NetcdfFileOpener.open(file.getAbsolutePath());
+        final Path file = sourceProduct.getFileLocation();
+        NetcdfFile netcdfFile = NetcdfFileOpener.open(file.toAbsolutePath());
         boolean foundOrphan = false;
         if (netcdfFile != null) {
             List<Variable> variables = netcdfFile.getVariables();

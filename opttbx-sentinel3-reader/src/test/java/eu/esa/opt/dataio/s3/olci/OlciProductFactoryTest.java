@@ -1,18 +1,12 @@
 package eu.esa.opt.dataio.s3.olci;
 
 import com.bc.ceres.annotation.STTM;
-import com.bc.ceres.core.VirtualDir;
-import eu.esa.opt.dataio.s3.util.S3Util;
 import org.junit.Test;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.Assert.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 public class OlciProductFactoryTest {
 

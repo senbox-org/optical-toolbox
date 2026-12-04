@@ -20,7 +20,7 @@ import ucar.nc2.Dimension;
 import ucar.nc2.Variable;
 import ucar.nc2.constants.CDM;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.prefs.Preferences;
 
@@ -405,7 +405,7 @@ public class S3Util {
         }
     }
 
-    public static File getFileFromVirtualDir(String fileName, VirtualDir virtualDir) throws IOException {
+    public static Path getFileFromVirtualDir(String fileName, VirtualDir virtualDir) throws IOException {
         final String[] allFiles = virtualDir.listAllFiles();
         for (String dirFileName : allFiles) {
             final String filenameFromVirtualDir = FileUtils.getFilenameFromPath(dirFileName);

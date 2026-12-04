@@ -19,7 +19,7 @@ import ucar.nc2.Variable;
 import ucar.nc2.constants.CDM;
 
 import java.awt.*;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 
 import static eu.esa.opt.dataio.s3.slstr.SlstrLevel1ProductFactory.SLSTR_L1B_PIXEL_GEOCODING_INVERSE;
@@ -816,16 +816,16 @@ public class S3UtilTest {
     public void testGetFileFromVirtualDir() throws IOException {
         final VirtualDir virtualDir = mock(VirtualDir.class);
         when(virtualDir.listAllFiles()).thenReturn(new String[]{"one", "be_two", "two", "three"});
-        when(virtualDir.getFile("be_two")).thenReturn(new File("be_two"));
+        when(virtualDir.getFile("be_two")).thenReturn(Path.of("be_two"));
 
-        final File notExisting = S3Util.getFileFromVirtualDir("not_existing", virtualDir);
+        final Path notExisting = S3Util.getFileFromVirtualDir("not_existing", virtualDir);
         assertNull(notExisting);
 
-        final File beTwo = S3Util.getFileFromVirtualDir("be_two", virtualDir);
+        final Path beTwo = S3Util.getFileFromVirtualDir("be_two", virtualDir);
         assertNotNull(beTwo);
-        Assert.assertEquals("be_two", beTwo.getName());
+        Assert.assertEquals("be_two", beTwo.getFileName().toString());
 
-        final File eTwo = S3Util.getFileFromVirtualDir("e_two", virtualDir);
+        final Path eTwo = S3Util.getFileFromVirtualDir("e_two", virtualDir);
         assertNull(eTwo);
     }
 
@@ -834,16 +834,16 @@ public class S3UtilTest {
     public void testGetFileFromVirtualDir_includesPath() throws IOException {
         final VirtualDir virtualDir = mock(VirtualDir.class);
         when(virtualDir.listAllFiles()).thenReturn(new String[]{"the_zip_file_name/one", "the_zip_file_name/be_two", "the_zip_file_name/two", "the_zip_file_name/three"});
-        when(virtualDir.getFile("the_zip_file_name/be_two")).thenReturn(new File("be_two"));
+        when(virtualDir.getFile("the_zip_file_name/be_two")).thenReturn(Path.of("be_two"));
 
-        final File notExisting = S3Util.getFileFromVirtualDir("not_existing", virtualDir);
+        final Path notExisting = S3Util.getFileFromVirtualDir("not_existing", virtualDir);
         assertNull(notExisting);
 
-        final File beTwo = S3Util.getFileFromVirtualDir("be_two", virtualDir);
+        final Path beTwo = S3Util.getFileFromVirtualDir("be_two", virtualDir);
         assertNotNull(beTwo);
-        Assert.assertEquals("be_two", beTwo.getName());
+        Assert.assertEquals("be_two", beTwo.getFileName().toString());
 
-        final File eTwo = S3Util.getFileFromVirtualDir("e_two", virtualDir);
+        final Path eTwo = S3Util.getFileFromVirtualDir("e_two", virtualDir);
         assertNull(eTwo);
     }
 

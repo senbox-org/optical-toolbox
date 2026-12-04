@@ -2,16 +2,15 @@ package eu.esa.opt.dataio.s3.synergy;
 
 import eu.esa.opt.dataio.s3.util.S3NetcdfReader;
 
-import java.io.File;
-import java.io.IOException;
+import java.nio.file.Path;
 
 /**
  * @author Tonio Fincke
  */
 public class SynNetcdfReaderFactory {
 
-    public static S3NetcdfReader createSynNetcdfReader(File file) throws IOException {
-        final String fileName = file.getName();
+    public static S3NetcdfReader createSynNetcdfReader(Path file) {
+        final String fileName = file.getFileName().toString();
         if(fileName.startsWith("OLC_RADIANCE_") || fileName.startsWith("MISREGIST") ||
                 fileName.startsWith("SLST_NAD") || fileName.equals("GEOLOCATION_REF.nc")) {
             return new SynOlcRadReader();

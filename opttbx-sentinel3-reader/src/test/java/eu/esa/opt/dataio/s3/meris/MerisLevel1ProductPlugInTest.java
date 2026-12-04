@@ -19,15 +19,15 @@
 package eu.esa.opt.dataio.s3.meris;
 
 import com.bc.ceres.annotation.STTM;
-import eu.esa.opt.dataio.s3.meris.MerisLevel1ProductPlugIn;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.util.io.SnapFileFilter;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
-
-import static org.junit.Assert.*;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * @author Marco Peters
@@ -86,7 +86,7 @@ public class MerisLevel1ProductPlugInTest {
     @Test
     @STTM("SNAP-3666")
     public void testIsValidInput() {
-        final String sep = File.separator;
+        final String sep = IOHelper.SEPARATOR;
 
         assertTrue(plugIn.isInputValid("EN1_MDSI_MER_FRS_1P_20040103T034519_20040103T034859_009634_0061_20180413T122431_0100" + sep + "xfdumanifest.xml"));
         assertTrue(plugIn.isInputValid("EN1_MDSI_MER_FRS_1P_20040103T034519_20040103T034859_009634_0061_20180413T122431_0100.SEN3.ZIP"));

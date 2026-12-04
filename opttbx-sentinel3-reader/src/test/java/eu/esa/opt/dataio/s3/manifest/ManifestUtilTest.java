@@ -5,7 +5,7 @@ import com.bc.ceres.core.VirtualDir;
 import org.junit.Test;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -36,7 +36,7 @@ public class ManifestUtilTest {
             }
 
             @Override
-            public File getBaseFile() {
+            public Path getBaseFile() {
                 throw new RuntimeException("not implemented");
             }
 
@@ -49,7 +49,7 @@ public class ManifestUtilTest {
             }
 
             @Override
-            public File getFile(String path) throws IOException {
+            public Path getFile(String path) throws IOException {
                 throw new RuntimeException("not implemented");
             }
 

@@ -1,15 +1,16 @@
 package eu.esa.opt.dataio.s3.synergy;
 
+import com.bc.ceres.core.runtime.internal.UrlHelper;
 import eu.esa.opt.dataio.s3.util.CFConstants;
 import ucar.ma2.Array;
 import ucar.nc2.Attribute;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
-import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,14 +18,14 @@ class NcFile {
 
     private final NetcdfFile netcdfFile;
 
-    static NcFile open(File file) throws IOException {
-        return new NcFile(NetcdfFile.open(file.getPath()));
+    static NcFile open(Path file) throws IOException {
+        return new NcFile(NetcdfFile.open(file.toString()));
     }
 
     static NcFile openResource(String name) throws IOException, URISyntaxException {
         final URL url = NcFile.class.getResource(name);
-        final File file = new File(url.toURI());
-        return new NcFile(NetcdfFile.open(file.getPath()));
+        final Path file = UrlHelper.urlToFile(url);
+        return new NcFile(NetcdfFile.open(file.toString()));
     }
 
     private NcFile(NetcdfFile netcdfFile) {

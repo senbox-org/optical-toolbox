@@ -7,10 +7,19 @@ import eu.esa.snap.core.dataio.cache.DataBuffer;
 import eu.esa.snap.core.dataio.cache.ProductCache;
 import eu.esa.snap.core.datamodel.band.SparseDataBand;
 import org.esa.snap.core.dataio.AbstractProductReader;
-import org.esa.snap.core.datamodel.*;
+import org.esa.snap.core.datamodel.Band;
+import org.esa.snap.core.datamodel.MetadataAttribute;
+import org.esa.snap.core.datamodel.MetadataElement;
+import org.esa.snap.core.datamodel.Product;
+import org.esa.snap.core.datamodel.ProductData;
+import org.esa.snap.core.datamodel.VirtualBand;
 import org.esa.snap.core.util.io.FileUtils;
 import org.esa.snap.dataio.netcdf.cache.NetcdfCacheDataProvider;
-import org.esa.snap.dataio.netcdf.util.*;
+import org.esa.snap.dataio.netcdf.util.ArrayConverter;
+import org.esa.snap.dataio.netcdf.util.Constants;
+import org.esa.snap.dataio.netcdf.util.DataTypeUtils;
+import org.esa.snap.dataio.netcdf.util.DimKey;
+import org.esa.snap.dataio.netcdf.util.NetcdfFileOpener;
 import ucar.ma2.Array;
 import ucar.ma2.DataType;
 import ucar.nc2.Attribute;
@@ -19,9 +28,8 @@ import ucar.nc2.NetcdfFile;
 import ucar.nc2.Variable;
 
 import java.awt.image.RenderedImage;
-import java.io.File;
 import java.io.IOException;
-import java.text.MessageFormat;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -64,7 +72,7 @@ public class S3NetcdfReader extends AbstractProductReader implements S3CacheData
         cacheLayerMappings.clear();
         registeredCacheKeys.clear();
 
-        File inputFile = getInputFile();
+        final Path inputFile = getProductPath();
         netcdfFile = NetcdfFileOpener.open(inputFile);
 
         if (netcdfFile == null) {
@@ -223,19 +231,6 @@ public class S3NetcdfReader extends AbstractProductReader implements S3CacheData
 
     protected void addGeoCoding(Product product) {
 
-    }
-
-    private File getInputFile() {
-        final Object input = getInput();
-
-        if (input instanceof String) {
-            return new File((String) input);
-        }
-        if (input instanceof File) {
-            return (File) input;
-        }
-
-        throw new IllegalArgumentException(MessageFormat.format("Illegal input: {0}", input));
     }
 
     protected void registerBandWithCache(Band band) {

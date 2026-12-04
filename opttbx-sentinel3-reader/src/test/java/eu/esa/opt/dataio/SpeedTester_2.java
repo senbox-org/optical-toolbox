@@ -8,9 +8,9 @@ import org.esa.snap.core.util.StopWatch;
 import org.esa.snap.core.util.io.FileUtils;
 
 import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * @author Tonio Fincke
@@ -34,8 +34,8 @@ public class SpeedTester_2 {
                 "S3A_SY_2_SYN____20130621T100932_20130621T101146_20140604T091546_0134_001_002______LN1_D_NC____.SEN3",
                 "S3A_SY_2_VG1____20130621T100922_20130621T104922_20140527T011902_GLOBAL____________LN2_D_NR____.SEN3",
                 "S3A_SY_2_VGP____20130621T100932_20130621T101146_20140604T091546_0134_001_002______LN1_D_NC____.SEN3"};
-        final File performancesFile = new File("performances.csv");
-        final BufferedWriter writer = new BufferedWriter(new FileWriter(performancesFile));
+        final Path performancesFile = Path.of("performances.csv");
+        final BufferedWriter writer = new BufferedWriter(Files.newBufferedWriter(performancesFile));
         for (String productDirName : productDirNames) {
             printTimesRequiredForReadingProduct(productDirName, writer);
         }
@@ -43,7 +43,7 @@ public class SpeedTester_2 {
 //            printTimesRequiredForWritingProduct(productDirName, writer);
 //        }
         writer.close();
-        FileUtils.deleteTree(new File(directory + File.separator + "test"));
+        FileUtils.deleteTree(Path.of(directory).resolve("test"));
     }
 
     private static void printTimesRequiredForReadingProduct(String productDirName, BufferedWriter writer) throws IOException {
@@ -53,7 +53,7 @@ public class SpeedTester_2 {
         double totalTime = 0;
         double size = 0;
         for(int i = 0; i < number_of_iterations; i++) {
-            final File file = new File(directory + File.separator + productDirName + File.separator + "xfdumanifest.xml");
+            final Path file = Path.of(directory).resolve(productDirName).resolve("xfdumanifest.xml");
             final ProductReader productReader = new Sentinel3ProductReaderPlugIn().createReaderInstance();
             stopWatch.start();
             final Product product = productReader.readProductNodes(file, null);
@@ -75,18 +75,18 @@ public class SpeedTester_2 {
     private static void printTimesRequiredForWritingProduct(String productDirName, BufferedWriter writer) throws IOException {
         writer.write("Writing " + productDirName + "\n");
         writer.write("Run;Required time in s;Pixels per s\n");
-        final File file = new File(directory + File.separator + productDirName + File.separator + "xfdumanifest.xml");
+        final Path file = Path.of(directory).resolve(productDirName).resolve("xfdumanifest.xml");
         final ProductReader productReader = new Sentinel3ProductReaderPlugIn().createReaderInstance();
         final Product product = productReader.readProductNodes(file, null);
         final StopWatch stopWatch = new StopWatch();
-        final File outputFile = new File(directory + File.separator + "test" + File.separator + productDirName);
+        final Path outputFile = Path.of(directory).resolve("test").resolve(productDirName);
         double size = product.getSceneRasterWidth() * product.getSceneRasterHeight();
         double totalTime = 0;
         for(int i = 0; i < number_of_iterations; i++) {
             stopWatch.start();
             ProductIO.writeProduct(product, outputFile, "BEAM-DIMAP", false);
             stopWatch.stop();
-            outputFile.delete();
+            Files.delete(outputFile);
             double time = ((double)stopWatch.getTimeDiff())  / 1000;
             writer.write((i + 1) + ";" + time + ";" + (size / time) + "\n");
             totalTime += time;

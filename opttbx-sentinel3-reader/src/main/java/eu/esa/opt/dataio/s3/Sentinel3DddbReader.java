@@ -38,7 +38,7 @@ import ucar.nc2.Variable;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import java.awt.*;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
@@ -287,7 +287,7 @@ public class Sentinel3DddbReader extends AbstractProductReader implements Metada
 
         // add other properties from manifest and descriptor
         product.setDescription(manifest.getDescription());
-        product.setFileLocation(new File(getInput().toString()));
+        product.setFileLocation(Path.of(getInput().toString()));
         product.setAutoGrouping(productDescriptor.getBandGroupingPattern());
         product.setStartTime(manifest.getStartTime());
         product.setEndTime(manifest.getStopTime());
@@ -795,7 +795,7 @@ public class Sentinel3DddbReader extends AbstractProductReader implements Metada
         synchronized (filesMap) {
             netcdfFile = filesMap.get(fileName);
             if (netcdfFile == null) {
-                final File file = getFileFromVirtualDir(fileName, virtualDir);
+                final Path file = getFileFromVirtualDir(fileName, virtualDir);
                 if (file == null) {
                     throw new IOException("File not found: " + fileName);
                 }

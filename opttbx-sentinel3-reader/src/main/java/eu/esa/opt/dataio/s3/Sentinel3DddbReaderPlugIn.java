@@ -1,12 +1,12 @@
 package eu.esa.opt.dataio.s3;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataio.DecodeQualification;
 import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.util.StringUtils;
 import org.esa.snap.core.util.io.FileUtils;
 import org.esa.snap.core.util.io.SnapFileFilter;
 
-import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Locale;
@@ -110,7 +110,7 @@ public class Sentinel3DddbReaderPlugIn extends S3ReaderPlugIn {
 
         final String fileExtension = FileUtils.getExtension(filename);
         if (isDirectory(fileExtension)) {
-            inputString = inputString + File.separator + MANIFEST_BASE;
+            inputString = inputString + IOHelper.SEPARATOR + MANIFEST_BASE;
         }
 
         if (!isValidInputFileName(filename)) {

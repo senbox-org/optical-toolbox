@@ -2,6 +2,8 @@ package eu.esa.opt.dataio.s3.util;
 
 import com.bc.ceres.annotation.STTM;
 import com.bc.ceres.core.ProgressMonitor;
+import com.bc.ceres.core.runtime.internal.IOHelper;
+import com.bc.ceres.core.runtime.internal.UrlHelper;
 import eu.esa.snap.core.dataio.cache.CacheManager;
 import eu.esa.snap.core.dataio.cache.DataBuffer;
 import eu.esa.snap.core.dataio.cache.ProductCache;
@@ -9,7 +11,11 @@ import org.esa.snap.core.datamodel.Band;
 import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.datamodel.ProductData;
 import org.esa.snap.dataio.netcdf.cache.NetcdfCacheDataProvider;
-import org.junit.*;
+import org.junit.AfterClass;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 import ucar.ma2.Array;
 import ucar.ma2.DataType;
 import ucar.ma2.InvalidRangeException;
@@ -17,16 +23,17 @@ import ucar.nc2.NetcdfFile;
 import ucar.nc2.NetcdfFileWriter;
 import ucar.nc2.Variable;
 
-import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
-import java.net.URI;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.Map;
 
 import static junit.framework.TestCase.assertEquals;
 import static junit.framework.TestCase.assertNotNull;
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.AdditionalMatchers.aryEq;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -42,17 +49,17 @@ public class S3NetcdfReaderTest {
     private static final int SYNTH_WIDTH  = 8;
     private static final int SYNTH_HEIGHT = 10;
 
-    private static File synthFile;
-    private static File layeredSynthFile;
+    private static Path synthFile;
+    private static Path layeredSynthFile;
 
     private S3NetcdfReader reader;
 
 
     @BeforeClass
     public static void createSyntheticFile() throws IOException {
-        synthFile = File.createTempFile("S3NetcdfReaderTest_synth", ".nc");
+        synthFile = IOHelper.createTempFile("S3NetcdfReaderTest_synth", ".nc");
 
-        NetcdfFileWriter writer = NetcdfFileWriter.createNew(NetcdfFileWriter.Version.netcdf3, synthFile.getAbsolutePath());
+        NetcdfFileWriter writer = NetcdfFileWriter.createNew(NetcdfFileWriter.Version.netcdf3, synthFile.toAbsolutePath().toString());
         writer.addDimension("rows",    SYNTH_HEIGHT);
         writer.addDimension("columns", SYNTH_WIDTH);
         Variable varInt = writer.addVariable("data_int", DataType.INT, "rows columns");
@@ -70,9 +77,9 @@ public class S3NetcdfReaderTest {
         }
         writer.close();
 
-        layeredSynthFile = File.createTempFile("S3NetcdfReaderTest_layered", ".nc");
+        layeredSynthFile = IOHelper.createTempFile("S3NetcdfReaderTest_layered", ".nc");
 
-        writer = NetcdfFileWriter.createNew(NetcdfFileWriter.Version.netcdf3, layeredSynthFile.getAbsolutePath());
+        writer = NetcdfFileWriter.createNew(NetcdfFileWriter.Version.netcdf3, layeredSynthFile.toAbsolutePath().toString());
         writer.addDimension("time", 2);
         writer.addDimension("channel", 3);
         writer.addDimension("single_channel", 1);
@@ -126,10 +133,10 @@ public class S3NetcdfReaderTest {
     public static void cleanUpClass() {
         CacheManager.dispose();
         if (synthFile != null) {
-            synthFile.delete();
+            IOHelper.delete(synthFile);
         }
         if (layeredSynthFile != null) {
-            layeredSynthFile.delete();
+            IOHelper.delete(layeredSynthFile);
         }
     }
 
@@ -191,7 +198,7 @@ public class S3NetcdfReaderTest {
     @Test
     @STTM("SNAP-4200")
     public void testReadBandRasterData_syntheticFile_fullBand_correctValues() throws Exception {
-        final Product product = reader.readProductNodes(synthFile.getAbsolutePath(), null);
+        final Product product = reader.readProductNodes(synthFile.toAbsolutePath(), null);
         final Band band = product.getBand("data_int");
         Assert.assertNotNull("Synthetic band 'data_int' must be present in product", band);
 
@@ -213,7 +220,7 @@ public class S3NetcdfReaderTest {
     @Test
     @STTM("SNAP-4200")
     public void testReadBandRasterData_syntheticFile_subRegion_correctValues() throws Exception {
-        final Product product = reader.readProductNodes(synthFile.getAbsolutePath(), null);
+        final Product product = reader.readProductNodes(synthFile.toAbsolutePath(), null);
         final Band band = product.getBand("data_int");
 
         final int offX = 1;
@@ -232,7 +239,7 @@ public class S3NetcdfReaderTest {
     @Test
     @STTM("SNAP-4200")
     public void testReadBandRasterData_syntheticFile_withSubsampling_correctValues() throws Exception {
-        final Product product = reader.readProductNodes(synthFile.getAbsolutePath(), null);
+        final Product product = reader.readProductNodes(synthFile.toAbsolutePath(), null);
         final Band band = product.getBand("data_int");
 
         final int srcW = 6;
@@ -253,7 +260,7 @@ public class S3NetcdfReaderTest {
     @Test
     @STTM("SNAP-4200")
     public void testReadBandRasterData_syntheticFile_lastTile_correctValues() throws Exception {
-        final Product product = reader.readProductNodes(synthFile.getAbsolutePath(), null);
+        final Product product = reader.readProductNodes(synthFile.toAbsolutePath(), null);
         final Band band = product.getBand("data_int");
 
         final int offX = SYNTH_WIDTH - 2;
@@ -374,7 +381,7 @@ public class S3NetcdfReaderTest {
     @STTM("SNAP-4200")
     public void testReadBandRasterData_rank3SeparatedBand_readsRequestedLayer() throws Exception {
         reader = new ChannelSeparatingReader();
-        final Product product = reader.readProductNodes(layeredSynthFile.getAbsolutePath(), null);
+        final Product product = reader.readProductNodes(layeredSynthFile.toAbsolutePath(), null);
         final Band band = product.getBand("cube_channel_2");
         Assert.assertNotNull("Synthetic channel band must be present in product", band);
 
@@ -393,7 +400,7 @@ public class S3NetcdfReaderTest {
     @STTM("SNAP-4200")
     public void testReadBandRasterData_rank4SeparatedBand_flattensLayerIndexLikeCacheProvider() throws Exception {
         reader = new ChannelSeparatingReader();
-        final Product product = reader.readProductNodes(layeredSynthFile.getAbsolutePath(), null);
+        final Product product = reader.readProductNodes(layeredSynthFile.toAbsolutePath(), null);
         final Band band = product.getBand("rank4cube_channel_3");
         Assert.assertNotNull("Synthetic rank-4 channel band must be present in product", band);
 
@@ -413,7 +420,7 @@ public class S3NetcdfReaderTest {
     @STTM("SNAP-4200")
     public void testReadBandRasterData_singleLayerRank3SeparatedBand_uses2DCacheRead() throws Exception {
         reader = new SingleChannelSeparatingReader();
-        final Product product = reader.readProductNodes(layeredSynthFile.getAbsolutePath(), null);
+        final Product product = reader.readProductNodes(layeredSynthFile.toAbsolutePath(), null);
         final Band band = product.getBand("single_layer_cube_slice_1");
         Assert.assertNotNull("Synthetic single-layer band must be present in product", band);
 
@@ -432,7 +439,7 @@ public class S3NetcdfReaderTest {
     @STTM("SNAP-4200")
     public void testReadCacheData_singleLayerRank3Mapping_uses2DCacheRead() throws Exception {
         reader = new SingleChannelSeparatingReader();
-        final Product product = reader.readProductNodes(layeredSynthFile.getAbsolutePath(), null);
+        final Product product = reader.readProductNodes(layeredSynthFile.toAbsolutePath(), null);
         Assert.assertNotNull(product.getBand("single_layer_cube_slice_1"));
 
         final int[] offsets = new int[]{2, 1};
@@ -473,10 +480,12 @@ public class S3NetcdfReaderTest {
         verify(productCache).read(eq("surface_pressure"), aryEq(new int[]{4, 5}), aryEq(new int[]{2, 3}), any(DataBuffer.class));
     }
 
-    private String getTestFilePath(String name) throws Exception {
+    private String getTestFilePath(String name) {
         URL url = getClass().getResource(name);
-        URI uri = new URI(url.toString());
-        return uri.getPath();
+        Assert.assertNotNull(url);
+        final Path testFilePath = UrlHelper.urlToFile(url);
+        Assert.assertNotNull(testFilePath);
+        return testFilePath.toAbsolutePath().toString();
     }
 
     private static class ChannelSeparatingReader extends S3NetcdfReader {

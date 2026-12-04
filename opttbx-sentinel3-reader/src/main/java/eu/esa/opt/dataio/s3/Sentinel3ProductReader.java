@@ -33,7 +33,8 @@ import org.esa.snap.core.datamodel.ProductData;
 import org.esa.snap.core.datamodel.TiePointGrid;
 import org.esa.snap.core.util.ProductUtils;
 
-import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.IOException;
 
 public class Sentinel3ProductReader extends AbstractProductReader {
@@ -47,13 +48,13 @@ public class Sentinel3ProductReader extends AbstractProductReader {
 
     @Override
     protected Product readProductNodesImpl() throws IOException {
-        final File inputFile = getInputFile();
+        final Path inputFile = getInputFile();
         ensureVirtualDir(inputFile);
 
         final String basePath = virtualDir.getBasePath();
-        final File productDir = new File(basePath);
+        final Path productDir = Path.of(basePath);
 
-        factory = getProductFactory(productDir.getName());
+        factory = getProductFactory(productDir.getFileName().toString());
 
         // set manifest file - better, open stream to manifest and proagate this. It must be read anyways. tb 2024-05-29
         return createProduct();
@@ -64,7 +65,7 @@ public class Sentinel3ProductReader extends AbstractProductReader {
         return true;
     }
 
-    protected void ensureVirtualDir(File inputFile) {
+    protected void ensureVirtualDir(Path inputFile) {
         virtualDir = ProductUtils.getProductVirtualDir(inputFile);
     }
 
@@ -133,8 +134,8 @@ public class Sentinel3ProductReader extends AbstractProductReader {
     }
 
     protected void setInput(Object input) {
-        if (input instanceof File && ((File) input).isDirectory()) {
-            super.setInput(((File) input).toPath().resolve(XfduManifest.MANIFEST_FILE_NAME).toFile());
+        if (input instanceof Path path && Files.isDirectory(path)) {
+            super.setInput(path.resolve(XfduManifest.MANIFEST_FILE_NAME));
         } else {
             super.setInput(input);
         }
@@ -212,11 +213,11 @@ public class Sentinel3ProductReader extends AbstractProductReader {
         super.close();
     }
 
-    public final File getInputFile() {
-        return getProductFile();
+    public final Path getInputFile() {
+        return getProductPath();
     }
 
-    public final File getInputFileParentDirectory() {
-        return getInputFile().getParentFile();
+    public final Path getInputFileParentDirectory() {
+        return getInputFile().getParent();
     }
 }
