@@ -34,10 +34,10 @@ import org.esa.snap.core.util.math.SpectralUnmixing;
 import org.esa.snap.core.util.math.UnconstrainedLSU;
 
 import java.awt.Rectangle;
-import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -71,7 +71,7 @@ public class SpectralUnmixingOp extends Operator {
     Endmember[] endmembers;
 
     @Parameter(description = "A text file containing (additional) endmembers in a table. Wavelengths must be given in nanometers.")
-    File endmemberFile;
+    Path endmemberFile;
 
     @Parameter(description = "The unmixing model.", valueSet = {UC_LSU, C_LSU, FC_LSU}, defaultValue = C_LSU)
     String unmixingModelName;
@@ -218,11 +218,11 @@ public class SpectralUnmixingOp extends Operator {
         this.endmembers = endmembers;
     }
 
-    public File getEndmemberFile() {
+    public Path getEndmemberFile() {
         return endmemberFile;
     }
 
-    public void setEndmemberFile(File endmemberFile) {
+    public void setEndmemberFile(Path endmemberFile) {
         this.endmemberFile = endmemberFile;
     }
 
@@ -478,12 +478,12 @@ public class SpectralUnmixingOp extends Operator {
                 list.addAll(Arrays.asList(endmembers));
             }
 
-            if (EndmemberSpectralLibrarySupport.isEnviSpectralLibrary(endmemberFile.toPath())) {
+            if (EndmemberSpectralLibrarySupport.isEnviSpectralLibrary(endmemberFile)) {
                 list.addAll(Arrays.asList(
-                        EndmemberSpectralLibrarySupport.readEnviLibrary(endmemberFile.toPath())
+                        EndmemberSpectralLibrarySupport.readEnviLibrary(endmemberFile)
                 ));
             } else {
-                try (FileReader fileReader = new FileReader(endmemberFile)) {
+                try (Reader fileReader = Files.newBufferedReader(endmemberFile)) {
                     list.addAll(readGraphs(fileReader));
                 }
             }
