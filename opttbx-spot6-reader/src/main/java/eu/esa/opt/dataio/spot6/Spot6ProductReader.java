@@ -1,12 +1,10 @@
 package eu.esa.opt.dataio.spot6;
 
 import com.bc.ceres.core.ProgressMonitor;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import com.bc.ceres.multilevel.support.DefaultMultiLevelImage;
 import com.bc.ceres.multilevel.support.DefaultMultiLevelModel;
-import org.esa.snap.engine_utilities.commons.FilePathInputStream;
 import eu.esa.opt.dataio.ColorPaletteBand;
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
-import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import eu.esa.opt.dataio.readers.ColorIterator;
 import eu.esa.opt.dataio.readers.GMLReader;
 import eu.esa.opt.dataio.spot6.dimap.ImageMetadata;
@@ -36,6 +34,9 @@ import org.esa.snap.core.util.TreeNode;
 import org.esa.snap.dataio.geotiff.GeoTiffImageReader;
 import org.esa.snap.dataio.geotiff.GeoTiffMatrixCell;
 import org.esa.snap.dataio.geotiff.GeoTiffProductReaderPlugIn;
+import org.esa.snap.engine_utilities.commons.FilePathInputStream;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import org.esa.snap.engine_utilities.util.PathUtils;
 import org.esa.snap.jp2.reader.JP2ImageFile;
 import org.esa.snap.jp2.reader.JP2LocalFile;
@@ -57,7 +58,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.awt.geom.AffineTransform;
-import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Files;
@@ -94,31 +94,31 @@ public class Spot6ProductReader extends AbstractProductReader {
     }
 
     @Override
-    public TreeNode<File> getProductComponents() {
+    public TreeNode<Path> getProductComponents() {
         if (productDirectory.isCompressed()) {
             return super.getProductComponents();
         } else {
-            TreeNode<File> result = super.getProductComponents();
+            TreeNode<Path> result = super.getProductComponents();
             //if the volume metadata file is present, but it is not in the list, add it!
             try {
-                File volumeMetadataPhysicalFile = this.productDirectory.getFile(Spot6Constants.ROOT_METADATA);
+                final Path volumeMetadataPhysicalFile = this.productDirectory.getFile(Spot6Constants.ROOT_METADATA);
                 if (this.metadata != null) {
                     addProductComponentIfNotPresent(Spot6Constants.ROOT_METADATA, volumeMetadataPhysicalFile, result);
                     for (VolumeMetadata component : this.metadata.getVolumeMetadataList()) {
                         try {
-                            File fullPathComp = this.productDirectory.getFile(component.getPath().toString());
+                            final Path fullPathComp = this.productDirectory.getFile(component.getPath().toString());
                             addProductComponentIfNotPresent(component.getFileName(), fullPathComp, result);
                             for (VolumeComponent vComponent: component.getComponents()){
                                 if(vComponent.getType().equals(Spot6Constants.METADATA_FORMAT)){
-                                    File fullPathVComp = this.productDirectory.getFile(fullPathComp.getParent() + File.separator + vComponent.getRelativePath());
+                                    final Path fullPathVComp = this.productDirectory.getFile("" + fullPathComp.getParent().resolve(vComponent.getRelativePath()));
                                     addProductComponentIfNotPresent(Paths.get(vComponent.getRelativePath()).getFileName().toString(), fullPathVComp, result);
                                     if(vComponent.getComponentMetadata() != null && vComponent.getComponentMetadata() instanceof ImageMetadata){
                                         ImageMetadata image = (ImageMetadata)vComponent.getComponentMetadata();
                                         for (String raster : image.getRasterFileNames()){
-                                            addProductComponentIfNotPresent(raster, this.productDirectory.getFile(fullPathVComp.getParent() + File.separator + raster), result);
+                                            addProductComponentIfNotPresent(raster, this.productDirectory.getFile("" + fullPathVComp.getParent().resolve(raster)), result);
                                         }
                                         for (ImageMetadata.MaskInfo mask : image.getMasks()){
-                                            addProductComponentIfNotPresent(mask.name, mask.path.toFile(), result);
+                                            addProductComponentIfNotPresent(mask.name, mask.path, result);
                                         }
                                     }
                                 }
@@ -224,7 +224,7 @@ public class Spot6ProductReader extends AbstractProductReader {
             }
 
             Product product = new Product(metadata.getInternalReference(), metadata.getProductType(), productBounds.width, productBounds.height);
-            product.setFileLocation(metadata.getPath().toFile());
+            product.setFileLocation(metadata.getPath());
             product.setStartTime(maxResImageMetadata.getProductStartTime());
             product.setEndTime(maxResImageMetadata.getProductEndTime());
             product.setDescription(maxResImageMetadata.getProductDescription());
@@ -341,10 +341,10 @@ public class Spot6ProductReader extends AbstractProductReader {
         try {
             if (this.localCacheFolder != null) {
                 List<Path> files = PathUtils.listFiles(this.localCacheFolder);
-                this.localCacheFolder.toFile().deleteOnExit();
+                IOHelper.deleteOnExit(this.localCacheFolder);
                 if (files != null) {
                     for (Path file : files) {
-                        file.toFile().deleteOnExit();
+                        IOHelper.deleteOnExit(file);
                     }
                 }
                 this.localCacheFolder = null;
@@ -396,9 +396,9 @@ public class Spot6ProductReader extends AbstractProductReader {
         throw new IllegalStateException("Unknown image files.");
     }
 
-    private static void addProductComponentIfNotPresent(String componentId, File componentFile, TreeNode<File> currentComponents) {
-        TreeNode<File> resultComponent = null;
-        for (TreeNode<File> node : currentComponents.getChildren()) {
+    private static void addProductComponentIfNotPresent(String componentId, Path componentFile, TreeNode<Path> currentComponents) {
+        TreeNode<Path> resultComponent = null;
+        for (TreeNode<Path> node : currentComponents.getChildren()) {
             if (node.getId().equalsIgnoreCase(componentId)) {
                 resultComponent = node;
                 break;
@@ -570,7 +570,7 @@ public class Spot6ProductReader extends AbstractProductReader {
         }
         String readerDirName = "spot6-reader";//getReaderCacheDir();
         String productName = inputPath.getFileName().toString();
-        Path cacheFolderPath = SystemUtils.getCacheDir().toPath();
+        Path cacheFolderPath = SystemUtils.getCacheDir();
         cacheFolderPath = cacheFolderPath.resolve("s2tbx");
         cacheFolderPath = cacheFolderPath.resolve(readerDirName);
         cacheFolderPath = cacheFolderPath.resolve(md5sum);

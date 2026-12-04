@@ -68,7 +68,7 @@ public class Spot6MetadataInspector implements MetadataInspector {
 
     private VolumeMetadata getProductMetadata(Path productPath) throws IOException{
         VirtualDirEx productDirectory = VirtualDirEx.build(productPath);
-        return VolumeMetadata.create(productDirectory.getFile(Spot6Constants.ROOT_METADATA).toPath());
+        return VolumeMetadata.create(productDirectory.getFile(Spot6Constants.ROOT_METADATA));
     }
 
     private void addBandsAndMasks(VolumeMetadata productMetadata, Metadata metadata) throws IOException {

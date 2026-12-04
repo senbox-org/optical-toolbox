@@ -1,21 +1,24 @@
 package eu.esa.opt.dataio.spot6;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.spot6.internal.Spot6MetadataInspector;
-import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.core.metadata.MetadataInspector;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.runtime.LogUtils4Tests;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 public class Spot6MetadataInspectorTest {
 
-    private static final String PRODUCTS_FOLDER = "_spot6_7" + File.separator;
+    private static final String PRODUCTS_FOLDER = "_spot6_7" + IOHelper.SEPARATOR;
 
     public Spot6MetadataInspectorTest() {
     }
@@ -29,11 +32,11 @@ public class Spot6MetadataInspectorTest {
     public void testSpot6MetadataInspector() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "SPOT6_1.5m_short" + File.separator + "SPOT_LIST.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "SPOT6_1.5m_short" + IOHelper.SEPARATOR + "SPOT_LIST.XML");
         assertNotNull(file);
 
         Spot6MetadataInspector metadataInspector = new Spot6MetadataInspector();
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(file);
         assertNotNull(metadata);
         assertEquals(2319, metadata.getProductWidth());
         assertEquals(1870, metadata.getProductHeight());

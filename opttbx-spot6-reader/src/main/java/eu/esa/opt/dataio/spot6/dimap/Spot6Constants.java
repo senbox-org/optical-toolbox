@@ -1,6 +1,6 @@
 package eu.esa.opt.dataio.spot6.dimap;
 
-import java.io.File;
+import java.nio.file.Path;
 
 /**
  * Holder for various constants related to SPOT 6/7 products.
@@ -11,7 +11,7 @@ public class Spot6Constants {
     public static final String SPOT6_UTC_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss.SSSZ";
     public static final String[] DEFAULT_BAND_NAMES = {"B0", "B1", "B2", "B3"};
     // constants for plugins
-    public static final Class[] READER_INPUT_TYPES = new Class[]{String.class, File.class};
+    public static final Class[] READER_INPUT_TYPES = new Class[]{String.class, Path.class};
     public static final String DIMAP_DESCRIPTION = "SPOT 6/7 Data Products";
     public static final String[] DEFAULT_EXTENSIONS = new String[]{".xml", ".zip"};
     public static final String[] FORMAT_NAMES = new String[]{"SPOT6Dimap"};
