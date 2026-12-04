@@ -1,6 +1,7 @@
 package eu.esa.opt.slstr.pdu.stitching.ui;
 
 import com.bc.ceres.core.ProgressMonitor;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import com.bc.ceres.swing.progress.ProgressMonitorSwingWorker;
 import org.esa.snap.core.dataio.ProductIOPlugInManager;
 import org.esa.snap.core.dataio.ProductReader;
@@ -11,7 +12,6 @@ import org.esa.snap.core.gpf.Operator;
 import org.esa.snap.core.gpf.OperatorSpi;
 import org.esa.snap.core.gpf.ui.OperatorMenu;
 import org.esa.snap.core.gpf.ui.OperatorParameterSupport;
-import org.esa.snap.core.util.ArrayUtils;
 import org.esa.snap.core.util.SystemUtils;
 import org.esa.snap.rcp.SnapApp;
 import org.esa.snap.rcp.util.Dialogs;
@@ -19,11 +19,10 @@ import org.esa.snap.ui.AppContext;
 import org.esa.snap.ui.ModelessDialog;
 
 import javax.swing.AbstractButton;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -57,11 +56,11 @@ public class PDUStitchingDialog extends ModelessDialog {
 
     @Override
     protected void onApply() {
-        final File targetDir = (File) formModel.getPropertyValue(PDUStitchingModel.PROPERTY_TARGET_DIR);
-        if (!targetDir.exists()) {
-            targetDir.mkdirs();
+        final Path targetDir = (Path) formModel.getPropertyValue(PDUStitchingModel.PROPERTY_TARGET_DIR);
+        if (!Files.exists(targetDir)) {
+            IOHelper.createDirectories(targetDir);
         }
-        final String[] before = targetDir.list();
+        final Collection<String> before = IOHelper.list(targetDir);
         ProgressMonitorSwingWorker<Product, Void> swingWorker = new ProgressMonitorSwingWorker<Product, Void>(getJDialog(), "PDU Stitching") {
             @Override
             protected Product doInBackground(ProgressMonitor pm) throws Exception {
@@ -77,13 +76,13 @@ public class PDUStitchingDialog extends ModelessDialog {
                 stitchingOperator.execute(pm);
                 if (formModel.openInApp()) {
                     final ProductReaderPlugIn sen3ReaderPlugIn = getSentinel3ReaderPlugin();
-                    final String[] after = targetDir.list();
+                    final Collection<String> after = IOHelper.list(targetDir);
                     if (after != null) {
                         for (String inTargetDir : after) {
-                            if (!ArrayUtils.isMemberOf(inTargetDir, before)) {
+                            if (!before.contains(inTargetDir)) {
                                 pm.setSubTaskName("Opening stitched SLSTR L1B product");
                                 final ProductReader reader = sen3ReaderPlugIn.createReaderInstance();
-                                product = reader.readProductNodes(new File(targetDir, inTargetDir), null);
+                                product = reader.readProductNodes(targetDir.resolve(inTargetDir), null);
                             }
                         }
                     }
@@ -102,16 +101,15 @@ public class PDUStitchingDialog extends ModelessDialog {
             String msg = "Could not create stitched SLSTR L1B product";
             SystemUtils.LOG.log(Level.SEVERE, msg, e);
             Dialogs.showError(msg + ": " + e.getMessage());
-            final String[] after = targetDir.list();
+            final Collection<String> after = IOHelper.list(targetDir);
             if (after != null) {
                 for (String inTargetDir : after) {
-                    if (!ArrayUtils.isMemberOf(inTargetDir, before)) {
+                    if (!before.contains(inTargetDir)) {
                         try {
-                            Path productPath = Paths.get(new File(targetDir, inTargetDir).toURI());
+                            Path productPath = targetDir.resolve(inTargetDir);
                             Files.walk(productPath)
                                     .sorted(Comparator.reverseOrder())
-                                    .map(Path::toFile)
-                                    .forEach(File::delete);
+                                    .forEach(IOHelper::delete);
                         } catch (IOException ioe) {
                             // do nothing
                         }

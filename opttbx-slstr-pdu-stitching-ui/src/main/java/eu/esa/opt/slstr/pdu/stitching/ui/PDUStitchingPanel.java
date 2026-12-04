@@ -32,7 +32,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -112,20 +112,20 @@ class PDUStitchingPanel extends JPanel {
         textField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
-                model.setPropertyValue(PDUStitchingModel.PROPERTY_TARGET_DIR, new File(textField.getText()));
+                model.setPropertyValue(PDUStitchingModel.PROPERTY_TARGET_DIR, Path.of(textField.getText()));
             }
 
             @Override
             public void removeUpdate(DocumentEvent e) {
-                model.setPropertyValue(PDUStitchingModel.PROPERTY_TARGET_DIR, new File(textField.getText()));
+                model.setPropertyValue(PDUStitchingModel.PROPERTY_TARGET_DIR, Path.of(textField.getText()));
             }
 
             @Override
             public void changedUpdate(DocumentEvent e) {
-                model.setPropertyValue(PDUStitchingModel.PROPERTY_TARGET_DIR, new File(textField.getText()));
+                model.setPropertyValue(PDUStitchingModel.PROPERTY_TARGET_DIR, Path.of(textField.getText()));
             }
         });
-        textField.setText(SystemUtils.getUserHomeDir().getPath());
+        textField.setText(SystemUtils.getUserHomeDir().toString());
         targetDirPanel.add(textField, BorderLayout.CENTER);
         final JButton etcButton = new JButton("...");
         final Dimension size = new Dimension(26, 16);
@@ -135,14 +135,14 @@ class PDUStitchingPanel extends JPanel {
             final JFileChooser fileChooser = new JFileChooser();
             fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
             fileChooser.setAcceptAllFileFilterUsed(false);
-            File currentFile = (File) model.getPropertyValue(PDUStitchingModel.PROPERTY_TARGET_DIR);
+            final Path currentFile = (Path) model.getPropertyValue(PDUStitchingModel.PROPERTY_TARGET_DIR);
             if (currentFile != null) {
-                fileChooser.setSelectedFile(currentFile);
+                fileChooser.setSelectedFile(currentFile.toFile());
             }
             int i = fileChooser.showDialog(targetDirPanel, "Select");
-            final File selectedFile = fileChooser.getSelectedFile();
+            final Path selectedFile = fileChooser.getSelectedFile() == null ? null : fileChooser.getSelectedFile().toPath();
             if (i == JFileChooser.APPROVE_OPTION && selectedFile != null) {
-                textField.setText(selectedFile.getAbsolutePath());
+                textField.setText(selectedFile.toAbsolutePath().toString());
             }
         });
         targetDirPanel.add(etcButton, BorderLayout.EAST);
@@ -183,28 +183,28 @@ class PDUStitchingPanel extends JPanel {
                         boundariesProvider.clear();
                         final Product[] sourceProducts = sourceProductList.getSourceProducts();
                         final String[] filePaths = (String[]) model.getPropertyValue(PDUStitchingModel.PROPERTY_SOURCE_PRODUCT_PATHS);
-                        File[] productFiles = new File[sourceProducts.length];
+                        final Path[] productFiles = new Path[sourceProducts.length];
                         for (int i = 0; i < sourceProducts.length; i++) {
                             productFiles[i] = sourceProducts[i].getFileLocation();
                         }
                         final Logger logger = Logger.getLogger(PDUStitchingPanel.class.getName());
-                        final Set<File> dissolvedFilePaths = PDUStitchingOp.getSourceProductsPathFileSet(filePaths, logger);
-                        File[] pathFiles = dissolvedFilePaths.toArray(new File[dissolvedFilePaths.size()]);
+                        final Set<Path> dissolvedFilePaths = PDUStitchingOp.getSourceProductsPathFileSet(filePaths, logger);
+                        final Path[] pathFiles = dissolvedFilePaths.toArray(new Path[0]);
                         Product[] validatedProducts = new Product[0];
                         String[] validatedPaths = new String[0];
                         List<String> validatedFileNamesList = new ArrayList<>();
                         List<Product> validatedProductsList = new ArrayList<>();
                         List<String> validatedPathsList = new ArrayList<>();
-                        List<File> validatedFilesList = new ArrayList<>();
+                        List<Path> validatedFilesList = new ArrayList<>();
                         for (int i = 0; i < productFiles.length; i++) {
-                            File adjustedFile;
-                            if (productFiles[i].getName().equals("xfdumanifest.xml")) {
+                            final Path adjustedFile;
+                            if (productFiles[i].getFileName().toString().equals("xfdumanifest.xml")) {
                                 adjustedFile = productFiles[i];
                             } else {
-                                adjustedFile = new File(productFiles[i], "xfdumanifest.xml");
+                                adjustedFile = productFiles[i].resolve("xfdumanifest.xml");
                             }
-                            String adjustedFileName = adjustedFile.getAbsolutePath();
-                            final String origFileName = productFiles[i].getAbsolutePath();
+                            String adjustedFileName = adjustedFile.toAbsolutePath().toString();
+                            final String origFileName = productFiles[i].toAbsolutePath().toString();
                             if (validatedFileNamesList.contains(adjustedFileName)) {
                                 Dialogs.showInformation("Removed duplicate occurence of " + origFileName + " from selection.");
                             } else if (!SlstrL1bFileNameValidator.isValidSlstrL1BFile(productFiles[i])) {
@@ -217,15 +217,15 @@ class PDUStitchingPanel extends JPanel {
                                 boundariesProvider.extractBoundaryFromFile(productFiles[i], sourceProducts[i], selected);
                             }
                         }
-                        for (File file : pathFiles) {
-                            File adjustedFile;
-                            if (file.getName().equals("xfdumanifest.xml")) {
+                        for (Path file : pathFiles) {
+                            final Path adjustedFile;
+                            if (file.getFileName().equals("xfdumanifest.xml")) {
                                 adjustedFile = file;
                             } else {
-                                adjustedFile = new File(file, "xfdumanifest.xml");
+                                adjustedFile = file.resolve("xfdumanifest.xml");
                             }
-                            final String adjustedFileName = adjustedFile.getAbsolutePath();
-                            final String origFileName = file.getAbsolutePath();
+                            final String adjustedFileName = adjustedFile.toAbsolutePath().toString();
+                            final String origFileName = file.toAbsolutePath().toString();
                             if (validatedFileNamesList.contains(adjustedFileName)) {
                                 Dialogs.showInformation("Removed duplicate occurence of " + origFileName + " from selection.");
                             } else if (!SlstrL1bFileNameValidator.isValidSlstrL1BFile(file)) {
@@ -251,7 +251,7 @@ class PDUStitchingPanel extends JPanel {
                         } else {
                             worldMapPane.setEnabled(true);
                             try {
-                                Validator.validate(validatedFilesList.toArray(new File[validatedFilesList.size()]));
+                                Validator.validate(validatedFilesList.toArray(new Path[0]));
                                 statusLabel.setForeground(Color.GREEN.darker());
                                 statusLabel.setText(VALID_SOURCE_PRODUCTS_TEXT);
                             } catch (IOException e) {

@@ -7,10 +7,10 @@ import org.xml.sax.SAXException;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,22 +42,21 @@ class PDUBoundariesProvider {
         selected.clear();
     }
 
-    void extractBoundaryFromFile(File file, Object input, boolean isSelected) {
-        final String fileName = file.getName();
+    void extractBoundaryFromFile(Path file, Object input, boolean isSelected) {
+        final String fileName = file.getFileName().toString();
         String directoryName;
-        File metadataFile;
+        final Path metadataFile;
         if (!fileName.equals("xfdumanifest.xml")) {
             directoryName = fileName;
-            metadataFile = new File(file.getAbsolutePath(), "xfdumanifest.xml");
+            metadataFile = file.toAbsolutePath().resolve("xfdumanifest.xml");
         } else {
-            directoryName = file.getParentFile().getName();
+            directoryName = file.getParent().getFileName().toString();
             metadataFile = file;
         }
-        if (!metadataFile.exists() || !SlstrL1bFileNameValidator.isValidSlstrL1BFile(metadataFile)) {
+        if (!Files.exists(metadataFile) || !SlstrL1bFileNameValidator.isValidSlstrL1BFile(metadataFile)) {
             return;
         }
-        try {
-            final InputStream inputStream = new FileInputStream(metadataFile);
+        try (final InputStream inputStream = Files.newInputStream(metadataFile)){
             final Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(inputStream);
             final NodeList posListElements = document.getElementsByTagName("gml:posList");
             if (posListElements.getLength() != 1) {

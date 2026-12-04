@@ -1,12 +1,12 @@
 package eu.esa.opt.slstr.pdu.stitching.ui;
 
+import com.bc.ceres.core.runtime.internal.UrlHelper;
 import org.esa.snap.core.datamodel.GeoPos;
+import org.junit.Assert;
 import org.junit.Test;
 
-import java.io.File;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.file.Path;
 
 import static org.junit.Assert.assertEquals;
 
@@ -52,12 +52,12 @@ public class PDUBoundariesProviderTest {
             new GeoPos(27.822, -88.8925), new GeoPos(28.0216, -90.3381)};
 
     @Test
-    public void extractGeoBoundariesFromFile() throws Exception {
+    public void extractGeoBoundariesFromFile() {
         final PDUBoundariesProvider provider = new PDUBoundariesProvider();
-        final File firstFile = new File(getResourceFilePath(FIRST_FILE));
-        final File secondFile = new File(getResourceFilePath(SECOND_FILE + "/xfdumanifest.xml"));
-        final File nonsense1File = new File(getResourceFilePath(NONSENSE_1_FILE + "/xfdumanifest.xml"));
-        final File nonsense2File = new File(getResourceFilePath(NONSENSE_2_FILE));
+        final Path firstFile = Path.of(getResourceFilePath(FIRST_FILE));
+        final Path secondFile = Path.of(getResourceFilePath(SECOND_FILE + "/xfdumanifest.xml"));
+        final Path nonsense1File = Path.of(getResourceFilePath(NONSENSE_1_FILE + "/xfdumanifest.xml"));
+        final Path nonsense2File = Path.of(getResourceFilePath(NONSENSE_2_FILE));
 
         provider.extractBoundaryFromFile(firstFile, firstFile, false);
         assertEquals(1, provider.getNumberOfElements());
@@ -88,10 +88,12 @@ public class PDUBoundariesProviderTest {
         assertEquals(0, provider.getNumberOfElements());
     }
 
-    private String getResourceFilePath(String name) throws URISyntaxException {
+    private String getResourceFilePath(String name) {
         final URL resource = PDUBoundariesProviderTest.class.getResource("/testing/ui/" + name);
-        final URI uri = new URI(resource.toString());
-        return uri.getPath();
+        Assert.assertNotNull(resource);
+        final Path resourcePath = UrlHelper.urlToFile(resource);
+        Assert.assertNotNull(resourcePath);
+        return resourcePath.toAbsolutePath().toString();
     }
 
 }
