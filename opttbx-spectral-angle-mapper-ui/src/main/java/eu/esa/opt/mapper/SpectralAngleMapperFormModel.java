@@ -1,22 +1,12 @@
 package eu.esa.opt.mapper;
 
-import com.bc.ceres.binding.Property;
-import com.bc.ceres.binding.PropertyDescriptor;
 import com.bc.ceres.binding.PropertySet;
-import com.bc.ceres.binding.accessors.MapEntryAccessor;
-import com.bc.ceres.swing.binding.BindingContext;
-import org.esa.snap.core.dataio.ProductIO;
 import org.esa.snap.core.datamodel.Product;
-import org.esa.snap.core.gpf.GPF;
 import org.esa.snap.core.gpf.annotations.ParameterDescriptorFactory;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.Arrays;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -35,7 +25,7 @@ public class SpectralAngleMapperFormModel {
     private SpectralAngleMapperForm parentForm;
     private final PropertySet container;
     private final Map<String, Object> parameterMap;
-    private final Map<File, Product> sourceProductMap = Collections.synchronizedMap(new HashMap<>());
+    private final Map<Path, Product> sourceProductMap = Collections.synchronizedMap(new HashMap<>());
     SpectralAngleMapperFormModel(SpectralAngleMapperForm parentForm) {
         this.parentForm = parentForm;
         parameterMap = new HashMap<>();
