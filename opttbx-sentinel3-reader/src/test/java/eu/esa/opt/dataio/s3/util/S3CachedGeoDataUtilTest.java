@@ -137,4 +137,24 @@ public class S3CachedGeoDataUtilTest {
         assertArrayEquals(new double[]{-86.986625, 27.557635}, result, 1.0e-8);
         verify(cacheReader).readCacheData(eq("TP_longitude"), aryEq(new int[]{0, 0}), aryEq(new int[]{1, 2}), any(DataBuffer.class));
     }
+
+    @Test
+    @STTM("SNAP-4400")
+    public void test_readCachedScaledDataAsDouble_returnsRawData_whenScalingIsNotRequired() throws Exception {
+        S3CacheDataReader cacheReader = mock(S3CacheDataReader.class);
+
+        doAnswer(invocation -> {
+            ProductData data = invocation.<DataBuffer>getArgument(3).getData();
+            data.setElemIntAt(0, -42);
+            data.setElemIntAt(1, 7);
+            return null;
+        }).when(cacheReader).readCacheData(eq("TP_latitude"), any(int[].class), any(int[].class), any(DataBuffer.class));
+
+        double[] result = S3CachedGeoDataUtil.readCachedScaledDataAsDouble(
+                cacheReader, "TP_latitude", 2, 1, ProductData.TYPE_INT32, 1.0, 0.0
+        );
+
+        assertArrayEquals(new double[]{-42.0, 7.0}, result, 1.0e-8);
+        verify(cacheReader).readCacheData(eq("TP_latitude"), aryEq(new int[]{0, 0}), aryEq(new int[]{1, 2}), any(DataBuffer.class));
+    }
 }
