@@ -17,16 +17,16 @@
 
 package eu.esa.opt.dataio.spot.dimap;
 
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.metadata.GenericXmlMetadata;
 import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.awt.Color;
 import java.awt.geom.Point2D;
-import java.io.File;
 import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -41,7 +41,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class SpotDimapMetadataTest {
     private SpotDimapMetadata metadata;
-    private String productsFolder = "_spot" + File.separator;
+    private String productsFolder = "_spot" + IOHelper.SEPARATOR;
 
     @Before
     public void setUp() throws Exception {
@@ -238,7 +238,7 @@ public class SpotDimapMetadataTest {
 
     @Test
     public void testGetPath() throws Exception {
-        assertEquals(TestUtil.getTestFile(productsFolder + "metadata.dim").getAbsolutePath(), metadata.getPath().toString());
+        assertEquals(TestUtil.getTestFile(productsFolder + "metadata.dim").toAbsolutePath(), metadata.getPath().toString());
     }
 
     @Test

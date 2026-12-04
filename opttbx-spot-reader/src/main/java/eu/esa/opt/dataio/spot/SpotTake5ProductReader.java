@@ -18,8 +18,7 @@
 package eu.esa.opt.dataio.spot;
 
 import com.bc.ceres.core.ProgressMonitor;
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
-import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.spot.dimap.SpotConstants;
 import eu.esa.opt.dataio.spot.dimap.SpotTake5Metadata;
 import org.esa.snap.core.dataio.AbstractProductReader;
@@ -38,20 +37,22 @@ import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
 import org.esa.snap.core.util.TreeNode;
 import org.esa.snap.core.util.jai.JAIUtils;
-import org.esa.snap.dataio.ImageRegistryUtils;
 import org.esa.snap.dataio.geotiff.GeoTiffImageReader;
 import org.esa.snap.dataio.geotiff.GeoTiffProductReader;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 
-import javax.imageio.spi.ImageInputStreamSpi;
-import java.awt.*;
-import java.io.File;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Rectangle;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -79,13 +80,10 @@ public class SpotTake5ProductReader extends AbstractProductReader {
     }
 
     private VirtualDirEx productDirectory;
-    private ImageInputStreamSpi imageInputStreamSpi;
     private List<GeoTiffImageReader> bandImageReaders;
 
     public SpotTake5ProductReader(ProductReaderPlugIn readerPlugIn, Path colorPaletteFilePath) {
         super(readerPlugIn);
-
-        this.imageInputStreamSpi = ImageRegistryUtils.registerImageInputStreamSpi();
     }
 
     @Override
@@ -104,8 +102,8 @@ public class SpotTake5ProductReader extends AbstractProductReader {
     }
 
     @Override
-    public TreeNode<File> getProductComponents() {
-        TreeNode<File> result = super.getProductComponents();
+    public TreeNode<Path> getProductComponents() {
+        TreeNode<Path> result = super.getProductComponents();
         if (this.productDirectory.isCompressed()) {
             return result;
         } else {
@@ -118,7 +116,7 @@ public class SpotTake5ProductReader extends AbstractProductReader {
             }
             for (String inputFile : imageMetadata.getTiffFiles().values()) {
                 try {
-                    TreeNode<File> productFile = new TreeNode<File>(inputFile);
+                    TreeNode<Path> productFile = new TreeNode<>(inputFile);
                     productFile.setContent(this.productDirectory.getFile(inputFile));
                     result.addChild(productFile);
                 } catch (IOException e) {
@@ -127,7 +125,7 @@ public class SpotTake5ProductReader extends AbstractProductReader {
             }
             for (String inputFile : imageMetadata.getMaskFiles().values()) {
                 try {
-                    TreeNode<File> productFile = new TreeNode<File>(inputFile);
+                    TreeNode<Path> productFile = new TreeNode<>(inputFile);
                     productFile.setContent(this.productDirectory.getFile(inputFile));
                     result.addChild(productFile);
                 } catch (IOException e) {
@@ -162,8 +160,8 @@ public class SpotTake5ProductReader extends AbstractProductReader {
             } else {
                 String key = sortedKeys.get(sortedKeys.size() - 1);
                 String tiffFile = imageMetadata.getMetaSubFolder() + tiffFiles.get(key);
-                File rasterFile = this.productDirectory.getFile(tiffFile);
-                try (GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(rasterFile.toPath())) {
+                final Path rasterFile = this.productDirectory.getFile(tiffFile);
+                try (GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(rasterFile)) {
                     productDefaultGeoCoding = GeoTiffProductReader.readGeoCoding(geoTiffImageReader, null);
                     productBounds = subsetDef.getSubsetRegion().computeProductPixelRegion(productDefaultGeoCoding, defaultProductSize.width, defaultProductSize.height, isMultiSize);
                 }
@@ -173,7 +171,7 @@ public class SpotTake5ProductReader extends AbstractProductReader {
             }
 
             Product product = new Product(imageMetadata.getProductName(), SpotConstants.SPOT4_TAKE5_FORMAT_NAME[0], productBounds.width, productBounds.height, this);
-            product.setFileLocation(productPath.toFile());
+            product.setFileLocation(productPath);
             if (subsetDef == null || !subsetDef.isIgnoreMetadata()) {
                 product.getMetadataRoot().addElement(imageMetadata.getRootElement());
             }
@@ -309,24 +307,17 @@ public class SpotTake5ProductReader extends AbstractProductReader {
                 this.bandImageReaders = null;
             }
         } finally {
-            try {
-                if (this.imageInputStreamSpi != null) {
-                    ImageRegistryUtils.deregisterImageInputStreamSpi(this.imageInputStreamSpi);
-                    this.imageInputStreamSpi = null;
-                }
-            } finally {
-                if (this.productDirectory != null) {
-                    this.productDirectory.close();
-                    this.productDirectory = null;
-                }
+            if (this.productDirectory != null) {
+                this.productDirectory.close();
+                this.productDirectory = null;
             }
         }
         System.gc();
     }
 
     private Product readGeoTiffProduct(String tiffFile, Dimension defaultProductSize, GeoCoding productDefaultGeoCoding, ProductSubsetDef subsetDef, boolean isMultiSize) throws Exception {
-        File rasterFile = this.productDirectory.getFile(tiffFile);
-        GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(rasterFile.toPath());
+        final Path rasterFile = this.productDirectory.getFile(tiffFile);
+        GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(rasterFile);
         this.bandImageReaders.add(geoTiffImageReader);
         int defaultBandWidth = geoTiffImageReader.getImageWidth();
         int defaultBandHeight = geoTiffImageReader.getImageHeight();
@@ -340,14 +331,16 @@ public class SpotTake5ProductReader extends AbstractProductReader {
         if (bandBounds.isEmpty()) {
             return null; // no intersection
         }
-        GeoTiffProductReader geoTiffProductReader = new GeoTiffProductReader(getReaderPlugIn(), null);
+        GeoTiffProductReader geoTiffProductReader = new GeoTiffProductReader(getReaderPlugIn());
         return geoTiffProductReader.readProduct(geoTiffImageReader, null, bandBounds);
     }
 
     public static SpotTake5Metadata readImageMetadata(Path productPath, VirtualDirEx productDirectory) throws IOException {
-        File imageMetadataFile = null;
+        Path imageMetadataFile = null;
         boolean isPacked = false;
         String metaSubFolder = "";
+        final Path tempDir = productDirectory.getTempDir();
+        final Collection<String> tempFiles = IOHelper.list(tempDir);
         if (VirtualDirEx.isPackedFile(productPath)) {
             isPacked = true;
             //if the input is an archive, check the metadata file as being the name of the archive, followed by ".xml", right under the unpacked archive folder
@@ -357,12 +350,12 @@ public class SpotTake5ProductReader extends AbstractProductReader {
                 imageMetadataFile = productDirectory.getFile(metaFile + SpotConstants.SPOT4_TAKE5_METADATA_FILE_EXTENSION);
             } catch (FileNotFoundException ex) {
                 //if the metadata is not found as described above, the subfolders as checked, and for each subfolder, an xml file with the same name as the subfolder is searched
-                for (String entrySubFolder : productDirectory.getTempDir().list()) {
-                    if (new File(productDirectory.getTempDir(), entrySubFolder).isDirectory()) {
+                for (String entrySubFolder : tempFiles) {
+                    if (Files.isDirectory(tempDir.resolve(entrySubFolder))) {
                         try {
                             imageMetadataFile = productDirectory.getFile(entrySubFolder + productPath.getFileSystem().getSeparator() + entrySubFolder + SpotConstants.SPOT4_TAKE5_METADATA_FILE_EXTENSION);
                             //if the metadata is found under a subfolder of the archive, this subfolder must be used in order to compute the path for the rest of the files found in the metadata file
-                            //metaSubFolder = entrySubFolder + File.separator;
+                            //metaSubFolder = entrySubFolder + IOHelper.SEPARATOR;
                             metaSubFolder = entrySubFolder + productPath.getFileSystem().getSeparator();
                             break;
                         } catch (Exception ex2) {
@@ -373,7 +366,7 @@ public class SpotTake5ProductReader extends AbstractProductReader {
             }
         } else {
             imageMetadataFile = productDirectory.getFile(productPath.toString());
-            if (!imageMetadataFile.isFile()) {
+            if (!Files.isRegularFile(imageMetadataFile)) {
                 imageMetadataFile = productDirectory.getFile(productDirectory.findFirst(SpotConstants.SPOT4_TAKE5_METADATA_FILE_EXTENSION));
             }
         }
@@ -385,35 +378,35 @@ public class SpotTake5ProductReader extends AbstractProductReader {
         // for N2, the masks may not be present in metadata, but in a folder named MASK
         String masksFolderName = imageMetadata.getMasksFolder();
         if (productLevel.startsWith("N2") && masksFolderName != null) {
-            //File masksFolder = new File(imageMetadataFile.getParent(), masksFolderName);
-            //File masksFolder = this.input.getFile(Paths.get(imageMetadataFile.getParent()).getFileName().toString() + inputPath.getFileSystem().getSeparator() + masksFolderName);
-            String parentFolderName = imageMetadataFile.toPath().getParent().getFileName().toString();
-            File masksFolder = null;
+            //Path masksFolder = imageMetadataFile.getParent().resolve(masksFolderName);
+            //Path masksFolder = this.input.getFile(Paths.get(imageMetadataFile.getParent()).getFileName().toString() + inputPath.getFileSystem().getSeparator() + masksFolderName);
+            final Path parentFolderName = imageMetadataFile.getParent().getFileName();
+            Path masksFolder = null;
             if (isPacked) {
                 // no way to verify the existence inside tgz, the method always returns true, so check at temp dir level where the tgz is unpacked
-                File tempDir = productDirectory.getTempDir();
-                if (tempDir != null && tempDir.list() != null) {
-                    if (Arrays.asList(tempDir.list()).contains(masksFolderName)) {
+                if (tempDir != null) {
+                    if (tempFiles.contains(masksFolderName)) {
                         masksFolder = productDirectory.getFile(masksFolderName);
-                    } else if (Arrays.asList(tempDir.list()).contains(parentFolderName)) {
+                    } else if (tempFiles.contains(parentFolderName.toString())) {
                         // seek the MASK folder inside the parent folder name
-                        File parentFolder = productDirectory.getFile(parentFolderName);
-                        if (Arrays.asList(parentFolder.list()).contains(masksFolderName)) {
-                            masksFolder = productDirectory.getFile(Paths.get(parentFolderName) + productPath.getFileSystem().getSeparator() + masksFolderName);
+                        final Path parentFolder = productDirectory.getFile(parentFolderName.toString());
+                        final Collection<String> parentFolderContents = IOHelper.list(parentFolder);
+                        if (parentFolderContents.contains(masksFolderName)) {
+                            masksFolder = productDirectory.getFile(Paths.get(parentFolderName.toString()) + productPath.getFileSystem().getSeparator() + masksFolderName);
                         }
 
                     }
                 }
-            } else if (productDirectory.exists(masksFolderName) || productDirectory.exists(Paths.get(parentFolderName) + productPath.getFileSystem().getSeparator() + masksFolderName)) {
+            } else if (productDirectory.exists(masksFolderName) || productDirectory.exists(parentFolderName + productPath.getFileSystem().getSeparator() + masksFolderName)) {
                 if (productDirectory.exists(masksFolderName)) {
                     masksFolder = productDirectory.getFile(masksFolderName);
                 } else {
-                    masksFolder = productDirectory.getFile(Paths.get(parentFolderName) + productPath.getFileSystem().getSeparator() + masksFolderName);
+                    masksFolder = productDirectory.getFile(parentFolderName + productPath.getFileSystem().getSeparator() + masksFolderName);
                 }
             }
 
             if (masksFolder != null) {
-                String[] files = masksFolder.list();
+                final Collection<String> files = IOHelper.list(masksFolder);
                 Map<String, String> maskFiles = imageMetadata.getMaskFiles();
                 if (files != null) {
                     for (String file : files) {
@@ -433,9 +426,9 @@ public class SpotTake5ProductReader extends AbstractProductReader {
             if (!rasterFiles.containsKey(SpotConstants.SPOT4_TAKE5_TAG_ORTHO_SURF_AOT) ||
                     rasterFiles.get(SpotConstants.SPOT4_TAKE5_TAG_ORTHO_SURF_AOT) == null ||
                     rasterFiles.get(SpotConstants.SPOT4_TAKE5_TAG_ORTHO_SURF_AOT).isEmpty()) {
-                String[] rasterNames = imageMetadataFile.getParentFile().list((dir, name) -> name.contains("AOT"));
-                if (rasterNames != null && rasterNames.length > 0) {
-                    rasterFiles.put(SpotConstants.SPOT4_TAKE5_TAG_ORTHO_SURF_AOT, rasterNames[0]);
+                final Collection<String> rasterNames = IOHelper.list(imageMetadataFile.getParent(), file -> file.getFileName().toString().contains("AOT"));
+                if (rasterNames != null && !rasterNames.isEmpty()) {
+                    rasterFiles.put(SpotConstants.SPOT4_TAKE5_TAG_ORTHO_SURF_AOT, rasterNames.iterator().next());
                 }
             }
         }
@@ -545,8 +538,8 @@ public class SpotTake5ProductReader extends AbstractProductReader {
         for (int i = sortedKeys.size() - 1; i >= 0; i--) {
             String key = sortedKeys.get(i);
             String tiffFile = imageMetadata.getMetaSubFolder() + tiffFiles.get(key);
-            File rasterFile = this.productDirectory.getFile(tiffFile);
-            GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(rasterFile.toPath());
+            final Path rasterFile = this.productDirectory.getFile(tiffFile);
+            GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(rasterFile);
             if(bandWidth == 0){
                 bandWidth = geoTiffImageReader.getImageWidth();
             }else if(bandWidth != geoTiffImageReader.getImageWidth()){

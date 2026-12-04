@@ -1,19 +1,22 @@
 package eu.esa.opt.dataio.spot;
 
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.datamodel.GeoCoding;
 import org.esa.snap.core.metadata.MetadataInspector;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.Test;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 public class SpotDimapMetadataInspectorTest {
 
-    private static final String PRODUCTS_FOLDER = "_spot" + File.separator;
+    private static final String PRODUCTS_FOLDER = "_spot" + IOHelper.SEPARATOR;
 
     public SpotDimapMetadataInspectorTest() {
     }
@@ -22,10 +25,10 @@ public class SpotDimapMetadataInspectorTest {
     public void testMetadataInspector() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "30382639609301123571X0_1A_NETWORK.ZIP");
+        final Path productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "30382639609301123571X0_1A_NETWORK.ZIP");
 
         SpotDimapMetadataInspector metadataInspector = new SpotDimapMetadataInspector();
-        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(productFile.toPath());
+        MetadataInspector.Metadata metadata = metadataInspector.getMetadata(productFile);
         assertNotNull(metadata);
         assertEquals(3000, metadata.getProductWidth());
         assertEquals(3000, metadata.getProductHeight());

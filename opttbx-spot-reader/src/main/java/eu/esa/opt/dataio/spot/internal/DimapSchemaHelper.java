@@ -17,6 +17,7 @@
 
 package eu.esa.opt.dataio.spot.internal;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import com.sun.xml.xsom.XSElementDecl;
 import com.sun.xml.xsom.XSSchema;
 import com.sun.xml.xsom.XSSchemaSet;
@@ -27,10 +28,13 @@ import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
-import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Logger;
@@ -88,11 +92,11 @@ public class DimapSchemaHelper {
         }
     }
 
-    public static String[] getSchemaLocations() {
-        String[] locations = new String[0];
-        File location = new File(SCHEMA_FILE_PATH);
-        if (location.exists()) {
-            locations = location.list();
+    public static Collection<String> getSchemaLocations() {
+        Collection<String> locations = new ArrayList<>();
+        final Path location = Path.of(SCHEMA_FILE_PATH);
+        if (Files.exists(location)) {
+            locations = IOHelper.list(location);
         }
         return locations;
     }

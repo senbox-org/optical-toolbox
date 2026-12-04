@@ -17,16 +17,16 @@
 
 package eu.esa.opt.dataio.spot.dimap;
 
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.apache.commons.lang3.SystemUtils;
 import org.esa.snap.core.datamodel.ProductData;
 import org.esa.snap.core.metadata.GenericXmlMetadata;
 import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
 import java.nio.ByteOrder;
 import java.nio.file.Paths;
 
@@ -38,7 +38,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class SpotViewMetadataTest {
     private SpotViewMetadata metadata;
-    private final String productsFolder = "_spot" + File.separator;
+    private final String productsFolder = "_spot" + IOHelper.SEPARATOR;
 
     @Before
     public void setUp() {
@@ -184,7 +184,7 @@ public class SpotViewMetadataTest {
     @Test
     public void testGetPath() {
         String root = System.getProperty(TestUtil.PROPERTYNAME_DATA_DIR);
-        String partialPath = root + (!root.endsWith(File.separator) ? File.separator : "") + productsFolder + "SP04_HRI1_X__1O_20050605T090007_20050605T090016_DLR_70_PREU.BIL" + File.separator + "metadata.xml";
+        String partialPath = root + (!root.endsWith(IOHelper.SEPARATOR) ? IOHelper.SEPARATOR : "") + productsFolder + "SP04_HRI1_X__1O_20050605T090007_20050605T090016_DLR_70_PREU.BIL" + IOHelper.SEPARATOR + "metadata.xml";
         String metadataPath = metadata.getPath().toString();
         if (SystemUtils.IS_OS_LINUX || SystemUtils.IS_OS_MAC || SystemUtils.IS_OS_MAC_OSX) {
             partialPath = partialPath.replaceAll("\\\\", "/");
@@ -199,7 +199,7 @@ public class SpotViewMetadataTest {
     @Test
     public void testSetPath() {
         metadata.setPath(Paths.get("D:/testsetpath"));
-        assertEquals("D:" + File.separator + "testsetpath", metadata.getPath().toString());
+        assertEquals("D:" + IOHelper.SEPARATOR + "testsetpath", metadata.getPath().toString());
     }
 
     @Test

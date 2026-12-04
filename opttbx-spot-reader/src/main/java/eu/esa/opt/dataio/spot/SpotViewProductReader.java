@@ -48,7 +48,7 @@ import javax.media.jai.JAI;
 import javax.xml.parsers.ParserConfigurationException;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.logging.Logger;
@@ -123,7 +123,7 @@ public class SpotViewProductReader extends AbstractProductReader {
             }
 
             Product product = new Product(productName, SpotConstants.SPOTVIEW_FORMAT_NAMES[0], productBounds.width, productBounds.height, this);
-            product.setFileLocation(productPath.toFile());
+            product.setFileLocation(productPath);
             if (subsetDef == null || !subsetDef.isIgnoreMetadata()) {
                 product.getMetadataRoot().addElement(productMetadata.getRootElement());
             }
@@ -145,7 +145,7 @@ public class SpotViewProductReader extends AbstractProductReader {
                 product.setSceneGeoCoding(productGeoCoding);
             }
 
-            File inputFile = this.productDirectory.getFile(SpotConstants.SPOTVIEW_RASTER_FILENAME);
+            final Path inputFile = this.productDirectory.getFile(SpotConstants.SPOTVIEW_RASTER_FILENAME);
             this.spotViewImageReader = new SpotViewImageReader(inputFile, productMetadata.getRasterJavaByteOrder(), defaultProductWidth, productMetadata.getRasterPixelSize());
 
             // add bands
@@ -204,7 +204,7 @@ public class SpotViewProductReader extends AbstractProductReader {
     }
 
     @Override
-    public TreeNode<File> getProductComponents() {
+    public TreeNode<Path> getProductComponents() {
         if (productDirectory.isCompressed()) {
             return super.getProductComponents();
         } else {
@@ -216,7 +216,7 @@ public class SpotViewProductReader extends AbstractProductReader {
             } catch (Exception e) {
                 throw new IllegalStateException(e);
             }
-            TreeNode<File> result = super.getProductComponents();
+            TreeNode<Path> result = super.getProductComponents();
             addProductComponentIfNotPresent(metadata.getFileName(), result);
             addProductComponentIfNotPresent(metadata.getGeolayerFileName(), result);
             //addProductComponentIfNotPresent(metadata.getRasterFileName(), result);
@@ -241,10 +241,10 @@ public class SpotViewProductReader extends AbstractProductReader {
         }
     }
 
-    private void addProductComponentIfNotPresent(String componentId, TreeNode<File> currentComponents) {
+    private void addProductComponentIfNotPresent(String componentId, TreeNode<Path> currentComponents) {
         try {
-            File componentFile = productDirectory.getFile(componentId);
-            TreeNode<File> resultComponent = null;
+            final Path componentFile = productDirectory.getFile(componentId);
+            TreeNode<Path> resultComponent = null;
             for (TreeNode node : currentComponents.getChildren()) {
                 if (node.getId().toLowerCase().equals(componentId.toLowerCase())) {
                     //noinspection unchecked
@@ -253,7 +253,7 @@ public class SpotViewProductReader extends AbstractProductReader {
                 }
             }
             if (resultComponent == null) {
-                resultComponent = new TreeNode<File>(componentId, componentFile);
+                resultComponent = new TreeNode<Path>(componentId, componentFile);
                 currentComponents.addChild(resultComponent);
             }
         } catch (IOException ex) {

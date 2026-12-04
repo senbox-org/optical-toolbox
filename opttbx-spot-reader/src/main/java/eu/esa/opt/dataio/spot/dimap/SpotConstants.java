@@ -17,7 +17,7 @@
 
 package eu.esa.opt.dataio.spot.dimap;
 
-import java.io.File;
+import java.nio.file.Path;
 
 /**
  * Holder class for string constants.
@@ -146,7 +146,7 @@ public class SpotConstants {
     public static final String TAG_STX_LIN_MAX = "STX_LIN_MAX";
     public static final String[] DEFAULT_BAND_NAMES = {"XS1", "XS2", "XS3", "SWIR"};
     // constants for plugins
-    public static final Class[] DIMAP_READER_INPUT_TYPES = new Class[]{String.class, File.class};
+    public static final Class[] DIMAP_READER_INPUT_TYPES = new Class[]{String.class, Path.class};
     public static final String DIMAP_DESCRIPTION = "SPOT DIMAP Data Products";
     public static final String[] DIMAP_DEFAULT_EXTENSIONS = new String[]{".dim", ".zip"};
     public static final String[] DIMAP_FORMAT_NAMES = new String[]{"SPOTDimap"};
@@ -165,7 +165,7 @@ public class SpotConstants {
         "(scene\\d{2}[/\\\\]metadata\\.dim)|(spview((\\d*_)\\d*)*[/\\\\]metadata(_\\d)*.dim)",
         "(scene\\d{2}[/\\\\]imagery\\.tif)|((spview((\\d*_)\\d*)*[/\\\\]imagery(_\\d)*.tif))"};
 
-    public static final Class[] SPOTVIEW_READER_INPUT_TYPES = new Class[]{String.class, File.class};
+    public static final Class[] SPOTVIEW_READER_INPUT_TYPES = new Class[]{String.class, Path.class};
     public static final String SPOTVIEW_DESCRIPTION = "SPOTView (not DIMAP) Data Products";
     public static final String[] SPOTVIEW_DEFAULT_EXTENSIONS = new String[]{".xml", ".zip"};
     public static final String[] SPOTVIEW_FORMAT_NAMES = new String[]{"SPOTView"};
@@ -180,7 +180,7 @@ public class SpotConstants {
             SPOTVIEW_GEOLAYER_FILENAME};
 
     //take5:
-    public static final Class[] SPOT4_TAKE5_READER_INPUT_TYPES = new Class[]{String.class, File.class};
+    public static final Class[] SPOT4_TAKE5_READER_INPUT_TYPES = new Class[]{String.class, Path.class};
     public static final String SPOT4_TAKE5_DESCRIPTION = "SPOT4-Take5 Data Products";
     public static final String SPOT5_TAKE5_DESCRIPTION = "SPOT5-Take5 Data Products";
     public static final String[] SPOT4_TAKE5_DEFAULT_EXTENSION = new String[]{".xml", ".XML", ".tgz", ".TGZ"};

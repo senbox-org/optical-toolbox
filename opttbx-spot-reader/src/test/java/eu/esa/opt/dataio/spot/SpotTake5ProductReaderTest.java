@@ -18,7 +18,7 @@
 package eu.esa.opt.dataio.spot;
 
 import com.bc.ceres.binding.ConversionException;
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataio.ProductSubsetDef;
 import org.esa.snap.core.datamodel.Band;
 import org.esa.snap.core.datamodel.GeoCoding;
@@ -26,15 +26,18 @@ import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.subset.GeometrySubsetRegion;
 import org.esa.snap.core.subset.PixelSubsetRegion;
 import org.esa.snap.core.util.converters.JtsGeometryConverter;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.Test;
 import org.locationtech.jts.geom.Geometry;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 /**
@@ -42,13 +45,13 @@ import static org.junit.Assume.assumeTrue;
  */
 public class SpotTake5ProductReaderTest {
 
-    private static final String PRODUCTS_FOLDER = "_spot" + File.separator;
+    private static final String PRODUCTS_FOLDER = "_spot" + IOHelper.SEPARATOR;
 
     @Test
     public void testReadProductNodes() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "SPOT4_HRVIR1_XS_88888888_N1A.xml");
+        final Path productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "SPOT4_HRVIR1_XS_88888888_N1A.xml");
 
         SpotTake5ProductReader reader = buildProductReader();
         Product product = reader.readProductNodes(productFile, null);
@@ -103,7 +106,7 @@ public class SpotTake5ProductReaderTest {
     public void testReadProductPixelSubset() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "SPOT4_HRVIR1_XS_88888888_N1A.tgz");
+        final Path productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "SPOT4_HRVIR1_XS_88888888_N1A.tgz");
 
         ProductSubsetDef subsetDef = new ProductSubsetDef();
         subsetDef.setNodeNames(new String[] { "XS1", "XS2", "SWIR" } );
@@ -157,7 +160,7 @@ public class SpotTake5ProductReaderTest {
     public void testReadProductGeometrySubset() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "SPOT4_HRVIR1_XS_88888888_N1A.tgz");
+        final Path productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "SPOT4_HRVIR1_XS_88888888_N1A.tgz");
         try {
             JtsGeometryConverter converter = new JtsGeometryConverter();
             Geometry geometry = converter.parse("POLYGON ((-1.5016114711761475 47.83796691894531, -1.465959072113037 47.831275939941406, -1.4303066730499268 47.8245849609375, -1.3946542739868164 47.81789016723633, -1.359001874923706 47.81119918823242, -1.3233494758605957 47.804508209228516, -1.287697196006775 47.797813415527344, -1.2520447969436646 47.79112243652344, -1.2163923978805542 47.78443145751953, -1.1807399988174438 47.77773666381836, -1.1450875997543335 47.77104568481445, -1.1094352006912231 47.76435470581055, -1.0737828016281128 47.757659912109375, -1.0516438484191895 47.75350570678711, -1.0621176958084106 47.73228454589844, -1.0725915431976318 47.71106719970703, -1.083065390586853 47.68984603881836, -1.0935392379760742 47.66862487792969, -1.1040129661560059 47.64740753173828, -1.114486813545227 47.62618637084961, -1.1249606609344482 47.60496520996094, -1.1354345083236694 47.58374786376953, -1.1360257863998413 47.582550048828125, -1.158097743988037 47.58668899536133, -1.1936421394348145 47.59335708618164, -1.2291865348815918 47.60002517700195, -1.2647309303283691 47.606689453125, -1.300275444984436 47.61335754394531, -1.3358198404312134 47.620025634765625, -1.3713642358779907 47.62669372558594, -1.406908631324768 47.633358001708984, -1.442453145980835 47.6400260925293, -1.4779975414276123 47.64669418334961, -1.5135419368743896 47.65336227416992, -1.549086332321167 47.66002655029297, -1.5846307277679443 47.66669464111328, -1.584049105644226 47.66789627075195, -1.5737444162368774 47.68915557861328, -1.5634396076202393 47.71041488647461, -1.5531349182128906 47.73167419433594, -1.542830228805542 47.7529296875, -1.5325255393981934 47.77418899536133, -1.5222208499908447 47.795448303222656, -1.511916160583496 47.816707611083984, -1.5016114711761475 47.83796691894531))");

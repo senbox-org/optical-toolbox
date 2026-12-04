@@ -18,7 +18,7 @@
 package eu.esa.opt.dataio.spot;
 
 import com.bc.ceres.binding.ConversionException;
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.dataio.ProductSubsetDef;
 import org.esa.snap.core.datamodel.Band;
@@ -27,6 +27,7 @@ import org.esa.snap.core.datamodel.Product;
 import org.esa.snap.core.subset.GeometrySubsetRegion;
 import org.esa.snap.core.subset.PixelSubsetRegion;
 import org.esa.snap.core.util.converters.JtsGeometryConverter;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.runtime.LogUtils4Tests;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -34,10 +35,12 @@ import org.locationtech.jts.geom.Geometry;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assume.assumeTrue;
 
 /**
@@ -45,7 +48,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class SpotViewProductReaderTest {
 
-    private static final String PRODUCTS_FOLDER = "_spot" + File.separator;
+    private static final String PRODUCTS_FOLDER = "_spot" + IOHelper.SEPARATOR;
 
     @BeforeClass
     public static void setup() throws Exception {
@@ -56,7 +59,7 @@ public class SpotViewProductReaderTest {
     public void testReadProduct() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "SP04_HRI1_X__1O_20050605T090007_20050605T090016_DLR_70_PREU.BIL.ZIP");
+        final Path productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "SP04_HRI1_X__1O_20050605T090007_20050605T090016_DLR_70_PREU.BIL.ZIP");
 
         ProductReader reader = buildProductReader();
         Product product = reader.readProductNodes(productFile, null);
@@ -113,7 +116,7 @@ public class SpotViewProductReaderTest {
     public void testReadProductPixelSubset() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "SP04_HRI1_X__1O_20050605T090007_20050605T090016_DLR_70_PREU.BIL.ZIP");
+        final Path productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "SP04_HRI1_X__1O_20050605T090007_20050605T090016_DLR_70_PREU.BIL.ZIP");
 
         ProductSubsetDef subsetDef = new ProductSubsetDef();
         subsetDef.setNodeNames(new String[]{"band_0", "band_1", "band_3"});
@@ -175,7 +178,7 @@ public class SpotViewProductReaderTest {
     public void testReadProductGeometrySubset() throws IOException, ConversionException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "SP04_HRI1_X__1O_20050605T090007_20050605T090016_DLR_70_PREU.BIL.ZIP");
+        final Path productFile = TestUtil.getTestFile(PRODUCTS_FOLDER + "SP04_HRI1_X__1O_20050605T090007_20050605T090016_DLR_70_PREU.BIL.ZIP");
 
         JtsGeometryConverter converter = new JtsGeometryConverter();
         Geometry geometry = converter.parse("POLYGON ((26.650020599365234 39.99710464477539, 26.70611572265625 39.98999786376953, 26.762208938598633 39.98289489746094, 26.81830406188965 39.97578811645508, 26.874399185180664 39.96868133544922, 26.930496215820312 39.96157455444336, 26.986591339111328 39.9544677734375, 27.042686462402344 39.94736099243164, 27.09878158569336 39.94025421142578, 27.087310791015625 39.90000534057617, 27.075838088989258 39.85975646972656, 27.06436538696289 39.81950378417969, 27.052892684936523 39.77925491333008, 27.04142189025879 39.7390022277832, 27.029949188232422 39.698753356933594, 27.018476486206055 39.658504486083984, 27.007003784179688 39.61825180053711, 26.99553108215332 39.5780029296875, 26.939729690551758 39.5850830078125, 26.883926391601562 39.5921630859375, 26.828125 39.5992431640625, 26.772323608398438 39.606327056884766, 26.716520309448242 39.613407135009766, 26.66071891784668 39.620487213134766, 26.604917526245117 39.627567291259766, 26.549118041992188 39.634647369384766, 26.56032943725586 39.67491912841797, 26.57154083251953 39.71519470214844, 26.582752227783203 39.75546646118164, 26.593963623046875 39.795738220214844, 26.605175018310547 39.83601379394531, 26.61638641357422 39.876285552978516, 26.62759780883789 39.916561126708984, 26.638809204101562 39.95683288574219, 26.650020599365234 39.99710464477539))");

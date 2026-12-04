@@ -10,7 +10,6 @@ import org.esa.snap.core.metadata.MetadataInspector;
 import org.esa.snap.dataio.geotiff.GeoTiffImageReader;
 import org.esa.snap.dataio.geotiff.GeoTiffProductReader;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -47,8 +46,8 @@ public class SpotTake5MetadataInspector implements MetadataInspector {
                 String key = sortedKeys.get(i);
                 String tiffFile = spotImageMetadata.getMetaSubFolder() + tiffFiles.get(key);
                 String bandNamePrefix = sortedKeys.get(i) + "_";
-                File rasterFile = productDirectory.getFile(tiffFile);
-                Product geoTiffProduct = GeoTiffProductReader.readMetadataProduct(rasterFile.toPath(), false); // 'false' => do not read the geo coding
+                final Path rasterFile = productDirectory.getFile(tiffFile);
+                Product geoTiffProduct = GeoTiffProductReader.readMetadataProduct(rasterFile, false); // 'false' => do not read the geo coding
                 for (int bandIndex = 0; bandIndex < geoTiffProduct.getNumBands(); bandIndex++) {
                     String bandName = (bandIndex < bandNames.length) ? bandNames[bandIndex] : (SpotConstants.DEFAULT_BAND_NAME_PREFIX + bandIndex);
                     if (!uniqueBandNames.add(bandName)) {
@@ -59,8 +58,8 @@ public class SpotTake5MetadataInspector implements MetadataInspector {
             }
             String key = sortedKeys.get(sortedKeys.size() - 1);
             String tiffFile = spotImageMetadata.getMetaSubFolder() + tiffFiles.get(key);
-            File rasterFile = productDirectory.getFile(tiffFile);
-            GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(rasterFile.toPath());
+            final Path rasterFile = productDirectory.getFile(tiffFile);
+            GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(rasterFile);
             GeoCoding geoCoding = GeoTiffProductReader.readGeoCoding(geoTiffImageReader, null);
             metadata.setGeoCoding(geoCoding);
 

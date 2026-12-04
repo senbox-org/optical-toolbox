@@ -5,7 +5,7 @@ import org.esa.snap.core.util.ImageUtils;
 
 import javax.imageio.stream.ImageInputStream;
 import java.io.Closeable;
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.nio.ByteOrder;
 
@@ -18,7 +18,7 @@ public class SpotViewImageReader implements Closeable {
     private final int imageWidth;
     private final int imagePixelSize;
 
-    public SpotViewImageReader(File inputFile, ByteOrder rasterByteOrder, int imageWidth, int imagePixelSize) throws IOException {
+    public SpotViewImageReader(Path inputFile, ByteOrder rasterByteOrder, int imageWidth, int imagePixelSize) throws IOException {
         this.imageInputStream = ImageUtils.getImageInputStream(inputFile);
         this.imageInputStream.setByteOrder(rasterByteOrder);
         this.imageWidth = imageWidth;

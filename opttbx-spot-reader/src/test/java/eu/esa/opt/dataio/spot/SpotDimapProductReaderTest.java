@@ -18,7 +18,7 @@
 package eu.esa.opt.dataio.spot;
 
 import com.bc.ceres.binding.ConversionException;
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.dataio.ProductSubsetDef;
 import org.esa.snap.core.datamodel.Band;
@@ -30,18 +30,21 @@ import org.esa.snap.core.subset.PixelSubsetRegion;
 import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.TreeNode;
 import org.esa.snap.core.util.converters.JtsGeometryConverter;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.runtime.LogUtils4Tests;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.locationtech.jts.geom.Geometry;
 
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Calendar;
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 /**
@@ -49,7 +52,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class SpotDimapProductReaderTest {
 
-    private static final String PRODUCTS_FOLDER = "_spot" + File.separator;
+    private static final String PRODUCTS_FOLDER = "_spot" + IOHelper.SEPARATOR;
 
     @BeforeClass
     public static void setup() throws Exception {
@@ -67,7 +70,7 @@ public class SpotDimapProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "30382639609301123571X0_1A_NETWORK.ZIP");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "30382639609301123571X0_1A_NETWORK.ZIP");
 
         ProductReader reader = buildProductReader();
         Product finalProduct = reader.readProductNodes(file, null);
@@ -87,17 +90,17 @@ public class SpotDimapProductReaderTest {
     public void testGetProductComponentsOnVolumeFileInputBySimpleProductReader() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "vol_list.dim");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "vol_list.dim");
 
         SpotDimapProductReader reader = buildProductReader();
         Product finalProduct = reader.readProductNodes(file, null);
 
         assertEquals(finalProduct.getProductReader().getClass(), SpotDimapProductReader.class);
-        TreeNode<File> components = reader.getProductComponents();
+        TreeNode<Path> components = reader.getProductComponents();
         assertEquals(4, components.getChildren().length);
         String[] expectedIds = new String[]{"metadata.dim", "vol_list.dim", "mediumImage.tif", "icon.jpg"};
         int componentsAsExpected = 0;
-        for (TreeNode<File> component : components.getChildren()) {
+        for (TreeNode<Path> component : components.getChildren()) {
             for (String expectedValue : expectedIds) {
                 if (component.getId().toLowerCase().equals(expectedValue.toLowerCase())) {
                     componentsAsExpected++;
@@ -111,13 +114,13 @@ public class SpotDimapProductReaderTest {
     public void testGetProductComponentsOnArchiveInputBySimpleProductReader() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "30382639609301123571X0_1A_NETWORK.ZIP");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "30382639609301123571X0_1A_NETWORK.ZIP");
 
         SpotDimapProductReader reader = buildProductReader();
         Product finalProduct = reader.readProductNodes(file, null);
 
         assertEquals(finalProduct.getProductReader().getClass(), SpotDimapProductReader.class);
-        TreeNode<File> components = reader.getProductComponents();
+        TreeNode<Path> components = reader.getProductComponents();
         assertEquals(1, components.getChildren().length);
         assertEquals("30382639609301123571X0_1A_NETWORK.ZIP", components.getChildren()[0].getId());
     }
@@ -127,7 +130,7 @@ public class SpotDimapProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "SPOT-5_2.5mc_3" + File.separator + "VOL_LIST.DIM");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "SPOT-5_2.5mc_3" + IOHelper.SEPARATOR + "VOL_LIST.DIM");
 
         ProductReader reader = buildProductReader();
         Product finalProduct = reader.readProductNodes(file, null);
@@ -147,19 +150,19 @@ public class SpotDimapProductReaderTest {
     public void testGetProductComponentsOnVolumeFileInputByVolumeProductReader() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "SPOT-5_2.5mc_3" + File.separator + "VOL_LIST.DIM");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "SPOT-5_2.5mc_3" + IOHelper.SEPARATOR + "VOL_LIST.DIM");
 
         SpotDimapProductReader reader = buildProductReader();
         Product finalProduct = reader.readProductNodes(file, null);
 
         assertEquals(finalProduct.getProductReader().getClass(), SpotDimapProductReader.class);
-        TreeNode<File> components = reader.getProductComponents();
+        TreeNode<Path> components = reader.getProductComponents();
         assertEquals(7, components.getChildren().length);
-        String[] expectedIds = new String[]{"vol_list.dim", "SPVIEW01_0_0" + File.separator + "ICON_0_0.JPG", "SPVIEW01_0_0" + File.separator + "IMAGERY_0_0.TIF",
-                "SPVIEW01_0_0" + File.separator + "METADATA_0_0.dim", "SPVIEW01_0_1" + File.separator + "ICON_0_1.JPG", "SPVIEW01_0_1" + File.separator + "IMAGERY_0_1.TIF",
-                "SPVIEW01_0_1" + File.separator + "METADATA_0_1.dim"};
+        String[] expectedIds = new String[]{"vol_list.dim", "SPVIEW01_0_0" + IOHelper.SEPARATOR + "ICON_0_0.JPG", "SPVIEW01_0_0" + IOHelper.SEPARATOR + "IMAGERY_0_0.TIF",
+                "SPVIEW01_0_0" + IOHelper.SEPARATOR + "METADATA_0_0.dim", "SPVIEW01_0_1" + IOHelper.SEPARATOR + "ICON_0_1.JPG", "SPVIEW01_0_1" + IOHelper.SEPARATOR + "IMAGERY_0_1.TIF",
+                "SPVIEW01_0_1" + IOHelper.SEPARATOR + "METADATA_0_1.dim"};
         int componentsAsExpected = 0;
-        for (TreeNode<File> component : components.getChildren()) {
+        for (TreeNode<Path> component : components.getChildren()) {
             for (String expectedValue : expectedIds) {
                 if (component.getId().toLowerCase().replace("/", "|").replace("\\", "|").equals(expectedValue.toLowerCase().replace("/", "|").replace("\\", "|"))) {
                     componentsAsExpected++;
@@ -174,7 +177,7 @@ public class SpotDimapProductReaderTest {
     public void testReaderProductPixelSubset() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "30382639609301123571X0_1A_NETWORK.ZIP");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "30382639609301123571X0_1A_NETWORK.ZIP");
 
         ProductSubsetDef subsetDef = new ProductSubsetDef();
         subsetDef.setNodeNames(new String[]{"XS1", "SWIR", "SATURATED"});
@@ -185,7 +188,7 @@ public class SpotDimapProductReaderTest {
         Product finalProduct = reader.readProductNodes(file, subsetDef);
 
         assertEquals(finalProduct.getProductReader().getClass(), SpotDimapProductReader.class);
-        TreeNode<File> components = reader.getProductComponents();
+        TreeNode<Path> components = reader.getProductComponents();
         assertEquals(1, components.getChildren().length);
         assertEquals("30382639609301123571X0_1A_NETWORK.ZIP", components.getChildren()[0].getId());
         assertEquals(2, finalProduct.getBands().length);
@@ -237,7 +240,7 @@ public class SpotDimapProductReaderTest {
     public void testReaderProductGeometrySubset() throws ConversionException, IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "30382639609301123571X0_1A_NETWORK.ZIP");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "30382639609301123571X0_1A_NETWORK.ZIP");
 
         JtsGeometryConverter converter = new JtsGeometryConverter();
         Geometry geometry = converter.parse("POLYGON ((6.563314914703369 33.60757827758789, 6.611313343048096 33.600948333740234, 6.6593122482299805 33.59431838989258, 6.707311153411865 33.58768844604492, 6.755309581756592 33.581058502197266, 6.803308486938477 33.57442855834961, 6.851306915283203 33.56779861450195, 6.899305820465088 33.5611686706543, 6.9473042488098145 33.55453872680664, 6.937067985534668 33.51668167114258, 6.926831245422363 33.478824615478516, 6.916594982147217 33.44096755981445, 6.906358242034912 33.40311050415039, 6.896121501922607 33.36525344848633, 6.885885238647461 33.327392578125, 6.875648498535156 33.28953552246094, 6.86541223526001 33.251678466796875, 6.861555576324463 33.2374153137207, 6.813730716705322 33.2440299987793, 6.765905857086182 33.250640869140625, 6.718080997467041 33.25725173950195, 6.670256614685059 33.26386642456055, 6.622431755065918 33.270477294921875, 6.574606895446777 33.2770881652832, 6.526782035827637 33.28369903564453, 6.478957176208496 33.290313720703125, 6.482751369476318 33.30458068847656, 6.49282169342041 33.34245681762695, 6.502892017364502 33.38032913208008, 6.512962818145752 33.41820526123047, 6.523033142089844 33.45608139038086, 6.5331034660339355 33.493953704833984, 6.543173789978027 33.531829833984375, 6.553244590759277 33.569705963134766, 6.563314914703369 33.60757827758789))");
@@ -250,7 +253,7 @@ public class SpotDimapProductReaderTest {
         Product finalProduct = reader.readProductNodes(file, subsetDef);
 
         assertEquals(finalProduct.getProductReader().getClass(), SpotDimapProductReader.class);
-        TreeNode<File> components = reader.getProductComponents();
+        TreeNode<Path> components = reader.getProductComponents();
         assertEquals(1, components.getChildren().length);
         assertEquals("30382639609301123571X0_1A_NETWORK.ZIP", components.getChildren()[0].getId());
         assertEquals(2, finalProduct.getBands().length);

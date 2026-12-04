@@ -23,7 +23,7 @@ import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
 import org.esa.snap.core.datamodel.MetadataElement;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -168,20 +168,20 @@ public class SpotSceneMetadata {
 
     private void readMetadataFiles() throws IOException {
         // try to get first the volume metadata file
-        File file = null;
+        Path file = null;
         try {
             file = folder.getFile(SpotConstants.DIMAP_VOLUME_FILE);
         } catch (Exception e) {
         }
-        if (file == null || !file.exists()) { // no volume, then look for metadata*.dim
-            File selectedMetadataFile = folder.getFile(SpotConstants.SPOTSCENE_METADATA_FILE);
-            logger.info("Read metadata file " + selectedMetadataFile.getName());
+        if (file == null || !Files.exists(file)) { // no volume, then look for metadata*.dim
+            final Path selectedMetadataFile = folder.getFile(SpotConstants.SPOTSCENE_METADATA_FILE);
+            logger.info("Read metadata file " + selectedMetadataFile.getFileName());
             SpotDimapMetadata metadata = GenericXmlMetadata.create(SpotDimapMetadata.class, selectedMetadataFile);
             if (metadata == null) {
                 logger.warning(String.format("Error while reading metadata file %s",
-                        selectedMetadataFile.getName()));
+                        selectedMetadataFile.getFileName()));
             } else {
-                metadata.setFileName(selectedMetadataFile.getName());
+                metadata.setFileName(selectedMetadataFile.getFileName().toString());
                 componentMetadata.add(metadata);
             }
         } else { // vol_list.dim metadata file is present
@@ -190,7 +190,7 @@ public class SpotSceneMetadata {
             InputStream stream = null;
             try {
                 //stream = new FileInputStream(file);
-                stream = Files.newInputStream(file.toPath());
+                stream = Files.newInputStream(file);
                 volumeMetadata = VolumeMetadata.create(stream);
             } finally {
                 if (stream != null) stream.close();
@@ -198,15 +198,15 @@ public class SpotSceneMetadata {
             List<VolumeComponent> encapsulatedComponents;
             if ((volumeMetadata != null) && ((encapsulatedComponents = volumeMetadata.getDimapComponents()) != null)) {
                 for (VolumeComponent component : encapsulatedComponents) {
-                    File metadataFile = folder.getFile(component.getPath().toLowerCase());
-                    if (metadataFile.getName().toLowerCase().endsWith(".dim")) {
-                        logger.info("Read component metadata file " + metadataFile.getName());
+                    final Path metadataFile = folder.getFile(component.getPath().toLowerCase());
+                    if (metadataFile.getFileName().toString().toLowerCase().endsWith(".dim")) {
+                        logger.info("Read component metadata file " + metadataFile.getFileName());
                         SpotDimapMetadata metadata = GenericXmlMetadata.create(SpotDimapMetadata.class, metadataFile);
                         if (metadata == null) {
                             logger.warning(String.format("Error while reading metadata file %s",
-                                    metadataFile.getName()));
+                                    metadataFile.getFileName()));
                         } else {
-                            metadata.setFileName(metadataFile.getName());
+                            metadata.setFileName(metadataFile.getFileName().toString());
                             metadata.setPath(Paths.get(component.getPath()));
                             componentMetadata.add(metadata);
                         }

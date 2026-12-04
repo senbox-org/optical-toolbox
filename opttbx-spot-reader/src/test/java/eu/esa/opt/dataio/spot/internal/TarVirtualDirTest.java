@@ -25,7 +25,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testOpenTgz() throws IOException {
-//        File testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
+//        Path testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertEquals(testTgz.getPath(), virtualDir.getBasePath());
@@ -36,7 +36,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testOpenTar() throws IOException {
-//        File testTar = TestUtil.getTestFile("internal/test-archive.tar");
+//        Path testTar = TestUtil.getTestFile("internal/test-archive.tar");
 //
 //        virtualDir = new TarVirtualDir(testTar);
 //        assertEquals(testTar.getPath(), virtualDir.getBasePath());
@@ -57,7 +57,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testTar_getInputStream() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tar");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tar");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertExpectedInputStream();
@@ -65,7 +65,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testTgz_getInputStream() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertExpectedInputStream();
@@ -73,7 +73,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testTar_getInputStream_invalidPath() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tar");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tar");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertInputStreamInvalidPath();
@@ -81,7 +81,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testTgz_getInputStream_invalidPath() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertInputStreamInvalidPath();
@@ -89,7 +89,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testTar_getFile() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tar");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tar");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertExpectedFile();
@@ -97,7 +97,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testTgz_getFile() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertExpectedFile();
@@ -105,16 +105,16 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testTar_noDirInTar_getFile() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive_wo_dir.tar");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive_wo_dir.tar");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
-//        final File file_1 = virtualDir.getFile("file1.txt");
+//        final Path file_1 = virtualDir.getFile("file1.txt");
 //        assertNotNull(file_1);
 //    }
 //
 //    @Test
 //    public void testTar_getFile_invalidPath() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tar");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tar");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertGetFileInvalidPath();
@@ -122,7 +122,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testTgz_getFile_invalidPath() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertGetFileInvalidPath();
@@ -130,7 +130,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testTar_list() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tar");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tar");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertCorrectList();
@@ -138,7 +138,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testTgz_list() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertCorrectList();
@@ -146,7 +146,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testTar_list_invalidPath() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tar");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tar");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertListInvalidPath();
@@ -154,7 +154,7 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testTgz_list_invalidPath() throws IOException {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertListInvalidPath();
@@ -162,18 +162,18 @@ public class TarVirtualDirTest {
 //
 //    @Test
 //    public void testFinalize() throws Throwable {
-//        final File testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
+//        final Path testTgz = TestUtil.getTestFile("internal/test-archive.tgz");
 //
 //        virtualDir = new TarVirtualDir(testTgz);
 //        assertExpectedFile();
 //
-//        final File tempDir = virtualDir.getTempDir();
+//        final Path tempDir = virtualDir.getTempDir();
 //        assertNotNull(tempDir);
 //
-//        assertTrue(tempDir.isDirectory());
+//        assertTrue(Files.isDirectory(tempDir));
 //
 //        virtualDir.finalize();
-//        assertFalse(tempDir.isDirectory());
+//        assertFalse(Files.isDirectory(tempDir));
 //    }
 //
 //    @Test
@@ -242,11 +242,11 @@ public class TarVirtualDirTest {
 //    }
 //
 //    private void assertExpectedFile() throws IOException {
-//        final File file = virtualDir.getFile("test-archive/dir1/file3.txt");
+//        final Path file = virtualDir.getFile("test-archive/dir1/file3.txt");
 //        assertNotNull(file);
-//        assertTrue((file.isFile()));
+//        assertTrue((Files.isRegularFile(file)));
 //
-//        final FileInputStream inputStream = new FileInputStream(file);
+//        final InputStream inputStream = Files.newInputStream(file);
 //        try {
 //            final byte[] buffer = new byte[512];
 //            int bytesRead = inputStream.read(buffer);

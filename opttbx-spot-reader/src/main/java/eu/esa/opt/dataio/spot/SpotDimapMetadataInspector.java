@@ -10,7 +10,6 @@ import org.esa.snap.core.metadata.MetadataInspector;
 import org.esa.snap.dataio.geotiff.GeoTiffProductReader;
 
 import java.awt.*;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.logging.Logger;
@@ -54,8 +53,8 @@ public class SpotDimapMetadataInspector implements MetadataInspector {
         for (int fileIndex=0; fileIndex<componentMetadataList.size(); fileIndex++) {
             SpotDimapMetadata componentMetadata = componentMetadataList.get(fileIndex);
             String rasterFileName = SpotDimapProductReader.getTiffImageForMultipleVolume(componentMetadata);
-            File rasterFile = productDirectory.getFile(rasterFileName);
-            GeoCoding geoCoding = GeoTiffProductReader.readGeoCoding(rasterFile.toPath(), subsetRegion);
+            final Path rasterFile = productDirectory.getFile(rasterFileName);
+            GeoCoding geoCoding = GeoTiffProductReader.readGeoCoding(rasterFile, subsetRegion);
             if (geoCoding != null) {
                 metadata.setGeoCoding(geoCoding);
                 break;
@@ -77,8 +76,8 @@ public class SpotDimapMetadataInspector implements MetadataInspector {
         metadata.setProductHeight(dimapMetadata.getRasterHeight());
 
         String rasterFileName = SpotDimapProductReader.getTiffImageForSingleVolume(dimapMetadata);
-        File rasterFile = productDirectory.getFile(rasterFileName);
-        Product geoTiffProduct = GeoTiffProductReader.readMetadataProduct(rasterFile.toPath(), true); // 'true' => read the geo coding
+        final Path rasterFile = productDirectory.getFile(rasterFileName);
+        Product geoTiffProduct = GeoTiffProductReader.readMetadataProduct(rasterFile, true); // 'true' => read the geo coding
         metadata.setGeoCoding(geoTiffProduct.getSceneGeoCoding());
 
         String[] bandNames = dimapMetadata.getBandNames();

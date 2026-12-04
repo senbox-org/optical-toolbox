@@ -20,8 +20,6 @@ package eu.esa.opt.dataio.spot;
 import com.bc.ceres.core.ProgressMonitor;
 import com.bc.ceres.multilevel.support.DefaultMultiLevelImage;
 import com.bc.ceres.multilevel.support.DefaultMultiLevelModel;
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
-import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import eu.esa.opt.dataio.spot.dimap.SpotConstants;
 import eu.esa.opt.dataio.spot.dimap.SpotDimapMetadata;
 import eu.esa.opt.dataio.spot.dimap.SpotSceneMetadata;
@@ -43,21 +41,20 @@ import org.esa.snap.core.metadata.XmlMetadataParserFactory;
 import org.esa.snap.core.util.StringUtils;
 import org.esa.snap.core.util.TreeNode;
 import org.esa.snap.core.util.jai.JAIUtils;
-import org.esa.snap.dataio.ImageRegistryUtils;
 import org.esa.snap.dataio.geotiff.GeoTiffImageReader;
 import org.esa.snap.dataio.geotiff.GeoTiffMatrixCell;
 import org.esa.snap.dataio.geotiff.GeoTiffMatrixMultiLevelSource;
 import org.esa.snap.dataio.geotiff.GeoTiffProductReader;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import org.geotools.metadata.InvalidMetadataException;
 
-import javax.imageio.spi.ImageInputStreamSpi;
 import javax.media.jai.ImageLayout;
 import javax.media.jai.JAI;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.awt.image.SampleModel;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.logging.Logger;
@@ -77,14 +74,11 @@ public class SpotDimapProductReader extends AbstractProductReader {
         XmlMetadataParserFactory.registerParser(SpotDimapMetadata.class, new XmlMetadataParser<SpotDimapMetadata>(SpotDimapMetadata.class));
     }
 
-    private ImageInputStreamSpi imageInputStreamSpi;
     private VirtualDirEx productDirectory;
     private GeoTiffImageReader geoTiffImageReader;
 
     public SpotDimapProductReader(SpotDimapProductReaderPlugin readerPlugIn) {
         super(readerPlugIn);
-
-        this.imageInputStreamSpi = ImageRegistryUtils.registerImageInputStreamSpi();
     }
 
     @Override
@@ -145,8 +139,8 @@ public class SpotDimapProductReader extends AbstractProductReader {
             java.util.List<SpotDimapMetadata> componentMetadataList = wrappingMetadata.getComponentsMetadata();
             SpotDimapMetadata firstDimapMetadata = componentMetadataList.get(0);
             String rasterFileName = getTiffImageForMultipleVolume(firstDimapMetadata);
-            File rasterFile = this.productDirectory.getFile(rasterFileName);
-            GeoCoding productDefaultGeoCoding = GeoTiffProductReader.readGeoCoding(rasterFile.toPath(), null);
+            final Path rasterFile = this.productDirectory.getFile(rasterFileName);
+            GeoCoding productDefaultGeoCoding = GeoTiffProductReader.readGeoCoding(rasterFile, null);
             boolean isMultiSizeProduct = isMultiSize(spotBandMatrices);
             productBounds = subsetDef.getSubsetRegion().computeProductPixelRegion(productDefaultGeoCoding, defaultProductSize.width, defaultProductSize.height, isMultiSizeProduct);
         }
@@ -165,7 +159,7 @@ public class SpotDimapProductReader extends AbstractProductReader {
         product.setStartTime(centerTime);
         product.setEndTime(centerTime);
         product.setDescription(firstDimapMetadata.getProductDescription());
-        product.setFileLocation(productPath.toFile());
+        product.setFileLocation(productPath);
 
         Dimension defaultJAIReadTileSize = JAI.getDefaultTileSize();
         product.setPreferredTileSize(defaultJAIReadTileSize);
@@ -173,8 +167,8 @@ public class SpotDimapProductReader extends AbstractProductReader {
         for (int fileIndex=0; fileIndex<componentMetadataList.size(); fileIndex++) {
             SpotDimapMetadata componentMetadata = componentMetadataList.get(fileIndex);
             String rasterFileName = getTiffImageForMultipleVolume(componentMetadata);
-            File rasterFile = this.productDirectory.getFile(rasterFileName);
-            try (GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(rasterFile.toPath())) {
+            final Path rasterFile = this.productDirectory.getFile(rasterFileName);
+            try (GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(rasterFile)) {
                 GeoCoding geoCoding = GeoTiffImageReader.buildGeoCoding(geoTiffImageReader.getImageMetadata(), defaultProductSize.width, defaultProductSize.height, productBounds);
                 if (geoCoding != null) {
                     product.setSceneGeoCoding(geoCoding);
@@ -277,8 +271,7 @@ public class SpotDimapProductReader extends AbstractProductReader {
                 throw new IllegalStateException("Invalid band count: first band name count="+firstMetadataBandNames.length+", band name count="+metadataBandNames.length);
             }
             String rasterFileName = getTiffImageForMultipleVolume(componentMetadata);
-            File rasterFile = this.productDirectory.getFile(rasterFileName);
-            Path tiffImagePath = rasterFile.toPath();
+            final Path tiffImagePath = this.productDirectory.getFile(rasterFileName);
             int cellWidth;
             int cellHeight;
             int bandCount;
@@ -324,14 +317,14 @@ public class SpotDimapProductReader extends AbstractProductReader {
 
         // add bands
         String rasterFileName = getTiffImageForSingleVolume(dimapMetadata);
-        File rasterFile = this.productDirectory.getFile(rasterFileName);
-        this.geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(rasterFile.toPath());
+        final Path rasterFile = this.productDirectory.getFile(rasterFileName);
+        this.geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(rasterFile);
 
         Rectangle productBounds;
         if (subsetDef == null || subsetDef.getSubsetRegion() == null) {
             productBounds = new Rectangle(0, 0, defaultProductSize.width, defaultProductSize.height);
         } else {
-            GeoCoding productDefaultGeoCoding = GeoTiffProductReader.readGeoCoding(rasterFile.toPath(), null);
+            GeoCoding productDefaultGeoCoding = GeoTiffProductReader.readGeoCoding(rasterFile, null);
             productBounds = subsetDef.getSubsetRegion().computeProductPixelRegion(productDefaultGeoCoding, defaultProductSize.width, defaultProductSize.height, false);
         }
         if (productBounds.isEmpty()) {
@@ -355,12 +348,12 @@ public class SpotDimapProductReader extends AbstractProductReader {
         }
         product.setProductType(dimapMetadata.getMetadataProfile());
         product.setDescription(dimapMetadata.getProductDescription());
-        product.setFileLocation(productPath.toFile());
+        product.setFileLocation(productPath);
 
         // validate the image size according to the product size
         geoTiffImageReader.validateSize(defaultProductSize.width, defaultProductSize.height);
 
-        GeoTiffProductReader geoTiffProductReader = new GeoTiffProductReader(getReaderPlugIn(), null);
+        GeoTiffProductReader geoTiffProductReader = new GeoTiffProductReader(getReaderPlugIn());
         Product geoTiffProduct = geoTiffProductReader.readProduct(geoTiffImageReader, null, productBounds, noDataValue);
         geoTiffProduct.transferGeoCodingTo(product, null);
 
@@ -418,31 +411,24 @@ public class SpotDimapProductReader extends AbstractProductReader {
                 }
             }
         } finally {
-            try {
-                if (this.imageInputStreamSpi != null) {
-                    ImageRegistryUtils.deregisterImageInputStreamSpi(this.imageInputStreamSpi);
-                    this.imageInputStreamSpi = null;
-                }
-            } finally {
-                if (this.productDirectory != null) {
-                    this.productDirectory.close();
-                    this.productDirectory = null;
-                }
+            if (this.productDirectory != null) {
+                this.productDirectory.close();
+                this.productDirectory = null;
             }
         }
         System.gc();
     }
 
     @Override
-    public TreeNode<File> getProductComponents() {
+    public TreeNode<Path> getProductComponents() {
         if (productDirectory.isCompressed()) {
             return super.getProductComponents();
         } else {
-            TreeNode<File> result = super.getProductComponents();
+            TreeNode<Path> result = super.getProductComponents();
             //if the volume metadata file is present, but it is not in the list, add it!
             SpotSceneMetadata metadata = SpotSceneMetadata.create(this.productDirectory, logger);
             try {
-                File volumeMetadataPhysicalFile = productDirectory.getFile(SpotConstants.DIMAP_VOLUME_FILE);
+                final Path volumeMetadataPhysicalFile = productDirectory.getFile(SpotConstants.DIMAP_VOLUME_FILE);
                 if (metadata.getVolumeMetadata() != null) {
                     addProductComponentIfNotPresent(SpotConstants.DIMAP_VOLUME_FILE, volumeMetadataPhysicalFile, result);
                     //add components of the volumes (like SCENE01 folders)
@@ -483,8 +469,8 @@ public class SpotDimapProductReader extends AbstractProductReader {
         }
     }
 
-    private void addProductComponentIfNotPresent(String componentId, File componentFile, TreeNode<File> currentComponents) {
-        TreeNode<File> resultComponent = null;
+    private void addProductComponentIfNotPresent(String componentId, Path componentFile, TreeNode<Path> currentComponents) {
+        TreeNode<Path> resultComponent = null;
         for (TreeNode node : currentComponents.getChildren()) {
             if (node.getId().toLowerCase().equals(componentId.toLowerCase())) {
                 //noinspection unchecked
@@ -493,7 +479,7 @@ public class SpotDimapProductReader extends AbstractProductReader {
             }
         }
         if (resultComponent == null) {
-            resultComponent = new TreeNode<File>(componentId, componentFile);
+            resultComponent = new TreeNode<>(componentId, componentFile);
             currentComponents.addChild(resultComponent);
         }
     }
