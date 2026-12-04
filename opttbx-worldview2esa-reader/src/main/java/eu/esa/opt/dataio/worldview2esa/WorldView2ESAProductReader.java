@@ -3,9 +3,6 @@ package eu.esa.opt.dataio.worldview2esa;
 import com.bc.ceres.core.ProgressMonitor;
 import com.bc.ceres.multilevel.support.DefaultMultiLevelImage;
 import com.bc.ceres.multilevel.support.DefaultMultiLevelModel;
-import org.esa.snap.engine_utilities.commons.FilePathInputStream;
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
-import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import eu.esa.opt.dataio.worldview2esa.common.WorldView2ESAConstants;
 import eu.esa.opt.dataio.worldview2esa.metadata.TileComponent;
 import eu.esa.opt.dataio.worldview2esa.metadata.TileMetadata;
@@ -23,20 +20,22 @@ import org.esa.snap.core.image.MosaicMatrix;
 import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
 import org.esa.snap.core.util.ImageUtils;
-import org.esa.snap.dataio.ImageRegistryUtils;
 import org.esa.snap.dataio.geotiff.GeoTiffImageReader;
 import org.esa.snap.dataio.geotiff.GeoTiffMatrixCell;
 import org.esa.snap.dataio.geotiff.GeoTiffMatrixMultiLevelSource;
+import org.esa.snap.engine_utilities.commons.FilePathInputStream;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import org.esa.snap.engine_utilities.util.Pair;
 import org.geotools.referencing.CRS;
 import org.opengis.referencing.crs.CoordinateReferenceSystem;
 import org.xml.sax.SAXException;
 
-import javax.imageio.spi.ImageInputStreamSpi;
 import javax.media.jai.ImageLayout;
 import javax.media.jai.JAI;
 import javax.xml.parsers.ParserConfigurationException;
-import java.awt.*;
+import java.awt.Dimension;
+import java.awt.Rectangle;
 import java.awt.image.SampleModel;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -65,12 +64,9 @@ public class WorldView2ESAProductReader extends AbstractProductReader {
     private static final String EXCLUSION_STRING = ".SI.XML";
 
     private VirtualDirEx productDirectory;
-    private ImageInputStreamSpi imageInputStreamSpi;
 
     public WorldView2ESAProductReader(ProductReaderPlugIn readerPlugIn) {
         super(readerPlugIn);
-
-        this.imageInputStreamSpi = ImageRegistryUtils.registerImageInputStreamSpi();
     }
 
     @Override
@@ -123,7 +119,7 @@ public class WorldView2ESAProductReader extends AbstractProductReader {
             product.setStartTime(metadata.getProductStartTime());
             product.setEndTime(metadata.getProductEndTime());
             product.setDescription(metadata.getProductDescription());
-            product.setFileLocation(productPath.toFile());
+            product.setFileLocation(productPath);
             GeoCoding productGeoCoding = tileMetadataList.buildProductGeoCoding(productBounds);
             if (productGeoCoding != null) {
                 product.setSceneGeoCoding(productGeoCoding);
@@ -212,16 +208,9 @@ public class WorldView2ESAProductReader extends AbstractProductReader {
     }
 
     private void closeResources() {
-        try {
-            if (this.imageInputStreamSpi != null) {
-                ImageRegistryUtils.deregisterImageInputStreamSpi(this.imageInputStreamSpi);
-                this.imageInputStreamSpi = null;
-            }
-        } finally {
-            if (this.productDirectory != null) {
-                this.productDirectory.close();
-                this.productDirectory = null;
-            }
+        if (this.productDirectory != null) {
+            this.productDirectory.close();
+            this.productDirectory = null;
         }
         System.gc();
     }
@@ -287,7 +276,7 @@ public class WorldView2ESAProductReader extends AbstractProductReader {
     }
 
     public static String buildMetadataFileName(VirtualDirEx productDirectory) {
-        String baseItemName = productDirectory.getBaseFile().getName();
+        String baseItemName = productDirectory.getBaseFile().getFileName().toString();
         // product file name differs from archive file name
         int index;
         if (productDirectory.isArchive()) {
@@ -310,7 +299,7 @@ public class WorldView2ESAProductReader extends AbstractProductReader {
         } else {
             zipArchiveFileName = fileNameWithoutExtension + WorldView2ESAConstants.ARCHIVE_FILE_EXTENSION;
         }
-        return productDirectory.getFile(zipArchiveFileName).toPath();
+        return productDirectory.getFile(zipArchiveFileName);
     }
 
     private static boolean isMultiSize(TileMetadataList tileMetadataList) {

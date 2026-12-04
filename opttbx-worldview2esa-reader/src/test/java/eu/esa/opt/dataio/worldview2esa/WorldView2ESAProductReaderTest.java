@@ -1,8 +1,8 @@
 package eu.esa.opt.dataio.worldview2esa;
 
 import com.bc.ceres.binding.ConversionException;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.worldview2esa.common.WorldView2ESAConstants;
-import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.dataio.ProductSubsetDef;
 import org.esa.snap.core.datamodel.Band;
@@ -13,23 +13,26 @@ import org.esa.snap.core.subset.PixelSubsetRegion;
 import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.TreeNode;
 import org.esa.snap.core.util.converters.JtsGeometryConverter;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.runtime.LogUtils4Tests;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.locationtech.jts.geom.Geometry;
 
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Calendar;
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 public class WorldView2ESAProductReaderTest {
 
-    private static final String PRODUCTS_FOLDER = "_worldView" + File.separator;
+    private static final String PRODUCTS_FOLDER = "_worldView" + IOHelper.SEPARATOR;
 
     @BeforeClass
     public static void setup() throws Exception {
@@ -47,7 +50,7 @@ public class WorldView2ESAProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP" + File.separator + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.MD.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP" + IOHelper.SEPARATOR + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.MD.XML");
 
         ProductReader reader = buildProductReader();
         Product finalProduct = reader.readProductNodes(file, null);
@@ -71,7 +74,7 @@ public class WorldView2ESAProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP" + File.separator + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.MD.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP" + IOHelper.SEPARATOR + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.MD.XML");
 
         Rectangle subsetRegion = new Rectangle(12376, 3315, 15250, 11493);
         ProductSubsetDef subsetDef = new ProductSubsetDef();
@@ -152,7 +155,7 @@ public class WorldView2ESAProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP" + File.separator + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.MD.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP" + IOHelper.SEPARATOR + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.MD.XML");
 
         JtsGeometryConverter converter = new JtsGeometryConverter();
         Geometry geometry = converter.parse("POLYGON ((23.830440521240234 44.48979568481445, 23.837656021118164 44.48961639404297, 23.84486961364746 44.489437103271484, 23.85208511352539 44.4892578125, 23.85930061340332 44.489078521728516, 23.86651611328125 44.488895416259766, 23.873729705810547 44.48871612548828, 23.880945205688477 44.48853302001953, 23.888160705566406 44.48834991455078, 23.895374298095703 44.48816680908203, 23.902589797973633 44.48798370361328, 23.907060623168945 44.48786926269531, 23.906803131103516 44.482704162597656, 23.90654754638672 44.477542877197266, 23.90629005432129 44.47237777709961, 23.906034469604492 44.46721267700195, 23.905776977539062 44.4620475769043, 23.905521392822266 44.45688247680664, 23.90526580810547 44.451717376708984, 23.90500831604004 44.446556091308594, 23.90500831604004 44.446537017822266, 23.90053939819336 44.446651458740234, 23.893329620361328 44.446834564208984, 23.886119842529297 44.44701385498047, 23.878910064697266 44.44719696044922, 23.871700286865234 44.44738006591797, 23.864490509033203 44.44755935668945, 23.857280731201172 44.4477424621582, 23.85007095336914 44.44792175292969, 23.84286117553711 44.44810104370117, 23.835651397705078 44.448280334472656, 23.828441619873047 44.44845962524414, 23.828441619873047 44.44847869873047, 23.828691482543945 44.453643798828125, 23.828941345214844 44.45880889892578, 23.829191207885742 44.46397399902344, 23.82944107055664 44.46913528442383, 23.82969093322754 44.474300384521484, 23.829940795898438 44.47946548461914, 23.830190658569336 44.4846305847168, 23.830440521240234 44.48979568481445))");
@@ -233,10 +236,10 @@ public class WorldView2ESAProductReaderTest {
     public void testGetProductComponentsOnFileInput() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP" + File.separator + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.MD.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP" + IOHelper.SEPARATOR + "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.MD.XML");
         WorldView2ESAProductReader reader = buildProductReader();
         Product finalProduct = reader.readProductNodes(file, null);
-        TreeNode<File> components = reader.getProductComponents();
+        TreeNode<Path> components = reader.getProductComponents();
         assertEquals(1, components.getChildren().length);
         assertEquals("WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.MD.XML", components.getChildren()[0].getId());
     }

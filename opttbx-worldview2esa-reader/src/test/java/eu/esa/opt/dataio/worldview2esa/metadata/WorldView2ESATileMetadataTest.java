@@ -1,15 +1,15 @@
 package eu.esa.opt.dataio.worldview2esa.metadata;
 
-import org.esa.snap.engine_utilities.commons.FilePathInputStream;
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.metadata.GenericXmlMetadata;
 import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
+import org.esa.snap.engine_utilities.commons.FilePathInputStream;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,7 +20,7 @@ import static org.junit.Assume.assumeTrue;
 
 public class WorldView2ESATileMetadataTest {
     private TileMetadata metadata;
-    private String productsFolder = "_worldView" + File.separator;
+    private String productsFolder = "_worldView" + IOHelper.SEPARATOR;
 
     @Before
     public void setup() {
@@ -28,7 +28,7 @@ public class WorldView2ESATileMetadataTest {
 
         XmlMetadataParserFactory.registerParser(TileMetadata.class, new XmlMetadataParser<>(TileMetadata.class));
         metadata = GenericXmlMetadata.create(TileMetadata.class, TestUtil.getTestFile(productsFolder +
-                "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP"+ File.separator+ "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061"+File.separator+"053963700060_01_P001_MUL"+File.separator+"11MAY25095346-M2AS-053963700060_01_P001.XML"));
+                "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP"+ IOHelper.SEPARATOR+ "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061"+IOHelper.SEPARATOR+"053963700060_01_P001_MUL"+ IOHelper.SEPARATOR+"11MAY25095346-M2AS-053963700060_01_P001.XML"));
     }
 
     @After
@@ -63,7 +63,7 @@ public class WorldView2ESATileMetadataTest {
     @Test
     public void testWorldView2TileComponent() throws Exception {
         Path path = TestUtil.getTestFile(productsFolder +
-                "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP"+ File.separator+ "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061"+File.separator+"053963700060_01_P001_MUL"+File.separator+"11MAY25095346-M2AS-053963700060_01_P001.XML").toPath();
+                "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP"+ IOHelper.SEPARATOR+ "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061"+IOHelper.SEPARATOR+"053963700060_01_P001_MUL"+IOHelper.SEPARATOR+"11MAY25095346-M2AS-053963700060_01_P001.XML");
         try (InputStream inputStream = Files.newInputStream(path)) {
             metadata =  TileMetadata.create(new FilePathInputStream(path, inputStream, null));
         }

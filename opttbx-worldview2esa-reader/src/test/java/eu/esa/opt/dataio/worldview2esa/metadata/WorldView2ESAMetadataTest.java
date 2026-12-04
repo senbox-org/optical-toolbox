@@ -1,15 +1,15 @@
 package eu.esa.opt.dataio.worldview2esa.metadata;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.worldview2esa.common.WorldView2ESAConstants;
-import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.core.metadata.GenericXmlMetadata;
 import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.TimeZone;
@@ -19,7 +19,7 @@ import static org.junit.Assume.assumeTrue;
 
 public class WorldView2ESAMetadataTest {
     private WorldView2ESAMetadata metadata;
-    private String productsFolder = "_worldView" + File.separator;
+    private String productsFolder = "_worldView" + IOHelper.SEPARATOR;
 
     @Before
     public void setup() {
@@ -27,7 +27,7 @@ public class WorldView2ESAMetadataTest {
 
         XmlMetadataParserFactory.registerParser(WorldView2ESAMetadata.class, new XmlMetadataParser<>(WorldView2ESAMetadata.class));
         metadata = GenericXmlMetadata.create(WorldView2ESAMetadata.class, TestUtil.getTestFile(productsFolder +
-                "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP"+File.separator+"WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.MD.XML"));
+                "WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.SIP"+IOHelper.SEPARATOR+"WV2_OPER_WV-110__2A_20110525T095346_N44-248_E023-873_4061.MD.XML"));
     }
 
     @After
