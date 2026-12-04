@@ -2,9 +2,6 @@ package eu.esa.opt.dataio.worldview2;
 
 import com.bc.ceres.multilevel.support.DefaultMultiLevelImage;
 import com.bc.ceres.multilevel.support.DefaultMultiLevelModel;
-import org.esa.snap.engine_utilities.commons.FilePathInputStream;
-import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
-import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import eu.esa.opt.dataio.worldview2.common.WorldView2Constants;
 import eu.esa.opt.dataio.worldview2.metadata.TileComponent;
 import eu.esa.opt.dataio.worldview2.metadata.TileMetadata;
@@ -23,15 +20,16 @@ import org.esa.snap.core.image.MosaicMatrix;
 import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
 import org.esa.snap.core.util.jai.JAIUtils;
-import org.esa.snap.dataio.ImageRegistryUtils;
 import org.esa.snap.dataio.geotiff.GeoTiffImageReader;
 import org.esa.snap.dataio.geotiff.GeoTiffMatrixCell;
 import org.esa.snap.dataio.geotiff.GeoTiffMatrixMultiLevelSource;
+import org.esa.snap.engine_utilities.commons.FilePathInputStream;
+import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
+import org.esa.snap.engine_utilities.dataio.readers.BaseProductReaderPlugIn;
 import org.esa.snap.engine_utilities.util.Pair;
 import org.opengis.referencing.FactoryException;
 import org.opengis.referencing.operation.TransformException;
 
-import javax.imageio.spi.ImageInputStreamSpi;
 import javax.media.jai.ImageLayout;
 import javax.media.jai.JAI;
 import java.awt.Dimension;
@@ -58,12 +56,9 @@ class WorldView2ProductReader extends AbstractProductReader {
     }
 
     private VirtualDirEx productDirectory;
-    private ImageInputStreamSpi imageInputStreamSpi;
 
     public WorldView2ProductReader(ProductReaderPlugIn readerPlugIn) {
         super(readerPlugIn);
-
-        this.imageInputStreamSpi = ImageRegistryUtils.registerImageInputStreamSpi();
     }
 
     public static WorldView2Metadata readMetadata(VirtualDirEx productDirectory) throws Exception {
@@ -110,7 +105,7 @@ class WorldView2ProductReader extends AbstractProductReader {
                             tileComponent.addDeliveredTile(tileComponent.getTileNames()[filesIndex]);
                             if (!tileComponent.getBandID().equals("P")) {
                                 if (multiSpectralBandCount == 0) {
-                                    Path parentFolderPath = productDirectory.getBaseFile().toPath();
+                                    Path parentFolderPath = productDirectory.getBaseFile();
                                     try (GeoTiffImageReader geoTiffImageReader = GeoTiffImageReader.buildGeoTiffImageReader(parentFolderPath, imageFileRelativePath)) {
                                         SampleModel sampleModel = geoTiffImageReader.getBaseImage().getSampleModel();
                                         multiSpectralBandCount = sampleModel.getNumBands();
@@ -146,16 +141,9 @@ class WorldView2ProductReader extends AbstractProductReader {
     }
 
     private void closeResources() {
-        try {
-            if (this.imageInputStreamSpi != null) {
-                ImageRegistryUtils.deregisterImageInputStreamSpi(this.imageInputStreamSpi);
-                this.imageInputStreamSpi = null;
-            }
-        } finally {
-            if (this.productDirectory != null) {
-                this.productDirectory.close();
-                this.productDirectory = null;
-            }
+        if (this.productDirectory != null) {
+            this.productDirectory.close();
+            this.productDirectory = null;
         }
         System.gc();
     }
@@ -279,14 +267,14 @@ class WorldView2ProductReader extends AbstractProductReader {
 
             String productName = metadata.getOrderNumber();
             if (StringUtils.isBlank(productName)) {
-                productName = this.productDirectory.getBaseFile().getName();
+                productName = this.productDirectory.getBaseFile().getFileName().toString();
             }
 
             Product product = new Product(productName, WorldView2Constants.PRODUCT_TYPE, productBounds.width, productBounds.height, this);
             product.setStartTime(metadata.getProductStartTime());
             product.setEndTime(metadata.getProductEndTime());
             product.setDescription(metadata.getProductDescription());
-            product.setFileLocation(productPath.toFile());
+            product.setFileLocation(productPath);
             Dimension preferredTileSize = JAIUtils.computePreferredTileSize(product.getSceneRasterWidth(), product.getSceneRasterHeight(), 1);
             product.setPreferredTileSize(preferredTileSize);
 
@@ -298,7 +286,7 @@ class WorldView2ProductReader extends AbstractProductReader {
             Dimension defaultJAIReadTileSize = JAI.getDefaultTileSize();
             product.setPreferredTileSize(defaultJAIReadTileSize);
 
-            Path parentFolderPath = this.productDirectory.getBaseFile().toPath();
+            Path parentFolderPath = this.productDirectory.getBaseFile();
             StringBuilder autoGroupPattern = new StringBuilder();
             String bandPrefix = "";
             for (int k=0; k<subProductCount; k++) {

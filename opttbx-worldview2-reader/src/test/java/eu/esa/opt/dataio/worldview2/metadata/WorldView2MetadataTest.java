@@ -1,15 +1,15 @@
 package eu.esa.opt.dataio.worldview2.metadata;
 
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.worldview2.common.WorldView2Constants;
-import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.core.metadata.GenericXmlMetadata;
 import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.File;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -27,7 +27,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class WorldView2MetadataTest {
     private WorldView2Metadata metadata;
-    private String productsFolder = "_worldView" + File.separator;
+    private String productsFolder = "_worldView" + IOHelper.SEPARATOR;
 
     @Before
     public void setup() {

@@ -1,6 +1,6 @@
 package eu.esa.opt.dataio.worldview2.common;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -15,7 +15,7 @@ import java.util.Map;
 
 public class WorldView2Constants {
 
-    public static final Class[] READER_INPUT_TYPES = new Class[]{String.class, File.class};
+    public static final Class[] READER_INPUT_TYPES = new Class[]{String.class, Path.class};
     public static final String[] FORMAT_NAMES = new String[]{"WorldView2GeoTIFF"};
     public static final String[] DEFAULT_EXTENSIONS = new String[]{".xml"};
     public static final String DESCRIPTION = "WorldView-2 Data Products";

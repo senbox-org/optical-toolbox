@@ -1,14 +1,13 @@
 package eu.esa.opt.dataio.worldview2.metadata;
 
-import org.esa.snap.engine_utilities.utils.TestUtil;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import org.esa.snap.core.metadata.GenericXmlMetadata;
 import org.esa.snap.core.metadata.XmlMetadataParser;
 import org.esa.snap.core.metadata.XmlMetadataParserFactory;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-
-import java.io.File;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -21,7 +20,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class WorldView2TileMetadataTest {
     private TileMetadata metadata;
-    private String productsFolder = "_worldView" + File.separator;
+    private String productsFolder = "_worldView" + IOHelper.SEPARATOR;
 
     @Before
     public void setup() {
@@ -64,7 +63,7 @@ public class WorldView2TileMetadataTest {
     @Test
     public void testWorldView2TileComponent() throws Exception {
         metadata =  TileMetadata.create(TestUtil.getTestFile(productsFolder +
-                "ZON24_I200862_FL01-P369685/ZON24_MUL/17MAY02091354-M2AS-ZON24.XML").toPath());
+                "ZON24_I200862_FL01-P369685/ZON24_MUL/17MAY02091354-M2AS-ZON24.XML"));
         assertNotNull(metadata.getTileComponent());
         assertEquals("MS1", metadata.getTileComponent().getBandID());
         assertEquals("N", metadata.getTileComponent().getMapHemisphere());

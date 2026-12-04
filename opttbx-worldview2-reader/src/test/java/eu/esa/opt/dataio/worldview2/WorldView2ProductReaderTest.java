@@ -1,8 +1,8 @@
 package eu.esa.opt.dataio.worldview2;
 
 import com.bc.ceres.binding.ConversionException;
+import com.bc.ceres.core.runtime.internal.IOHelper;
 import eu.esa.opt.dataio.worldview2.common.WorldView2Constants;
-import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.core.dataio.ProductReader;
 import org.esa.snap.core.dataio.ProductSubsetDef;
 import org.esa.snap.core.datamodel.Band;
@@ -13,18 +13,21 @@ import org.esa.snap.core.subset.PixelSubsetRegion;
 import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.TreeNode;
 import org.esa.snap.core.util.converters.JtsGeometryConverter;
+import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.esa.snap.runtime.LogUtils4Tests;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.locationtech.jts.geom.Geometry;
 
 import java.awt.Rectangle;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Calendar;
 import java.util.Date;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
 /**
@@ -33,7 +36,7 @@ import static org.junit.Assume.assumeTrue;
  */
 public class WorldView2ProductReaderTest {
 
-    private static final String PRODUCTS_FOLDER = "_worldView" + File.separator;
+    private static final String PRODUCTS_FOLDER = "_worldView" + IOHelper.SEPARATOR;
 
     @BeforeClass
     public static void setup() throws Exception {
@@ -51,7 +54,7 @@ public class WorldView2ProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "ZON24_I200862_FL01-P369685" + File.separator + "ZON24_README.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "ZON24_I200862_FL01-P369685" + IOHelper.SEPARATOR + "ZON24_README.XML");
 
         ProductReader reader = buildProductReader();
         Product finalProduct = reader.readProductNodes(file, null);
@@ -75,7 +78,7 @@ public class WorldView2ProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "ZON24_I200862_FL01-P369685" + File.separator + "ZON24_README.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "ZON24_I200862_FL01-P369685" + IOHelper.SEPARATOR + "ZON24_README.XML");
 
         Rectangle subsetRegion = new Rectangle(2046, 2508, 5677, 4885);
         ProductSubsetDef subsetDef = new ProductSubsetDef();
@@ -156,7 +159,7 @@ public class WorldView2ProductReaderTest {
         assumeTrue(TestUtil.testdataAvailable());
 
         Date startDate = Calendar.getInstance().getTime();
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "ZON24_I200862_FL01-P369685" + File.separator + "ZON24_README.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "ZON24_I200862_FL01-P369685" + IOHelper.SEPARATOR + "ZON24_README.XML");
 
         JtsGeometryConverter converter = new JtsGeometryConverter();
         Geometry geometry = converter.parse("POLYGON ((25.38511848449707 55.59101486206055, 25.389955520629883 55.59107971191406, 25.394794464111328 55.59114456176758, 25.39963150024414 55.59120559692383, 25.404468536376953 55.591270446777344, 25.409305572509766 55.591331481933594, 25.41414451599121 55.59139633178711, 25.418981552124023 55.59145736694336, 25.423818588256836 55.59151840209961, 25.42865753173828 55.591583251953125, 25.430139541625977 55.59160232543945, 25.430248260498047 55.588863372802734, 25.43035888671875 55.58612060546875, 25.43046760559082 55.58338165283203, 25.43057632446289 55.58064270019531, 25.430686950683594 55.577903747558594, 25.430795669555664 55.575164794921875, 25.430904388427734 55.572425842285156, 25.431015014648438 55.56968307495117, 25.431015014648438 55.569664001464844, 25.429533004760742 55.569644927978516, 25.424697875976562 55.569580078125, 25.419862747192383 55.56951904296875, 25.415027618408203 55.5694580078125, 25.410192489624023 55.569393157958984, 25.405359268188477 55.569332122802734, 25.400524139404297 55.56926727294922, 25.395689010620117 55.56920623779297, 25.390853881835938 55.56914138793945, 25.386018753051758 55.56907653808594, 25.386018753051758 55.56909942626953, 25.385906219482422 55.57183837890625, 25.385793685913086 55.574581146240234, 25.38568115234375 55.57732009887695, 25.385568618774414 55.58005905151367, 25.385456085205078 55.58279800415039, 25.385343551635742 55.58553695678711, 25.385231018066406 55.58827590942383, 25.38511848449707 55.59101486206055))");
@@ -237,11 +240,11 @@ public class WorldView2ProductReaderTest {
     public void testGetProductComponentsOnFileInput() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        File file = TestUtil.getTestFile(PRODUCTS_FOLDER + "ZON24_I200862_FL01-P369685/ZON24_README.XML");
+        final Path file = TestUtil.getTestFile(PRODUCTS_FOLDER + "ZON24_I200862_FL01-P369685/ZON24_README.XML");
 
         WorldView2ProductReader reader = buildProductReader();
         Product finalProduct = reader.readProductNodes(file, null);
-        TreeNode<File> components = reader.getProductComponents();
+        TreeNode<Path> components = reader.getProductComponents();
         assertEquals(1, components.getChildren().length);
         assertEquals("ZON24_README.XML", components.getChildren()[0].getId());
     }
