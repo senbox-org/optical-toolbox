@@ -31,7 +31,14 @@ import org.esa.snap.ui.diagram.DiagramAxis;
 import org.esa.snap.ui.diagram.DiagramGraph;
 import org.esa.snap.ui.diagram.DiagramGraphIO;
 
-import javax.swing.*;
+import javax.swing.AbstractAction;
+import javax.swing.Action;
+import javax.swing.DefaultListModel;
+import javax.swing.DefaultListSelectionModel;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.ListModel;
+import javax.swing.ListSelectionModel;
 import javax.swing.event.ListDataEvent;
 import javax.swing.event.ListDataListener;
 import javax.swing.event.ListSelectionEvent;
@@ -41,7 +48,6 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeSupport;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -192,7 +198,7 @@ class EndmemberFormModel {
     }
 
     private Endmember[] importEnviEndmembers() throws IOException {
-        JFileChooser fileChooser = new JFileChooser(getLastImportDir());
+        JFileChooser fileChooser = new JFileChooser(getLastImportDir().toFile());
         fileChooser.setDialogTitle("Add Endmembers from ENVI Spectral Library");
         fileChooser.setMultiSelectionEnabled(false);
         fileChooser.setAcceptAllFileFilterUsed(false);
@@ -204,22 +210,22 @@ class EndmemberFormModel {
             return new Endmember[0];
         }
 
-        rememberLastImportDir(fileChooser.getSelectedFile());
+        rememberLastImportDir(fileChooser.getSelectedFile().toPath());
         return EndmemberSpectralLibrarySupport.readEnviLibrary(fileChooser.getSelectedFile().toPath());
     }
 
-    private static File getLastImportDir() {
+    private static Path getLastImportDir() {
         Preferences preferences = Config.instance().preferences();
         String lastDir = preferences.get(DiagramGraphIO.DIAGRAM_GRAPH_IO_LAST_DIR_KEY,
                 defaultEndmemberDir.toAbsolutePath().toString());
-        return new File(lastDir);
+        return Path.of(lastDir);
     }
 
-    private static void rememberLastImportDir(File selectedFile) {
-        File parentFile = selectedFile != null ? selectedFile.getParentFile() : null;
+    private static void rememberLastImportDir(Path selectedFile) {
+        final Path parentFile = selectedFile != null ? selectedFile.getParent() : null;
         if (parentFile != null) {
             Config.instance().preferences().put(DiagramGraphIO.DIAGRAM_GRAPH_IO_LAST_DIR_KEY,
-                    parentFile.getAbsolutePath());
+                    parentFile.toAbsolutePath().toString());
         }
     }
 
