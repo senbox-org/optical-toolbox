@@ -7,6 +7,7 @@ import org.esa.snap.core.gpf.OperatorSpi;
 import org.esa.snap.core.gpf.annotations.OperatorMetadata;
 import org.esa.snap.core.gpf.annotations.SourceProduct;
 import org.esa.snap.core.gpf.annotations.TargetProduct;
+import org.esa.snap.core.util.ProductUtils;
 
 /**
  * Provides the adaptation of MERIS L1b products from 4th to 3rd reprocessing.
@@ -44,7 +45,9 @@ public class Meris4thTo3rdReprocessingOp extends Operator {
     }
 
     private boolean validateInputProduct() {
-        return sourceProduct.getProductType().startsWith("ME_1");  // todo: discuss this criterion
+        final String sourceProductType =
+                ProductUtils.getOriginalFromDerivedProductType(sourceProduct.getProductType());
+        return sourceProductType.startsWith("ME_1");
     }
 
     /**

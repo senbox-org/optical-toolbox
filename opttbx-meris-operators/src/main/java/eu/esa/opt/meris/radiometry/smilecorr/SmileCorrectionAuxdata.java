@@ -16,6 +16,7 @@
 package eu.esa.opt.meris.radiometry.smilecorr;
 
 import com.bc.ceres.core.ProgressMonitor;
+import org.esa.snap.core.util.ProductUtils;
 import org.esa.snap.core.util.ResourceInstaller;
 import org.esa.snap.core.util.SystemUtils;
 import org.esa.snap.dataio.envisat.EnvisatConstants;
@@ -71,9 +72,11 @@ public class SmileCorrectionAuxdata {
     public static SmileCorrectionAuxdata loadAuxdata(String productType) throws IOException {
         final Path auxdataDir = installAuxdata();
 
-        if (productType.startsWith("MER_F")) {
+        final String originalProductType = ProductUtils.getOriginalFromDerivedProductType(productType);
+
+        if (originalProductType.startsWith("MER_F")) {
             return loadFRAuxdata(auxdataDir);
-        } else if (productType.startsWith("MER_R")) {
+        } else if (originalProductType.startsWith("MER_R")) {
             return loadRRAuxdata(auxdataDir);
         } else {
             throw new IOException(String.format("No auxillary data found for input product of type '%s'", productType));

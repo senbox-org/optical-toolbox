@@ -15,6 +15,8 @@
  */
 package eu.esa.opt.meris.cloud.common;
 
+import org.esa.snap.core.util.ProductUtils;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -75,12 +77,14 @@ public class CentralWavelengthProvider {
      * @return float array with central wavelengths.
      */
     public float[] getCentralWavelength(final String productType) {
-        if (productType.startsWith("MER_RR")) {
+        final String originalProductType =
+                ProductUtils.getOriginalFromDerivedProductType(productType);
+        if (originalProductType.startsWith("MER_RR")) {
             return centralWavelengthRr;
-        } else if (productType.startsWith("MER_F")) {
+        } else if (originalProductType.startsWith("MER_F")) {
             return generateCentralWavelengthFr();
         } else {
-            throw new IllegalArgumentException("'The product has an unsupported product type: " + productType);
+            throw new IllegalArgumentException("'The product has an unsupported product type: " + originalProductType);
         }
     }
 
