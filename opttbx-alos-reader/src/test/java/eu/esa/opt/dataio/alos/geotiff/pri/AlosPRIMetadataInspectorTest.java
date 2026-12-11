@@ -6,7 +6,6 @@ import org.esa.snap.engine_utilities.utils.TestUtil;
 import org.junit.Test;
 
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.nio.file.Path;
 
 import static org.junit.Assert.assertEquals;
@@ -28,7 +27,7 @@ public class AlosPRIMetadataInspectorTest {
     public void testMetadataInspector() throws IOException {
         assumeTrue(TestUtil.testdataAvailable());
 
-        final Path productFile = TestUtil.getTestFile(PRODUCT_FOLDER + "AL1_NESR_PSM_OB1_1C_20061017T212724_20061017T212730_003892_0629_1855_0410.SIP").resolve("AL1_NESR_PSM_OB1_1C_20061017T212724_20061017T212730_003892_0629_1855_0410.MD.XML");
+        final Path productFile = TestUtil.getTestFile(PRODUCT_FOLDER + "AL1_NESR_PSM_OB1_1C_20061017T212724_20061017T212730_003892_0629_1855_0410.SIP" + IOHelper.SEPARATOR + "AL1_NESR_PSM_OB1_1C_20061017T212724_20061017T212730_003892_0629_1855_0410.MD.XML");
 
         AlosPRIMetadataInspector metadataInspector = new AlosPRIMetadataInspector();
         MetadataInspector.Metadata metadata = metadataInspector.getMetadata(productFile);
