@@ -238,7 +238,7 @@ public class SpotDimapMetadataTest {
 
     @Test
     public void testGetPath() throws Exception {
-        assertEquals(TestUtil.getTestFile(productsFolder + "metadata.dim").toAbsolutePath(), metadata.getPath().toString());
+        assertEquals(TestUtil.getTestFile(productsFolder + "metadata.dim").toAbsolutePath().toString(), metadata.getPath().toString());
     }
 
     @Test
