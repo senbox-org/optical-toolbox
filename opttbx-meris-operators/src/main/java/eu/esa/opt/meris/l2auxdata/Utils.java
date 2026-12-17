@@ -6,6 +6,7 @@
  */
 package eu.esa.opt.meris.l2auxdata;
 
+import com.bc.ceres.util.ArchivePathValidator;
 import org.esa.snap.core.datamodel.Product;
 
 import java.io.IOException;
@@ -60,7 +61,7 @@ public class Utils {
             ZipInputStream zis = new ZipInputStream(inputStream);
             ZipEntry entry;
             while((entry = zis.getNextEntry()) != null) {
-                Path filepath = targetDir.resolve(entry.getName());
+                Path filepath = ArchivePathValidator.resolve(targetDir, entry.getName());
                 if (!entry.isDirectory()) {
                     // if the entry is a file, extracts it
                     Files.copy(zis, filepath);
