@@ -45,6 +45,18 @@ public class VirtualDirTgzTest {
 
 
     @Test
+    @STTM("SNAP-4408")
+    public void rejectsEntryOutsideExtractionDirectory() throws Exception {
+        final File tar = tempFolder.newFile("test.tar");
+        final File root = tempFolder.newFolder("extract");
+        createTarWithSingleFile(tar.toPath(), "../outside", "hello");
+        try (VirtualDirTgz dir = new VirtualDirTgz(tar.toPath())) {
+            assertThrows(java.io.IOException.class, () -> dir.ensureUnpacked(root));
+            assertFalse(new File(tempFolder.getRoot(), "outside").exists());
+        }
+    }
+
+    @Test
     public void testIsTgz() {
         assertFalse(VirtualDirTgz.isTgz("xxxxx.nc.gz"));
         assertFalse(VirtualDirTgz.isTgz("xxxxx.ppt.gz"));

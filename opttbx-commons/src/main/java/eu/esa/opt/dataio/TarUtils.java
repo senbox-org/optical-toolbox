@@ -1,5 +1,6 @@
 package eu.esa.opt.dataio;
 
+import com.bc.ceres.util.ArchivePathValidator;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.compressors.CompressorException;
@@ -24,7 +25,7 @@ public class TarUtils {
              TarArchiveInputStream tarStream = new TarArchiveInputStream(compressorStreamFactory.createCompressorInputStream(is))) {
             TarArchiveEntry entry;
             while ((entry = tarStream.getNextTarEntry()) != null) {
-                final Path currentPath = targetFolder.resolve(entry.getName());
+                final Path currentPath = ArchivePathValidator.resolve(targetFolder, entry.getName());
                 if (entry.isDirectory()) {
                     Files.createDirectories(currentPath);
                 } else {
