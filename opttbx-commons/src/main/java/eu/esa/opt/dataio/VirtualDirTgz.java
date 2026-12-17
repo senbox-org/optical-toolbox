@@ -1,5 +1,6 @@
 package eu.esa.opt.dataio;
 
+import com.bc.ceres.util.ArchivePathValidator;
 import com.bc.ceres.core.VirtualDir;
 import com.bc.ceres.util.CleanUpState;
 import com.bc.ceres.util.CleanerRegistry;
@@ -198,6 +199,8 @@ public class VirtualDirTgz extends VirtualDirEx {
                         entryName = longLink;
                         longLink = null;
                     }
+                    Path root = state.extractDir.toPath();
+                    ArchivePathValidator.resolve(root, entryName);
                     if (entry.isDirectory()) {
                         File directory = new File(state.extractDir, entryName);
                         ensureDirectory(directory);
@@ -219,7 +222,7 @@ public class VirtualDirTgz extends VirtualDirEx {
                     }
 
                     ensureDirectory(targetDir);
-                    File targetFile = new File(targetDir, fileNameFromPath);
+                    File targetFile = ArchivePathValidator.resolveChild(targetDir.toPath(), fileNameFromPath).toFile();
                     if (!entryIsLink && targetFile.isFile()) {
                         continue;
                     }
