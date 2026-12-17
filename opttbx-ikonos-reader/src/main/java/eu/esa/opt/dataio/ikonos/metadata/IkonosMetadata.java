@@ -1,5 +1,6 @@
 package eu.esa.opt.dataio.ikonos.metadata;
 
+import com.bc.ceres.util.ArchivePathValidator;
 import org.esa.snap.engine_utilities.commons.FilePathInputStream;
 import org.esa.snap.engine_utilities.dataio.VirtualDirEx;
 import eu.esa.opt.dataio.ikonos.internal.IkonosConstants;
@@ -213,7 +214,8 @@ public class IkonosMetadata extends XmlMetadata {
     public void unGZipImageFiles(Path path, String imageDirectoryPath) throws IOException {
         Path directoryFilePath = Paths.get(imageDirectoryPath);
         try (GZIPInputStream in = new GZIPInputStream(new BufferedInputStream(Files.newInputStream(path)))) {
-            Path filePath = directoryFilePath.resolve(path.toString().substring(0, path.toString().lastIndexOf(".")));
+            final String name = path.getFileName().toString();
+            Path filePath = ArchivePathValidator.resolveChild(directoryFilePath, name.substring(0, name.lastIndexOf(".")));
             try (BufferedOutputStream outputStream = new BufferedOutputStream(new FileOutputStream(filePath.toFile()))) {
                 byte[] buffer = new byte[BUFFER_SIZE];
                 int len;
