@@ -520,7 +520,7 @@ class ModisFileReader {
 
         final Path productDir = productFile.getParent();
         if (productDir != null) {
-            Debug.trace("searching for MODIS QC file: " + productDir.resolve('*' + qcFileNamePart + '*'));
+            Debug.trace("searching for MODIS QC file: " + productDir + "/" + '*' + qcFileNamePart + '*');
             final Collection<Path> qcFileList = IOHelper.listFiles(productDir, new QCFileFilter(qcFileNamePart));
             if (qcFileList != null && !qcFileList.isEmpty()) {
                 final Path qcFile = qcFileList.iterator().next();
