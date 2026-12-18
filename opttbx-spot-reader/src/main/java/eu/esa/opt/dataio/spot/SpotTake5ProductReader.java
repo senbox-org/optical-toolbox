@@ -340,7 +340,8 @@ public class SpotTake5ProductReader extends AbstractProductReader {
         boolean isPacked = false;
         String metaSubFolder = "";
         final Path tempDir = productDirectory.getTempDir();
-        final Collection<String> tempFiles = IOHelper.list(tempDir);
+        final Collection<String> tempDirContents = IOHelper.list(tempDir);
+        final Collection<String> tempFiles = tempDirContents == null ? Collections.emptyList() : tempDirContents;
         if (VirtualDirEx.isPackedFile(productPath)) {
             isPacked = true;
             //if the input is an archive, check the metadata file as being the name of the archive, followed by ".xml", right under the unpacked archive folder
