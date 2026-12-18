@@ -142,8 +142,8 @@ public class LandsatGeotiffReader extends AbstractProductReader {
             String[] fileList = virtualDir.listAllFiles();
             for (String filePath : fileList) {
                 if (LandsatGeotiffReaderPlugin.isMetadataFilename(filePath)) {
-                    basePath = Path.of(filePath).getParent().toString();
-                    basePath = basePath == null ? "" : basePath + "/";
+                    final Path parentPath = Path.of(filePath).getParent();
+                    basePath = parentPath == null ? "" : parentPath + "/";
 
                     mtlFile = virtualDir.getFile(filePath);
                     break;
